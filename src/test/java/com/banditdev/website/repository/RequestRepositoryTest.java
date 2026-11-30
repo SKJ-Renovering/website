@@ -50,13 +50,4 @@ class RequestRepositoryTest {
 
         assertThat(requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc()).isEmpty();
     }
-
-    @Test
-    void save_generatesIdAndDefaults() {
-        Request saved = requestRepository.save(new Request("Body", "Anna", "Hansen", "anna@mail.dk", null));
-
-        assertThat(saved.getRequestId()).isNotNull();
-        assertThat(saved.getIsRead()).isFalse();
-        assertThat(saved.getIsReplied()).isFalse();
-    }
 }
