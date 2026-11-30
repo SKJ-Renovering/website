@@ -1,17 +1,20 @@
 package com.banditdev.website.repository;
 
 import com.banditdev.website.model.Request;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 // Kører mod en H2 database
 @SpringBootTest
@@ -21,6 +24,9 @@ class RequestRepositoryTest {
 
     @Autowired
     private RequestRepository requestRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private Request save(String firstName, boolean replied, LocalDateTime received) {
         Request r = new Request("Body", firstName, "Hansen", firstName.toLowerCase() + "@mail.dk", "12345678");
@@ -52,11 +58,73 @@ class RequestRepositoryTest {
     }
 
     @Test
-    void save_generatesIdAndDefaults() {
-        Request saved = requestRepository.save(new Request("Body", "Anna", "Hansen", "anna@mail.dk", null));
+    void save_storesAllFieldsAndDefaults() {
+        LocalDateTime received = LocalDateTime.of(2026, 11, 26, 12, 0);
+        Request request = new Request("Jeg kunne godt tænke mig en ny terrasse.",
+                "Anna",
+                "Hansen",
+                "anna@mail.dk",
+                "+45 12 34 56 78");
+        request.setDateTimeReceived(received);
 
-        assertThat(saved.getRequestId()).isNotNull();
-        assertThat(saved.getIsRead()).isFalse();
-        assertThat(saved.getIsReplied()).isFalse();
+        Request saved = requestRepository.saveAndFlush(request);
+        entityManager.clear();
+
+        Request reloaded = requestRepository.findById(saved.getRequestId()).orElseThrow();
+        assertThat(reloaded.getRequestId()).isNotNull();
+        assertThat(reloaded.getRequestBody()).isEqualTo("Jeg kunne godt tænke mig en ny terrasse.");
+        assertThat(reloaded.getCustomerFirstName()).isEqualTo("Anna");
+        assertThat(reloaded.getCustomerLastName()).isEqualTo("Hansen");
+        assertThat(reloaded.getCustomerEmail()).isEqualTo("anna@mail.dk");
+        assertThat(reloaded.getCustomerPhoneNumber()).isEqualTo("+45 12 34 56 78");
+        assertThat(reloaded.getDateTimeReceived()).isEqualTo(received);
+        assertThat(reloaded.getIsRead()).isFalse();
+        assertThat(reloaded.getIsReplied()).isFalse();
+    }
+
+    @Test
+    void dateTimeReceived_isNotUpdatable() {
+        LocalDateTime original = LocalDateTime.of(2026, 11, 26, 12, 0);
+        Request request = new Request("Body",
+                "Anna",
+                "Hansen",
+                "anna@mail.dk",
+                "12345678");
+        request.setDateTimeReceived(original);
+        Request saved = requestRepository.saveAndFlush(request);
+
+        saved.setDateTimeReceived(original.plusDays(5));
+        requestRepository.saveAndFlush(saved);
+        entityManager.clear();
+
+        Request reloaded = requestRepository.findById(saved.getRequestId()).orElseThrow();
+        assertThat(reloaded.getDateTimeReceived()).isEqualTo(original);
+    }
+
+    @Test
+    void customerEmail_isRequired() {
+        Request request = new Request("Body",
+                "Anna",
+                "Hansen",
+                null,
+                "12345678");
+
+        assertThatThrownBy(() -> requestRepository.saveAndFlush(request))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void findUnreplied_includesReadButUnreplied() {
+        Request request = new Request("Body",
+                "Anna",
+                "Hansen",
+                "anna@mail.dk",
+                "12345678");
+        request.setIsRead(true);
+        requestRepository.saveAndFlush(request);
+
+        assertThat(requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc())
+                .extracting(Request::getCustomerFirstName)
+                .containsExactly("Anna");
     }
 }
