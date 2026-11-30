@@ -13,8 +13,6 @@ export const COMPANY = {
     areas: "Storkøbenhavn og Nordsjælland",
 };
 
-export const REQUEST_URL = "#/forespoergsel"; //TODO ret til den rigtige rute, når formularen findes
-
 export const LOGO_LIGHT = "/frontend/images/logo-banner-light.svg"; // til mørk baggrund (header og footer)
 
 export const NAV_LINKS = [

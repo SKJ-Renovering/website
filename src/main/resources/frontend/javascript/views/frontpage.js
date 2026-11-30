@@ -9,10 +9,11 @@
 //   renderFrontpage(document.getElementById("app"));
 
 import {
-    COMPANY, REQUEST_URL, LOGO_LIGHT, NAV_LINKS, HEADER, HERO, HERO_SLIDES, STATEMENT,
+    COMPANY, LOGO_LIGHT, NAV_LINKS, HEADER, HERO, HERO_SLIDES, STATEMENT,
     FLOW_STEPS, WOOD_SLIDES, SUSTAIN, PROJECTS, PROCESS, CTA, FOOTER,
 } from "../content/frontpage-content.js";
 import { sliderMarkup, initSliders } from "../components/slider.js";
+import { requestFormMarkup, initRequestForm } from "../components/request-form.js";
 
 function header() {
     const links = NAV_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join("");
@@ -22,7 +23,7 @@ function header() {
             <a class="fp-logo" href="#"><img src="${LOGO_LIGHT}" alt="${COMPANY.name}" width="205" height="68"></a>
             <nav class="fp-nav" aria-label="Hovedmenu">
                 ${links}
-                <a class="btn btn--small" href="${REQUEST_URL}">${HEADER.buttonLabel}</a>
+                <button type="button" class="btn btn--small" data-open-request-form>${HEADER.buttonLabel}</button>
             </nav>
         </div>
     </header>`;
@@ -36,7 +37,7 @@ function hero() {
             <h1>${HERO.title}</h1>
             <p class="fp-hero__lead">${HERO.lead}</p>
             <div class="fp-hero__actions">
-                <a class="btn" href="${REQUEST_URL}">${HERO.buttonLabel}</a>
+                <button type="button" class="btn" data-open-request-form>${HERO.buttonLabel}</button>
                 <a class="link-underline" href="#materialer">${HERO.linkLabel}</a>
             </div>
         </div>
@@ -132,7 +133,7 @@ function cta() {
                 <h2>${CTA.title}</h2>
                 <p class="fp-cta__text">${CTA.text}</p>
             </div>
-            <a class="btn" href="${REQUEST_URL}">${CTA.buttonLabel}</a>
+            <button type="button" class="btn" data-open-request-form>${CTA.buttonLabel}</button>
         </div>
     </section>`;
 }
@@ -162,6 +163,8 @@ export function renderFrontpage(root) {
         process(),
         cta(),
         footer(),
+        requestFormMarkup(),
     ].join("\n");
     initSliders(root);
+    initRequestForm(root);
 }
