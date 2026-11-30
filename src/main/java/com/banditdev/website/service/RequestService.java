@@ -35,6 +35,16 @@ public class RequestService {
     }
 
     @Transactional
+    public boolean setReadStatus(Long id, boolean isRead) {
+        return requestRepository.findById(id)
+                .map(request -> {
+                    request.setIsRead(isRead);
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    @Transactional
     public RequestResponseDTO createRequest(CreateRequestDTO dto) {
         requestValidator.validate(dto);
 
