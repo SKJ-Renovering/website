@@ -68,7 +68,10 @@ export async function renderDashboard(app) {
                 <div><dt>Modtaget</dt><dd data-field="received"></dd></div>
                 <div><dt>Forespørgsels-ID</dt><dd data-field="id"></dd></div>
             </dl>
-            <p class="request-dialog__body"></p>
+            <section class="request-dialog__message" aria-labelledby="request-dialog-message-title">
+                <h3 id="request-dialog-message-title">Besked fra kunden</h3>
+                <p class="request-dialog__body"></p>
+            </section>
             <div class="request-dialog__actions">
                 <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="unread">Markér som ulæst</button>
                 <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
