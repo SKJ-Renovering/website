@@ -7,11 +7,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 // Unit-tests, repository er mocket.
@@ -50,5 +52,14 @@ class RequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
 
         assertThat(requestService.getRequestById(1L)).contains(r);
+    }
+
+    @Test
+    void deleteRequestById_existing_deletes() {
+        when(requestRepository.existsById(1L)).thenReturn(true);
+
+        requestService.deleteRequestById(1L);
+
+        verify(requestRepository).deleteById(1L);
     }
 }

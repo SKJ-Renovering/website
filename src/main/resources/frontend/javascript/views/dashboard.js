@@ -9,6 +9,9 @@ async function fetchRequests() {
     return response.json();
 }
 
+// Sletter en request
+async function deleteRequest(id) {
+    const response = await fetch("/api/employee/requests/" + id, { method: "DELETE" });
 // Markerer en request som læst eller ulæst i databasen
 async function setReadStatus(requestId, isRead) {
     const action = isRead ? "read" : "unread";
@@ -118,7 +121,22 @@ export async function renderDashboard(app) {
                 cell.textContent = value ?? "N/A";
                 row.appendChild(cell);
             }
-            row.appendChild(document.createElement("td")); // tom kolonne til knapper senere
+            const actionCell = document.createElement("td");
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Slet";
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
+                    return;
+                }
+                try {
+                    await deleteRequest(request.requestId);
+                    row.remove();
+                } catch (error) {
+                    console.error(error);
+                }
+            });
+            actionCell.appendChild(deleteButton);
+            row.appendChild(actionCell);
 
             tableBody.appendChild(row);
         }

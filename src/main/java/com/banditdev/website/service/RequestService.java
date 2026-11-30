@@ -4,8 +4,10 @@ import com.banditdev.website.DTO.CreateRequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.RequestRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Locale;
@@ -57,6 +59,14 @@ public class RequestService {
         );
         Request saved = requestRepository.save(request);
         return RequestResponseDTO.from(saved);
+    }
+
+    @Transactional
+    public void deleteRequestById(Long id) {
+        if (!requestRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        requestRepository.deleteById(id);
     }
 
     private static String trimOrNull(String value) {
