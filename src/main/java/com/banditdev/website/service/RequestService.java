@@ -2,6 +2,7 @@ package com.banditdev.website.service;
 
 import com.banditdev.website.DTO.CreateRequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
+import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.RequestRepository;
 import org.springframework.http.HttpStatus;
@@ -37,13 +38,10 @@ public class RequestService {
     }
 
     @Transactional
-    public boolean setReadStatus(Long id, boolean isRead) {
-        return requestRepository.findById(id)
-                .map(request -> {
-                    request.setIsRead(isRead);
-                    return true;
-                })
-                .orElse(false);
+    public void setReadStatus(Long id, boolean isRead) {
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+        request.setIsRead(isRead);
     }
 
     @Transactional
