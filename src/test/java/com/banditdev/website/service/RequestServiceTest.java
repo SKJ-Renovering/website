@@ -1,5 +1,8 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestResponseDTO;
+import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.RequestRepository;
 import org.junit.jupiter.api.Test;
@@ -9,19 +12,25 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
-// Unit-tests, repository er mocket.
+// Unit-tests, Repository and Validator has been mocked.
 @ExtendWith(MockitoExtension.class)
 class RequestServiceTest {
 
     @Mock
     private RequestRepository requestRepository;
+
+    @Mock
+    private RequestValidator requestValidator;
 
     @InjectMocks
     private RequestService requestService;
@@ -52,6 +61,38 @@ class RequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
 
         assertThat(requestService.getRequestById(1L)).contains(r);
+    }
+
+    @Test
+    void createRequest_validDto_returnsMappedResponse() {
+        Request saved = mock(Request.class);
+        LocalDateTime received = LocalDateTime.of(2026, 11, 30, 10, 0);
+        when(saved.getRequestId()).thenReturn(1L);
+        when(saved.getDateTimeReceived()).thenReturn(received);
+        when(requestRepository.save(any(Request.class))).thenReturn(saved);
+
+        RequestResponseDTO response = requestService.createRequest(validDto());
+
+        assertThat(response.requestId()).isEqualTo(1L);
+        assertThat(response.dateTimeReceived()).isEqualTo(received);
+    }
+
+    @Test
+    void createRequest_invalidDto_throwsAndDoesNotSave() {
+        doThrow(new InvalidRequestException(Map.of("customerEmail", "Please enter a valid email address")))
+                .when(requestValidator).validate(any());
+
+        assertThrows(InvalidRequestException.class, () -> requestService.createRequest(validDto()));
+        verify(requestRepository, never()).save(any());
+    }
+
+    //Helper method
+    private CreateRequestDTO validDto() {
+        return new CreateRequestDTO("Anna",
+                "Hansen",
+                "anna@mail.dk",
+                "12345678",
+                "Jeg kunne godt tænke mig en ny terrasse");
     }
 
     @Test

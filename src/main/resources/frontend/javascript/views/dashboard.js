@@ -11,34 +11,36 @@ async function fetchRequests() {
 
 // Sletter en request
 async function deleteRequest(id) {
-    const response = await fetch("/api/employee/requests/" + id, { method: "DELETE" });
-// Markerer en request som læst eller ulæst i databasen
-async function setReadStatus(requestId, isRead) {
-    const action = isRead ? "read" : "unread";
-    const response = await fetch(`/api/employee/requests/${requestId}/${action}`, {
-        method: "PATCH"
-    });
-    if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-    }
+    const response = await fetch("/api/employee/requests/" + id, {method: "DELETE"});
 }
+
+// Markerer en request som læst eller ulæst i databasen
+    async function setReadStatus(requestId, isRead) {
+        const action = isRead ? "read" : "unread";
+        const response = await fetch(`/api/employee/requests/${requestId}/${action}`, {
+            method: "PATCH"
+        });
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+    }
 
 // Formaterer "2026-11-26T10:00:00" til dansk dato/tid
-function formatDate(dateString) {
-    if (!dateString) return "N/A";
-    return new Date(dateString).toLocaleString("da-DK", {
-        dateStyle: "short",
-        timeStyle: "short"
-    });
-}
+    function formatDate(dateString) {
+        if (!dateString) return "N/A";
+        return new Date(dateString).toLocaleString("da-DK", {
+            dateStyle: "short",
+            timeStyle: "short"
+        });
+    }
 
-function fullName(request) {
-    return request.customerFirstName + " " + request.customerLastName;
-}
+    function fullName(request) {
+        return request.customerFirstName + " " + request.customerLastName;
+    }
 
 // Bygger hele dashboard-viewet inde i det element routeren giver os
-export async function renderDashboard(app) {
-    app.innerHTML = `
+    export async function renderDashboard(app) {
+        app.innerHTML = `
         <h1>Efterspørgsler</h1>
         <p id="status">Indlæser...</p>
         <table class="request-table" hidden>
@@ -82,153 +84,153 @@ export async function renderDashboard(app) {
         </dialog>
     `;
 
-    const status = app.querySelector("#status");
-    const table = app.querySelector(".request-table");
-    const tableBody = app.querySelector("#request-table-body");
-    const dialog = setUpDialog(app.querySelector(".request-dialog"));
+        const status = app.querySelector("#status");
+        const table = app.querySelector(".request-table");
+        const tableBody = app.querySelector("#request-table-body");
+        const dialog = setUpDialog(app.querySelector(".request-dialog"));
 
-    try {
-        const requests = await fetchRequests();
-
-        if (requests.length === 0) {
-            status.textContent = "Ingen aktive efterspørgsler lige nu.";
-            return;
-        }
-
-        for (const request of requests) {
-            const row = document.createElement("tr");
-            row.tabIndex = 0;
-            row.classList.toggle("unread", !request.isRead);
-
-            row.addEventListener("click", () => dialog.open(request, row));
-            row.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    dialog.open(request, row);
-                }
-            });
-
-            const values = [
-                request.requestId,
-                fullName(request),
-                request.customerEmail,
-                request.customerPhoneNumber,
-                formatDate(request.dateTimeReceived)
-            ];
-
-            for (const value of values) {
-                const cell = document.createElement("td");
-                cell.textContent = value ?? "N/A";
-                row.appendChild(cell);
-            }
-            const actionCell = document.createElement("td");
-            const deleteButton = document.createElement("button");
-            deleteButton.textContent = "Slet";
-            deleteButton.addEventListener("click", async () => {
-                if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
-                    return;
-                }
-                try {
-                    await deleteRequest(request.requestId);
-                    row.remove();
-                } catch (error) {
-                    console.error(error);
-                }
-            });
-            actionCell.appendChild(deleteButton);
-            row.appendChild(actionCell);
-
-            tableBody.appendChild(row);
-        }
-
-        status.hidden = true;
-        table.hidden = false;
-
-    } catch (error) {
-        status.textContent = "Kan ikke finde efterspørgsler. Prøv venligst igen.";
-        console.error(error);
-    }
-}
-
-// Pop-up der viser én request. Åbning markerer den som læst.
-function setUpDialog(dialog) {
-    const title = dialog.querySelector("#request-dialog-title");
-    const meta = dialog.querySelector(".request-dialog__meta");
-    const emailLink = dialog.querySelector('[data-field="email"]');
-    const phone = dialog.querySelector('[data-field="phone"]');
-    const received = dialog.querySelector('[data-field="received"]');
-    const id = dialog.querySelector('[data-field="id"]');
-    const body = dialog.querySelector(".request-dialog__body");
-    const replyLink = dialog.querySelector('[data-action="reply"]');
-    const unreadButton = dialog.querySelector('[data-action="unread"]');
-
-    let current = null;
-
-    function updateMeta() {
-        const readText = current.request.isRead ? "Læst" : "Ulæst";
-        meta.textContent = `Forespørgsel #${current.request.requestId} · ${readText}`;
-    }
-
-    async function changeReadStatus(isRead) {
-        const { request, row } = current;
-        await setReadStatus(request.requestId, isRead);
-        request.isRead = isRead;
-        row.classList.toggle("unread", !isRead);
-        updateMeta();
-    }
-
-    dialog.querySelector(".request-dialog__close").addEventListener("click", () => dialog.close());
-
-    // Klik på den mørke baggrund uden for pop-uppen lukker den
-    dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
-    });
-
-    unreadButton.addEventListener("click", async () => {
         try {
-            await changeReadStatus(false);
-            dialog.close();
+            const requests = await fetchRequests();
+
+            if (requests.length === 0) {
+                status.textContent = "Ingen aktive efterspørgsler lige nu.";
+                return;
+            }
+
+            for (const request of requests) {
+                const row = document.createElement("tr");
+                row.tabIndex = 0;
+                row.classList.toggle("unread", !request.isRead);
+
+                row.addEventListener("click", () => dialog.open(request, row));
+                row.addEventListener("keydown", (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        dialog.open(request, row);
+                    }
+                });
+
+                const values = [
+                    request.requestId,
+                    fullName(request),
+                    request.customerEmail,
+                    request.customerPhoneNumber,
+                    formatDate(request.dateTimeReceived)
+                ];
+
+                for (const value of values) {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "N/A";
+                    row.appendChild(cell);
+                }
+                const actionCell = document.createElement("td");
+                const deleteButton = document.createElement("button");
+                deleteButton.textContent = "Slet";
+                deleteButton.addEventListener("click", async () => {
+                    if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
+                        return;
+                    }
+                    try {
+                        await deleteRequest(request.requestId);
+                        row.remove();
+                    } catch (error) {
+                        console.error(error);
+                    }
+                });
+                actionCell.appendChild(deleteButton);
+                row.appendChild(actionCell);
+
+                tableBody.appendChild(row);
+            }
+
+            status.hidden = true;
+            table.hidden = false;
+
         } catch (error) {
+            status.textContent = "Kan ikke finde efterspørgsler. Prøv venligst igen.";
             console.error(error);
         }
-    });
+    }
 
-    return {
-        async open(request, row) {
-            current = { request, row };
+// Pop-up der viser én request. Åbning markerer den som læst.
+    function setUpDialog(dialog) {
+        const title = dialog.querySelector("#request-dialog-title");
+        const meta = dialog.querySelector(".request-dialog__meta");
+        const emailLink = dialog.querySelector('[data-field="email"]');
+        const phone = dialog.querySelector('[data-field="phone"]');
+        const received = dialog.querySelector('[data-field="received"]');
+        const id = dialog.querySelector('[data-field="id"]');
+        const body = dialog.querySelector(".request-dialog__body");
+        const replyLink = dialog.querySelector('[data-action="reply"]');
+        const unreadButton = dialog.querySelector('[data-action="unread"]');
 
-            title.textContent = fullName(request);
+        let current = null;
+
+        function updateMeta() {
+            const readText = current.request.isRead ? "Læst" : "Ulæst";
+            meta.textContent = `Forespørgsel #${current.request.requestId} · ${readText}`;
+        }
+
+        async function changeReadStatus(isRead) {
+            const {request, row} = current;
+            await setReadStatus(request.requestId, isRead);
+            request.isRead = isRead;
+            row.classList.toggle("unread", !isRead);
             updateMeta();
+        }
 
-            emailLink.textContent = request.customerEmail;
-            emailLink.href = "mailto:" + encodeURIComponent(request.customerEmail);
+        dialog.querySelector(".request-dialog__close").addEventListener("click", () => dialog.close());
 
-            phone.replaceChildren();
-            if (request.customerPhoneNumber) {
-                const phoneLink = document.createElement("a");
-                phoneLink.textContent = request.customerPhoneNumber;
-                phoneLink.href = "tel:" + request.customerPhoneNumber.replace(/\s/g, "");
-                phone.appendChild(phoneLink);
-            } else {
-                phone.textContent = "Ikke oplyst";
+        // Klik på den mørke baggrund uden for pop-uppen lukker den
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
+        });
+
+        unreadButton.addEventListener("click", async () => {
+            try {
+                await changeReadStatus(false);
+                dialog.close();
+            } catch (error) {
+                console.error(error);
             }
+        });
 
-            received.textContent = formatDate(request.dateTimeReceived);
-            id.textContent = "#" + request.requestId;
-            body.textContent = request.requestBody;
+        return {
+            async open(request, row) {
+                current = {request, row};
 
-            const subject = encodeURIComponent("Vedr. din forespørgsel til SKJ Renovering");
-            replyLink.href = `mailto:${encodeURIComponent(request.customerEmail)}?subject=${subject}`;
+                title.textContent = fullName(request);
+                updateMeta();
 
-            dialog.showModal();
+                emailLink.textContent = request.customerEmail;
+                emailLink.href = "mailto:" + encodeURIComponent(request.customerEmail);
 
-            if (!request.isRead) {
-                try {
-                    await changeReadStatus(true);
-                } catch (error) {
-                    console.error(error);
+                phone.replaceChildren();
+                if (request.customerPhoneNumber) {
+                    const phoneLink = document.createElement("a");
+                    phoneLink.textContent = request.customerPhoneNumber;
+                    phoneLink.href = "tel:" + request.customerPhoneNumber.replace(/\s/g, "");
+                    phone.appendChild(phoneLink);
+                } else {
+                    phone.textContent = "Ikke oplyst";
+                }
+
+                received.textContent = formatDate(request.dateTimeReceived);
+                id.textContent = "#" + request.requestId;
+                body.textContent = request.requestBody;
+
+                const subject = encodeURIComponent("Vedr. din forespørgsel til SKJ Renovering");
+                replyLink.href = `mailto:${encodeURIComponent(request.customerEmail)}?subject=${subject}`;
+
+                dialog.showModal();
+
+                if (!request.isRead) {
+                    try {
+                        await changeReadStatus(true);
+                    } catch (error) {
+                        console.error(error);
+                    }
                 }
             }
-        }
-    };
+        };
 }
