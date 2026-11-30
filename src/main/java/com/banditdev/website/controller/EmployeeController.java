@@ -33,10 +33,10 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
-        @PatchMapping("/requests/{id}/read")
-        public ResponseEntity<Void> markRequestAsRead (@PathVariable Long id){
-            return readStatusResponse(requestService.setReadStatus(id, true));
-        }
+    @PatchMapping("/requests/{id}/read")
+    public ResponseEntity<Void> markRequestAsRead (@PathVariable Long id){
+        return readStatusResponse(requestService.setReadStatus(id, true));
+    }
 
     @PatchMapping("/requests/{id}/unread")
     public ResponseEntity<Void> markRequestAsUnread(@PathVariable Long id) {
