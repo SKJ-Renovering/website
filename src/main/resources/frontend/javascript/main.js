@@ -1,5 +1,5 @@
 "use strict";
 
-import { startRouter } from "./router.js";
+import {startRouter} from "./router.js";
 
 startRouter();
