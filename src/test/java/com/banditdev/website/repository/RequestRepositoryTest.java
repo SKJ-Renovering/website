@@ -114,6 +114,19 @@ class RequestRepositoryTest {
     }
 
     @Test
+    void isRead_null_isRejectedByDatabase() {
+        Request request = new Request("Body",
+                "Anna",
+                "Hansen",
+                "anna@mail.dk",
+                "12345678");
+        request.setIsRead(null);
+
+        assertThatThrownBy(() -> requestRepository.saveAndFlush(request))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
     void findUnreplied_includesReadButUnreplied() {
         Request request = new Request("Body",
                 "Anna",
