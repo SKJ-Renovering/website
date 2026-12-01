@@ -1,5 +1,8 @@
 "use strict"
 
+import { formatDate, fullName } from "../utils/format.js";
+import { dashboardShell, initDashboardRail, setInboxBadge } from "../components/dashboard-rail.js";
+
 // Henter alle requests der ikke er besvaret endnu
 async function fetchRequests() {
     const response = await fetch("/api/employee/requests");
@@ -28,24 +31,12 @@ async function deleteRequest(id) {
         }
     }
 
-// Formaterer "2026-11-26T10:00:00" til dansk dato/tid
-    function formatDate(dateString) {
-        if (!dateString) return "N/A";
-        return new Date(dateString).toLocaleString("da-DK", {
-            dateStyle: "short",
-            timeStyle: "short"
-        });
-    }
-
-    function fullName(request) {
-        return request.customerFirstName + " " + request.customerLastName;
-    }
-
 // Bygger hele dashboard-viewet inde i det element routeren giver os
     export async function renderDashboard(app) {
-        app.innerHTML = `
+        app.innerHTML = dashboardShell("inbox", `
         <h1>Efterspørgsler</h1>
         <p id="status">Indlæser...</p>
+        <div class="table-scroll">
         <table class="request-table" hidden>
             <thead>
                 <tr>
@@ -59,6 +50,7 @@ async function deleteRequest(id) {
             </thead>
             <tbody id="request-table-body"></tbody>
         </table>
+        </div>
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
             <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Rediger</button>
@@ -90,12 +82,17 @@ async function deleteRequest(id) {
                 <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
             </div>
         </dialog>
-    `;
+    `);
+
+        initDashboardRail(app);
 
         const status = app.querySelector("#status");
         const table = app.querySelector(".request-table");
         const tableBody = app.querySelector("#request-table-body");
-        const dialog = setUpDialog(app.querySelector(".request-dialog"));
+
+        // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
+        const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
+        const dialog = setUpDialog(app.querySelector(".request-dialog"), updateBadge);
 
         // TODO: Rediger-funktionen er ikke lavet endnu
         function editRequest(request, row) {
@@ -108,6 +105,7 @@ async function deleteRequest(id) {
             try {
                 await deleteRequest(request.requestId);
                 row.remove();
+                updateBadge();
                 if (tableBody.children.length === 0) {
                     table.hidden = true;
                     status.textContent = "Ingen aktive efterspørgsler lige nu.";
@@ -181,6 +179,7 @@ async function deleteRequest(id) {
 
             status.hidden = true;
             table.hidden = false;
+            updateBadge();
 
         } catch (error) {
             status.textContent = "Kan ikke finde efterspørgsler. Prøv venligst igen.";
@@ -265,7 +264,7 @@ async function deleteRequest(id) {
     }
 
 // Pop-up der viser én request. Åbning markerer den som læst.
-    function setUpDialog(dialog) {
+    function setUpDialog(dialog, onReadStatusChange) {
         const title = dialog.querySelector("#request-dialog-title");
         const meta = dialog.querySelector(".request-dialog__meta");
         const emailLink = dialog.querySelector('[data-field="email"]');
@@ -289,6 +288,7 @@ async function deleteRequest(id) {
             request.isRead = isRead;
             row.classList.toggle("unread", !isRead);
             updateMeta();
+            onReadStatusChange();
         }
 
         dialog.querySelector(".request-dialog__close").addEventListener("click", () => dialog.close());

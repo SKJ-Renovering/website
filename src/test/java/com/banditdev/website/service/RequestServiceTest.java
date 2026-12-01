@@ -5,8 +5,11 @@ import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Request;
+import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.repository.ArchivedRequestRepository;
+import com.banditdev.website.repository.EmployeeRepository;
 import com.banditdev.website.repository.RequestRepository;
+import org.springframework.web.server.ResponseStatusException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -35,6 +38,9 @@ class RequestServiceTest {
 
     @Mock
     private ArchivedRequestRepository archivedRequestRepository;
+
+    @Mock
+    private EmployeeRepository employeeRepository;
 
     @InjectMocks
     private RequestService requestService;
@@ -113,6 +119,8 @@ class RequestServiceTest {
         Request r = mock(Request.class);
         when(r.getRequestId()).thenReturn(7L);
         when(r.getCustomerEmail()).thenReturn("anna@mail.dk");
+        LocalDateTime firstRead = LocalDateTime.of(2026, 11, 20, 9, 30);
+        when(r.getDateTimeFirstRead()).thenReturn(firstRead);
 
         requestService.archiveRequest(r, 3L);
 
@@ -121,7 +129,71 @@ class RequestServiceTest {
         assertThat(captor.getValue().getOldRequestId()).isEqualTo(7L);
         assertThat(captor.getValue().getEmployeeId()).isEqualTo(3L);
         assertThat(captor.getValue().getCustomerEmail()).isEqualTo("anna@mail.dk");
+        assertThat(captor.getValue().getDateTimeFirstRead()).isEqualTo(firstRead);
     }
+
+    @Test
+    void setReadStatus_read_savesEmployee() {
+        Request r = request("Anna");
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+        when(employeeRepository.existsById(3L)).thenReturn(true);
+
+        requestService.setReadStatus(1L, true, 3L);
+
+        assertThat(r.getIsRead()).isTrue();
+        assertThat(r.getLastReadByEmployeeId()).isEqualTo(3L);
+    }
+
+
+
+    @Test
+    void setReadStatus_unread_clearsEmployee() {
+        Request r = request("Anna");
+        r.setIsRead(true);
+        r.setLastReadByEmployeeId(3L);
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+
+        requestService.setReadStatus(1L, false, null);
+
+        assertThat(r.getIsRead()).isFalse();
+        assertThat(r.getLastReadByEmployeeId()).isNull();
+    }
+
+    @Test
+    void setReadStatus_unknownEmployee_throwsAndChangesNothing() {
+        Request r = request("Anna");
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+        when(employeeRepository.existsById(99L)).thenReturn(false);
+
+        assertThrows(ResponseStatusException.class, () -> requestService.setReadStatus(1L, true, 99L));
+        assertThat(r.getIsRead()).isFalse();
+        assertThat(r.getLastReadByEmployeeId()).isNull();
+    }
+
+    @Test
+    void setReadStatus_firstRead_setsDateTimeFirstRead() {
+        Request r = request("Anna");
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+        LocalDateTime before = LocalDateTime.now();
+
+        requestService.setReadStatus(1L, true, null);
+
+        assertThat(r.getDateTimeFirstRead()).isBetween(before, LocalDateTime.now());
+    }
+
+    @Test
+    void setReadStatus_readAgain_keepsFirstReadTime() {
+        Request r = request("Anna");
+        LocalDateTime firstRead = LocalDateTime.of(2026, 11, 20, 9, 0);
+        r.markFirstReadIfUnset(firstRead);
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+
+        requestService.setReadStatus(1L, false, null);
+        requestService.setReadStatus(1L, true, null);
+
+        assertThat(r.getDateTimeFirstRead()).isEqualTo(firstRead);
+    }
+
 
     @Test
     void archiveRequest_deletesOriginal() {

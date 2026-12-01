@@ -2,12 +2,14 @@
 
 import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
+import { renderArchive } from "./views/archive.js";
 
 // Alle sider skal have en rute her
-// (husk også at tilføje stien i RoutingController)
+// (husk også at tilføje stien i RoutingController, og i dashboard-rail.js for dashboard-sider)
 const routes = [
     { path: "/", view: renderFrontpage, title: "Forside" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
+    { path: "/dashboard/arkiv", view: renderArchive, title: "Arkiv" },
 ];
 
 // Sti der bruges når ingen rute matcher - forsiden.
