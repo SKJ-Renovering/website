@@ -513,13 +513,6 @@ figure.fp-photo figcaption {
     padding-bottom: 64px;
 }
 
-.fp-footer__logo {
-    display: block;
-    height: 56px;
-    width: auto;
-    margin-bottom: 16px;
-}
-
 .fp-footer a {
     color: inherit;
 }
@@ -528,9 +521,34 @@ figure.fp-photo figcaption {
     color: var(--color-light-green);
 }
 
+/* Nederste linje: © og menulinks */
+.fp-footer .fp-footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+    border-top: 1px solid rgba(207, 227, 214, 0.2);
+    font-size: 14px;
+}
+
+.fp-footer__nav {
+    display: flex;
+    gap: 24px;
+}
+
+.fp-footer__nav a {
+    text-decoration: none;
+}
+
+/* Samme linjeafstand og start-højde i alle tre kolonner */
+.fp-footer p,
 .fp-footer address {
+    margin: 0;
     font-style: normal;
-    line-height: 1.9;
+    line-height: 1.7;
 }
 
 /* ---------- Mobil og tablet ---------- */
