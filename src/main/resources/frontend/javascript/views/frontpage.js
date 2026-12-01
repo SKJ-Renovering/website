@@ -1,7 +1,9 @@
 // Forsiden (forside-view) for SKJ renovering.
 // Kræver css/theme.css og css/frontpage.css.
 //
-// Her ligger kun layoutet. Tekster, billeder og kontaktoplysninger står i
+// Header og footer kommer fra components/layout.js (fælles for alle sider).
+// Her ligger kun layoutet. Tekster og billeder står i
+//
 // content/frontpage-content.js, og slideshowet i components/slider.js.
 //
 // Brug:
@@ -26,20 +28,9 @@ import {
 } from "../content/frontpage-content.js";
 import {initSliders, sliderMarkup} from "../components/slider.js";
 import {initRequestForm, requestFormMarkup} from "../components/request-form.js";
-
-function header() {
-    const links = NAV_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join("");
-    return `
-    <header class="fp-header">
-        <div class="container fp-header__inner">
-            <a class="fp-logo" href="#"><img src="${LOGO_LIGHT}" alt="${COMPANY.name}" width="205" height="68"></a>
-            <nav class="fp-nav" aria-label="Hovedmenu">
-                ${links}
-                <button type="button" class="btn btn--small" data-open-request-form>${HEADER.buttonLabel}</button>
-            </nav>
-        </div>
-    </header>`;
-}
+import { siteHeader, siteFooter } from "../components/layout.js";
+    HERO, HERO_SLIDES, STATEMENT, FLOW_STEPS, WOOD_SLIDES, SUSTAIN, PROJECTS, PROCESS, CTA,
+} from "../content/frontpage-content.js";
 
 function hero() {
     return `
@@ -150,23 +141,9 @@ function cta() {
     </section>`;
 }
 
-function footer() {
-    return `
-    <footer class="fp-footer">
-        <div class="container">
-            <div>
-                <img class="fp-footer__logo" src="${LOGO_LIGHT}" alt="${COMPANY.name}" width="170" height="56">
-                <p>${FOOTER.text}</p>
-            </div>
-            <address>${COMPANY.street}<br>${COMPANY.city}<br>CVR ${COMPANY.cvr}</address>
-            <address><a href="${COMPANY.phoneHref}">${COMPANY.phone}</a><br><a href="mailto:${COMPANY.email}">${COMPANY.email}</a><br>${COMPANY.hours}</address>
-        </div>
-    </footer>`;
-}
-
 export function renderFrontpage(root) {
     root.innerHTML = [
-        header(),
+        siteHeader(),
         hero(),
         statement(),
         flow(),
@@ -174,7 +151,7 @@ export function renderFrontpage(root) {
         projects(),
         process(),
         cta(),
-        footer(),
+        siteFooter(),
         requestFormMarkup(),
     ].join("\n");
     initSliders(root);
