@@ -65,6 +65,19 @@ public class RequestService {
     }
 
     @Transactional
+    public void updateRequest(Long id, RequestDTO dto) {
+        requestValidator.validate(dto);
+
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+        request.setCustomerFirstName(trimOrNull(dto.customerFirstName()));
+        request.setCustomerLastName(trimOrNull(dto.customerLastName()));
+        request.setCustomerEmail(normalizeEmail(dto.customerEmail()));
+        request.setCustomerPhoneNumber(trimOrNull(dto.customerPhoneNumber()));
+        request.setRequestBody(trimOrNull(dto.requestBody()));
+    }
+
+    @Transactional
     public void deleteRequestById(Long id) {
         if (!requestRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);

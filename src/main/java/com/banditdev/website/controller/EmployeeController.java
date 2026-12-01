@@ -1,5 +1,6 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.service.RequestService;
 import org.springframework.http.ResponseEntity;
@@ -31,7 +32,13 @@ public class EmployeeController {
     public ResponseEntity<Void> deleteRequest(@PathVariable Long id) {
         requestService.deleteRequestById(id);
         return ResponseEntity.noContent().build();
-        }
+    }
+
+    @PatchMapping("/requests/{id}")
+    public ResponseEntity<Void> updateRequest(@PathVariable Long id, @RequestBody RequestDTO dto) {
+        requestService.updateRequest(id, dto);
+        return ResponseEntity.noContent().build();
+    }
 
     @PatchMapping("/requests/{id}/read")
     public ResponseEntity<Void> markRequestAsRead(@PathVariable Long id) {
