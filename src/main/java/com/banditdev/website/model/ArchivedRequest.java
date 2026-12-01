@@ -24,6 +24,9 @@ public class ArchivedRequest {
     @Column(nullable = false)
     private String customerEmail;
 
+    @Column(nullable = false)
+    private Long oldRequestId;
+
     private String customerPhoneNumber;
 
     private LocalDateTime dateTimeReceived;
@@ -39,7 +42,7 @@ public class ArchivedRequest {
     public ArchivedRequest(Long employeeId, LocalDateTime dateTimeReplied,
                            LocalDateTime dateTimeReceived, String customerPhoneNumber,
                            String customerEmail, String customerLastName,
-                           String customerFirstName, String requestBody) {
+                           String customerFirstName, String requestBody, Long oldRequestId) {
 
         this.employeeId = employeeId;
         this.dateTimeReplied = dateTimeReplied;
@@ -49,6 +52,7 @@ public class ArchivedRequest {
         this.customerLastName = customerLastName;
         this.customerFirstName = customerFirstName;
         this.requestBody = requestBody;
+        this.oldRequestId = oldRequestId;
     }
 
 
@@ -119,6 +123,14 @@ public class ArchivedRequest {
 
     public void setEmployeeId(Long employeeId) {
         this.employeeId = employeeId;
+    }
+
+    public Long getOldRequestId() {
+        return oldRequestId;
+    }
+
+    public void setOldRequestId(Long oldRequestId) {
+        this.oldRequestId = oldRequestId;
     }
 
     @Override
