@@ -97,6 +97,80 @@ h1 {
     background: var(--orange);
 }
 
+/* Tre-prikker-knap og dropdown */
+.request-table td.request-table__actions {
+    width: 1%;
+    padding: 0.35rem 0.75rem;
+    text-align: right;
+}
+
+.row-menu-trigger {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    color: var(--slate);
+    cursor: pointer;
+}
+
+.row-menu-trigger:hover,
+.row-menu-trigger[aria-expanded="true"] {
+    background: var(--mint);
+    color: var(--green-dark);
+}
+
+.row-menu-trigger:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+.row-menu {
+    position: fixed;
+    z-index: 10;
+    min-width: 160px;
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--stone);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(30, 61, 47, 0.15);
+}
+
+.row-menu[hidden] {
+    display: none;
+}
+
+.row-menu__item {
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font: 500 0.9rem "Inter", sans-serif;
+    color: var(--green-dark);
+    cursor: pointer;
+}
+
+.row-menu__item:hover,
+.row-menu__item:focus-visible {
+    background: var(--mint);
+    outline: none;
+}
+
+.row-menu__item--danger {
+    color: #B42318;
+}
+
+.row-menu__item--danger:hover,
+.row-menu__item--danger:focus-visible {
+    background: #FDECEA;
+}
+
 .request-dialog {
     width: min(1000px, calc(100% - 32px));
     max-height: calc(100vh - 64px);

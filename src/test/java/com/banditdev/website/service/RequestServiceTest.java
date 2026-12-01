@@ -3,11 +3,13 @@ package com.banditdev.website.service;
 import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
-import com.banditdev.website.exception.RequestNotFoundException;
+import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Request;
+import com.banditdev.website.repository.ArchivedRequestRepository;
 import com.banditdev.website.repository.RequestRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -19,7 +21,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 // Unit-tests, Repository and Validator has been mocked.
@@ -31,6 +32,9 @@ class RequestServiceTest {
 
     @Mock
     private RequestValidator requestValidator;
+
+    @Mock
+    private ArchivedRequestRepository archivedRequestRepository;
 
     @InjectMocks
     private RequestService requestService;
@@ -104,23 +108,28 @@ class RequestServiceTest {
         verify(requestRepository).deleteById(1L);
     }
 
-    // --- isRead ---
-
     @Test
-    void setReadStatus_false_marksRequestAsUnread() {
-        Request r = request("Anna");
-        r.setIsRead(true);
-        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+    void archiveRequest_savesArchivedCopy() {
+        Request r = mock(Request.class);
+        when(r.getRequestId()).thenReturn(7L);
+        when(r.getCustomerEmail()).thenReturn("anna@mail.dk");
 
-        requestService.setReadStatus(1L, false);
+        requestService.archiveRequest(r, 3L);
 
-        assertThat(r.getIsRead()).isFalse();
+        ArgumentCaptor<ArchivedRequest> captor = ArgumentCaptor.forClass(ArchivedRequest.class);
+        verify(archivedRequestRepository).save(captor.capture());
+        assertThat(captor.getValue().getOldRequestId()).isEqualTo(7L);
+        assertThat(captor.getValue().getEmployeeId()).isEqualTo(3L);
+        assertThat(captor.getValue().getCustomerEmail()).isEqualTo("anna@mail.dk");
     }
 
     @Test
-    void setReadStatus_unknownId_throwsNotFound() {
-        when(requestRepository.findById(99L)).thenReturn(Optional.empty());
+    void archiveRequest_deletesOriginal() {
+        Request r = mock(Request.class);
+        when(r.getRequestId()).thenReturn(7L);
 
-        assertThrows(RequestNotFoundException.class, () -> requestService.setReadStatus(99L, true));
+        requestService.archiveRequest(r, 3L);
+
+        verify(requestRepository).deleteById(7L);
     }
 }

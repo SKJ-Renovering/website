@@ -41,6 +41,7 @@ CREATE TABLE archived_requests (
                                    date_time_received DATETIME,
                                    date_time_replied DATETIME,
                                    employee_id BIGINT,
+                                   old_request_id BIGINT NOT NULL,
                                    FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
 );
 
@@ -86,22 +87,22 @@ VALUES
     ('Vi har købt et ældre hus og ønsker hjælp til en større indvendig renovering. Kan I stå for totalentreprisen?', 'Michael', 'Christensen', 'michael.christensen@example.com', '44556688', TRUE, FALSE, NOW() - INTERVAL 18 DAY);
 
 INSERT INTO archived_requests
-(request_body, customer_first_name, customer_last_name, customer_email, customer_phone_number, date_time_received, date_time_replied, employee_id)
+(request_body, customer_first_name, customer_last_name, customer_email, customer_phone_number, date_time_received, date_time_replied, employee_id, old_request_id)
 VALUES
-    ('Hej, kan I lægge nyt trægulv i vores stue og køkken?', 'Arkiv', 'Kunde', 'arkiv.kunde@example.com', '87654321', NOW() - INTERVAL 10 DAY, NOW() - INTERVAL 9 DAY, 1),
+    ('Hej, kan I lægge nyt trægulv i vores stue og køkken?', 'Arkiv', 'Kunde', 'arkiv.kunde@example.com', '87654321', NOW() - INTERVAL 10 DAY, NOW() - INTERVAL 9 DAY, 1, 1001),
 
-    ('Vi vil gerne have bygget en carport til to biler.', 'Sofie', 'Larsen', 'sofie.larsen@example.com', '34567890', NOW() - INTERVAL 14 DAY, NOW() - INTERVAL 12 DAY, 1),
+    ('Vi vil gerne have bygget en carport til to biler.', 'Sofie', 'Larsen', 'sofie.larsen@example.com', '34567890', NOW() - INTERVAL 14 DAY, NOW() - INTERVAL 12 DAY, 1, 1002),
 
-    ('Laver I også mindre reparationer, f.eks. en knækket trappe?', 'Peter', 'Andersen', 'peter.andersen@example.com', NULL, NOW() - INTERVAL 20 DAY, NOW() - INTERVAL 19 DAY, 1),
+    ('Laver I også mindre reparationer, f.eks. en knækket trappe?', 'Peter', 'Andersen', 'peter.andersen@example.com', NULL, NOW() - INTERVAL 20 DAY, NOW() - INTERVAL 19 DAY, 1, 1003),
 
-    ('Vi ønsker at få udskiftet alle vinduer i vores hus. Kan I give et samlet tilbud?', 'Niels', 'Jensen', 'niels.jensen@example.com', '55667799', NOW() - INTERVAL 25 DAY, NOW() - INTERVAL 24 DAY, 2),
+    ('Vi ønsker at få udskiftet alle vinduer i vores hus. Kan I give et samlet tilbud?', 'Niels', 'Jensen', 'niels.jensen@example.com', '55667799', NOW() - INTERVAL 25 DAY, NOW() - INTERVAL 24 DAY, 2, 1004),
 
-    ('Kan I bygge en overdækket terrasse med tilhørende rækværk?', 'Julie', 'Poulsen', 'julie.poulsen@example.com', '66778811', NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 28 DAY, 2),
+    ('Kan I bygge en overdækket terrasse med tilhørende rækværk?', 'Julie', 'Poulsen', 'julie.poulsen@example.com', '66778811', NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 28 DAY, 2, 1005),
 
-    ('Vi skal have renoveret vores badeværelse og har brug for hjælp til tømrerarbejdet.', 'Rasmus', 'Mortensen', 'rasmus.mortensen@example.com', NULL, NOW() - INTERVAL 35 DAY, NOW() - INTERVAL 34 DAY, 3),
+    ('Vi skal have renoveret vores badeværelse og har brug for hjælp til tømrerarbejdet.', 'Rasmus', 'Mortensen', 'rasmus.mortensen@example.com', NULL, NOW() - INTERVAL 35 DAY, NOW() - INTERVAL 34 DAY, 3, 1006),
 
-    ('Hej, vi vil gerne have monteret nye gulvlister og gerigter i hele huset.', 'Emma', 'Knudsen', 'emma.knudsen@example.com', '77889911', NOW() - INTERVAL 40 DAY, NOW() - INTERVAL 38 DAY, 3),
+    ('Hej, vi vil gerne have monteret nye gulvlister og gerigter i hele huset.', 'Emma', 'Knudsen', 'emma.knudsen@example.com', '77889911', NOW() - INTERVAL 40 DAY, NOW() - INTERVAL 38 DAY, 3, 1007),
 
-    ('Vi har brug for hjælp til at reparere en vandskadet trævæg i vores sommerhus.', 'Frederik', 'Holm', 'frederik.holm@example.com', '88990022', NOW() - INTERVAL 45 DAY, NOW() - INTERVAL 44 DAY, 4),
+    ('Vi har brug for hjælp til at reparere en vandskadet trævæg i vores sommerhus.', 'Frederik', 'Holm', 'frederik.holm@example.com', '88990022', NOW() - INTERVAL 45 DAY, NOW() - INTERVAL 44 DAY, 4, 1008),
 
-    ('Kan I hjælpe med at bygge et nyt redskabsskur med fladt tag?', 'Camilla', 'Berg', 'camilla.berg@example.com', NULL, NOW() - INTERVAL 50 DAY, NOW() - INTERVAL 48 DAY, 4);
+    ('Kan I hjælpe med at bygge et nyt redskabsskur med fladt tag?', 'Camilla', 'Berg', 'camilla.berg@example.com', NULL, NOW() - INTERVAL 50 DAY, NOW() - INTERVAL 48 DAY, 4, 1009);
