@@ -60,6 +60,11 @@ async function deleteRequest(id) {
             <tbody id="request-table-body"></tbody>
         </table>
 
+        <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
+            <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Rediger</button>
+            <button type="button" class="row-menu__item row-menu__item--danger" role="menuitem" data-action="delete">Slet</button>
+        </div>
+
         <dialog class="request-dialog" aria-labelledby="request-dialog-title">
             <div class="request-dialog__header">
                 <div>
@@ -91,6 +96,32 @@ async function deleteRequest(id) {
         const table = app.querySelector(".request-table");
         const tableBody = app.querySelector("#request-table-body");
         const dialog = setUpDialog(app.querySelector(".request-dialog"));
+
+        // TODO: Rediger-funktionen er ikke lavet endnu
+        function editRequest(request, row) {
+        }
+
+        async function handleDelete(request, row) {
+            if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
+                return;
+            }
+            try {
+                await deleteRequest(request.requestId);
+                row.remove();
+                if (tableBody.children.length === 0) {
+                    table.hidden = true;
+                    status.textContent = "Ingen aktive efterspørgsler lige nu.";
+                    status.hidden = false;
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        const rowMenu = setUpRowMenu(app.querySelector(".row-menu"), {
+            onEdit: editRequest,
+            onDelete: handleDelete
+        });
 
         try {
             const requests = await fetchRequests();
@@ -129,22 +160,20 @@ async function deleteRequest(id) {
                     row.appendChild(cell);
                 }
                 const actionCell = document.createElement("td");
-                const deleteButton = document.createElement("button");
-                deleteButton.textContent = "Slet";
-                deleteButton.addEventListener("click", async (event) => {
+                actionCell.className = "request-table__actions";
+                const menuButton = document.createElement("button");
+                menuButton.type = "button";
+                menuButton.className = "row-menu-trigger";
+                menuButton.setAttribute("aria-haspopup", "menu");
+                menuButton.setAttribute("aria-expanded", "false");
+                menuButton.setAttribute("aria-label", "Handlinger for forespørgsel #" + request.requestId);
+                menuButton.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>`;
+                menuButton.addEventListener("click", (event) => {
                     // Stopper klikket fra at "boble" op til rækken, som ellers åbner pop-uppen
                     event.stopPropagation();
-                    if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
-                        return;
-                    }
-                    try {
-                        await deleteRequest(request.requestId);
-                        row.remove();
-                    } catch (error) {
-                        console.error(error);
-                    }
+                    rowMenu.toggle(menuButton, request, row);
                 });
-                actionCell.appendChild(deleteButton);
+                actionCell.appendChild(menuButton);
                 row.appendChild(actionCell);
 
                 tableBody.appendChild(row);
@@ -157,6 +186,82 @@ async function deleteRequest(id) {
             status.textContent = "Kan ikke finde efterspørgsler. Prøv venligst igen.";
             console.error(error);
         }
+    }
+
+// Tre-prikker-menuen. Der findes kun én menu på siden, som flyttes hen til den knap man trykker på.
+// Den bruger position: fixed, så den ikke bliver skåret af tabellens overflow: hidden.
+    function setUpRowMenu(menu, {onEdit, onDelete}) {
+        const items = [...menu.querySelectorAll('[role="menuitem"]')];
+        let current = null; // {trigger, request, row}
+
+        function close({returnFocus = false} = {}) {
+            if (!current) return;
+            menu.hidden = true;
+            current.trigger.setAttribute("aria-expanded", "false");
+            if (returnFocus) current.trigger.focus();
+            current = null;
+        }
+
+        function open(trigger, request, row) {
+            current = {trigger, request, row};
+            trigger.setAttribute("aria-expanded", "true");
+            menu.hidden = false;
+
+            // Placer menuen under knappen (eller over, hvis der ikke er plads nedenunder)
+            const rect = trigger.getBoundingClientRect();
+            let top = rect.bottom + 4;
+            if (top + menu.offsetHeight > window.innerHeight - 8) {
+                top = rect.top - menu.offsetHeight - 4;
+            }
+            menu.style.top = top + "px";
+            menu.style.left = Math.max(8, rect.right - menu.offsetWidth) + "px";
+
+            items[0].focus();
+        }
+
+        menu.addEventListener("click", (event) => {
+            const item = event.target.closest('[role="menuitem"]');
+            if (!item || !current) return;
+            const {request, row} = current;
+            close({returnFocus: true});
+            if (item.dataset.action === "edit") onEdit(request, row);
+            if (item.dataset.action === "delete") onDelete(request, row);
+        });
+
+        // Piletaster flytter mellem punkterne, Escape lukker
+        menu.addEventListener("keydown", (event) => {
+            const index = items.indexOf(document.activeElement);
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                items[(index + 1) % items.length].focus();
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                items[(index - 1 + items.length) % items.length].focus();
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                close({returnFocus: true});
+            } else if (event.key === "Tab") {
+                close();
+            }
+        });
+
+        // Klik udenfor, scroll eller ændring af vinduesstørrelse lukker menuen
+        document.addEventListener("click", (event) => {
+            if (current && !menu.contains(event.target)) close();
+        });
+        window.addEventListener("scroll", () => close(), true);
+        window.addEventListener("resize", () => close());
+
+        return {
+            toggle(trigger, request, row) {
+                if (current && current.trigger === trigger) {
+                    close({returnFocus: true});
+                } else {
+                    close();
+                    open(trigger, request, row);
+                }
+            }
+        };
     }
 
 // Pop-up der viser én request. Åbning markerer den som læst.
