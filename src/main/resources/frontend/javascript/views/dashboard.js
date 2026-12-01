@@ -12,6 +12,9 @@ async function fetchRequests() {
 // Sletter en request
 async function deleteRequest(id) {
     const response = await fetch("/api/employee/requests/" + id, {method: "DELETE"});
+    if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+    }
 }
 
 // Markerer en request som læst eller ulæst i databasen
@@ -104,6 +107,8 @@ async function deleteRequest(id) {
 
                 row.addEventListener("click", () => dialog.open(request, row));
                 row.addEventListener("keydown", (event) => {
+                    // Kun når selve rækken har fokus - ikke når man trykker Enter på slet-knappen
+                    if (event.target !== row) return;
                     if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
                         dialog.open(request, row);
@@ -126,7 +131,9 @@ async function deleteRequest(id) {
                 const actionCell = document.createElement("td");
                 const deleteButton = document.createElement("button");
                 deleteButton.textContent = "Slet";
-                deleteButton.addEventListener("click", async () => {
+                deleteButton.addEventListener("click", async (event) => {
+                    // Stopper klikket fra at "boble" op til rækken, som ellers åbner pop-uppen
+                    event.stopPropagation();
                     if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
                         return;
                     }

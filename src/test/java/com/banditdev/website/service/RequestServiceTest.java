@@ -3,6 +3,7 @@ package com.banditdev.website.service;
 import com.banditdev.website.DTO.CreateRequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
+import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.RequestRepository;
 import org.junit.jupiter.api.Test;
@@ -102,5 +103,25 @@ class RequestServiceTest {
         requestService.deleteRequestById(1L);
 
         verify(requestRepository).deleteById(1L);
+    }
+
+    // --- isRead ---
+
+    @Test
+    void setReadStatus_false_marksRequestAsUnread() {
+        Request r = request("Anna");
+        r.setIsRead(true);
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+
+        requestService.setReadStatus(1L, false);
+
+        assertThat(r.getIsRead()).isFalse();
+    }
+
+    @Test
+    void setReadStatus_unknownId_throwsNotFound() {
+        when(requestRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RequestNotFoundException.class, () -> requestService.setReadStatus(99L, true));
     }
 }
