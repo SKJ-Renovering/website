@@ -1,6 +1,6 @@
 package com.banditdev.website.service;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.Request;
@@ -45,7 +45,7 @@ public class RequestService {
     }
 
     @Transactional
-    public RequestResponseDTO createRequest(CreateRequestDTO dto) {
+    public RequestResponseDTO createRequest(RequestDTO dto) {
         requestValidator.validate(dto);
 
         Request request = new Request(

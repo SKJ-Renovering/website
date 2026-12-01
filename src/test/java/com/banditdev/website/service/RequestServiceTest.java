@@ -1,6 +1,6 @@
 package com.banditdev.website.service;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.exception.RequestNotFoundException;
@@ -11,7 +11,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -88,8 +87,8 @@ class RequestServiceTest {
     }
 
     //Helper method
-    private CreateRequestDTO validDto() {
-        return new CreateRequestDTO("Anna",
+    private RequestDTO validDto() {
+        return new RequestDTO("Anna",
                 "Hansen",
                 "anna@mail.dk",
                 "12345678",

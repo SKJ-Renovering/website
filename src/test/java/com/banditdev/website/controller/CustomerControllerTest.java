@@ -1,6 +1,6 @@
 package com.banditdev.website.controller;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.service.RequestService;
@@ -84,6 +84,6 @@ class CustomerControllerTest {
                 .andExpect(status().isCreated());
 
         verify(requestService).createRequest(
-                new CreateRequestDTO("Anna", "Hansen", "anna@mail.dk", "12345678", "New terrace"));
+                new RequestDTO("Anna", "Hansen", "anna@mail.dk", "12345678", "New terrace"));
     }
 }

@@ -1,6 +1,6 @@
 package com.banditdev.website.controller;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.service.RequestService;
 import org.springframework.http.HttpStatus;
@@ -20,7 +20,7 @@ public class CustomerController {
     }
 
     @PostMapping
-    public ResponseEntity<RequestResponseDTO> createRequest(@RequestBody CreateRequestDTO dto) {
+    public ResponseEntity<RequestResponseDTO> createRequest(@RequestBody RequestDTO dto) {
         RequestResponseDTO response = requestService.createRequest(dto);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
