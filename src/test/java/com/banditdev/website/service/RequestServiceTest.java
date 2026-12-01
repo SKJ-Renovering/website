@@ -3,14 +3,16 @@ package com.banditdev.website.service;
 import com.banditdev.website.DTO.CreateRequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
+import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Request;
+import com.banditdev.website.repository.ArchivedRequestRepository;
 import com.banditdev.website.repository.RequestRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,7 +21,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 // Unit-tests, Repository and Validator has been mocked.
@@ -31,6 +32,9 @@ class RequestServiceTest {
 
     @Mock
     private RequestValidator requestValidator;
+
+    @Mock
+    private ArchivedRequestRepository archivedRequestRepository;
 
     @InjectMocks
     private RequestService requestService;
@@ -102,5 +106,30 @@ class RequestServiceTest {
         requestService.deleteRequestById(1L);
 
         verify(requestRepository).deleteById(1L);
+    }
+
+    @Test
+    void archiveRequest_savesArchivedCopy() {
+        Request r = mock(Request.class);
+        when(r.getRequestId()).thenReturn(7L);
+        when(r.getCustomerEmail()).thenReturn("anna@mail.dk");
+
+        requestService.archiveRequest(r, 3L);
+
+        ArgumentCaptor<ArchivedRequest> captor = ArgumentCaptor.forClass(ArchivedRequest.class);
+        verify(archivedRequestRepository).save(captor.capture());
+        assertThat(captor.getValue().getOldRequestId()).isEqualTo(7L);
+        assertThat(captor.getValue().getEmployeeId()).isEqualTo(3L);
+        assertThat(captor.getValue().getCustomerEmail()).isEqualTo("anna@mail.dk");
+    }
+
+    @Test
+    void archiveRequest_deletesOriginal() {
+        Request r = mock(Request.class);
+        when(r.getRequestId()).thenReturn(7L);
+
+        requestService.archiveRequest(r, 3L);
+
+        verify(requestRepository).deleteById(7L);
     }
 }
