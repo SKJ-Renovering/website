@@ -1,30 +1,8 @@
 // Al tekst, alle billeder og kontaktoplysninger til forsiden ligger her.
 // Ret tekster og billeder her, uden at røre ved layoutet i views/frontpage.js.
+// Firmaoplysninger, menu, header og footer står i site-content.js (fælles for alle sider).
 
-export const COMPANY = {
-    name: "SKJ renovering",
-    phone: "91 30 93 51",
-    phoneHref: "tel:+4591309351",
-    email: "nicholaiboggild@gmail.com",
-    street: "Julius Thomsens Plads 4, kl. tv",
-    city: "København",
-    cvr: "30201774",
-    hours: "Mandag – søndag kl. 08:00–17:00",
-    areas: "Storkøbenhavn og Nordsjælland",
-};
-
-export const LOGO_LIGHT = "/frontend/images/logo-banner-light.svg"; // til mørk baggrund (header og footer)
-
-export const NAV_LINKS = [
-    { label: "Materialer", href: "#materialer" },
-    { label: "Vores arbejde", href: "#projekter" },
-    { label: "Sådan fungerer det", href: "#proces" },
-    { label: "Kontakt", href: "#kontakt" },
-];
-
-export const HEADER = {
-    buttonLabel: "Få et tilbud",
-};
+import { COMPANY } from "./site-content.js";
 
 export const HERO = {
     eyebrow: `Familieejet · Over 30 års erfaring · ${COMPANY.city}`,
@@ -99,8 +77,4 @@ export const CTA = {
     title: "Har du et projekt i tankerne?",
     text: "Skal du have renoveret, bygget en terrasse eller have hjælp til en anden tømreropgave? Så er du velkommen til at kontakte os. Vi tager gerne en snak om dit projekt.",
     buttonLabel: "Kontakt os for et tilbud",
-};
-
-export const FOOTER = {
-    text: `Familieejet tømrervirksomhed med over 30 års erfaring. Vi hjælper med renovering og tømrerarbejde i ${COMPANY.areas}.`,
 };
