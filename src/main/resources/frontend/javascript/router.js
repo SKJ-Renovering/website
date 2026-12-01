@@ -1,7 +1,7 @@
 "use strict";
 
-import { renderFrontpage } from "./views/frontpage.js";
-import { renderDashboard } from "./views/dashboard.js";
+import {renderFrontpage} from "./views/frontpage.js";
+import {renderDashboard} from "./views/dashboard.js";
 
 // Alle sider skal have en rute her
 // (husk også at tilføje stien i RoutingController)

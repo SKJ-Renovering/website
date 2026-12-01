@@ -9,11 +9,23 @@
 //   renderFrontpage(document.getElementById("app"));
 
 import {
-    COMPANY, LOGO_LIGHT, NAV_LINKS, HEADER, HERO, HERO_SLIDES, STATEMENT,
-    FLOW_STEPS, WOOD_SLIDES, SUSTAIN, PROJECTS, PROCESS, CTA, FOOTER,
+    COMPANY,
+    CTA,
+    FLOW_STEPS,
+    FOOTER,
+    HEADER,
+    HERO,
+    HERO_SLIDES,
+    LOGO_LIGHT,
+    NAV_LINKS,
+    PROCESS,
+    PROJECTS,
+    STATEMENT,
+    SUSTAIN,
+    WOOD_SLIDES,
 } from "../content/frontpage-content.js";
-import { sliderMarkup, initSliders } from "../components/slider.js";
-import { requestFormMarkup, initRequestForm } from "../components/request-form.js";
+import {initSliders, sliderMarkup} from "../components/slider.js";
+import {initRequestForm, requestFormMarkup} from "../components/request-form.js";
 
 function header() {
     const links = NAV_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join("");
