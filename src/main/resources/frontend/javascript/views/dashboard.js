@@ -45,10 +45,6 @@ async function updateRequest(id, dto) {
     }
 }
 
-    function fullName(request) {
-        return request.customerFirstName + " " + request.customerLastName;
-    }
-
 // Bygger hele dashboard-viewet inde i det element routeren giver os
     export async function renderDashboard(app) {
         app.innerHTML = dashboardShell("inbox", `
