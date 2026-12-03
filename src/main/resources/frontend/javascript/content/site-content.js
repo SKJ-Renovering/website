@@ -18,6 +18,7 @@ export const LOGO_LIGHT = "/frontend/images/logo-banner-light.svg"; // til mørk
 // Menupunkter. Hver side skal også have en rute i router.js og en sti i RoutingController.
 export const NAV_LINKS = [
     { label: "Forside", href: "/" },
+    { label: "Projekter", href: "/projekter" },
     { label: "Om os", href: "#" }, // TODO: siden er ikke lavet endnu - skift til "/om-os"
     { label: "FAQ", href: "/faq" },
     { label: "Kontakt", href: "/kontakt" },

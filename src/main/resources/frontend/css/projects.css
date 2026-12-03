@@ -1,0 +1,488 @@
+/* ==========================================================================
+   SKJ renovering: projects.css
+   Stil til siden "Projekter" (/projekter): slideshow af projekter og detaljevisningen.
+   Kræver theme.css og frontpage.css (header, footer, .fp-cta og .fp-slider).
+   ========================================================================== */
+
+/* ---------- Intro ---------- */
+.pj-intro {
+    padding-top: 110px;
+    padding-bottom: 56px;
+    text-align: center;
+}
+
+.pj-intro h1 {
+    margin-top: 20px;
+    font-size: clamp(40px, 5vw, 60px);
+    line-height: 1.05;
+}
+
+.pj-intro__lead {
+    max-width: 580px;
+    margin: 20px auto 0;
+    font-size: 17px;
+    color: var(--color-text-muted);
+}
+
+/* ---------- Slideshow af projekter ---------- */
+.pj-showcase {
+    --pj-w: min(720px, 62vw);              /* bredden på projektet i midten */
+    --pj-h: min(500px, calc(var(--pj-w) * 0.7));
+    --pj-gap: 28px;
+    --pj-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    margin-bottom: 110px;
+    padding: 64px 0 56px;
+    overflow: hidden;
+    background: var(--color-moss);
+}
+
+.pj-stage {
+    position: relative;
+    height: var(--pj-h);
+    touch-action: pan-y; /* lodret scroll virker stadig, vandret swipe skifter projekt */
+    user-select: none;
+}
+
+.pj-slide {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--pj-w);
+    height: 100%;
+    margin-left: calc(var(--pj-w) / -2);
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: #27503E;
+    cursor: pointer;
+    transform: translateX(var(--x, 0)) scale(var(--s, 1));
+    opacity: var(--o, 0);
+}
+
+.pj-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+    -webkit-user-drag: none;
+}
+
+/* Placering: 0 = midten, -1/1 = naboer, -2/2 = skjult ude i siden (klar til at glide ind) */
+.pj-slide[data-pos="0"] {
+    --x: 0px;
+    --s: 1;
+    --o: 1;
+    z-index: 2;
+    box-shadow: 0 0 0 3px var(--color-salt-orange);
+}
+
+.pj-slide[data-pos="0"] img {
+    transform: scale(1);
+}
+
+.pj-slide[data-pos="1"],
+.pj-slide[data-pos="-1"] {
+    --s: 0.8;
+    --o: 0.4;
+    z-index: 1;
+}
+
+.pj-slide[data-pos="1"] { --x: calc(var(--pj-w) * 0.9 + var(--pj-gap)); }
+.pj-slide[data-pos="-1"] { --x: calc(var(--pj-w) * -0.9 - var(--pj-gap)); }
+
+.pj-slide[data-pos="1"]:hover,
+.pj-slide[data-pos="-1"]:hover {
+    --o: 0.6;
+}
+
+.pj-slide[data-pos="2"],
+.pj-slide[data-pos="-2"] {
+    --s: 0.7;
+    --o: 0;
+    pointer-events: none;
+}
+
+.pj-slide[data-pos="2"] { --x: calc(var(--pj-w) * 1.75 + var(--pj-gap) * 2); }
+.pj-slide[data-pos="-2"] { --x: calc(var(--pj-w) * -1.75 - var(--pj-gap) * 2); }
+
+.pj-slide:focus-visible {
+    outline: 3px solid var(--color-light-green);
+    outline-offset: 6px;
+}
+
+.pj-slide__open {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 12px 20px;
+    background: var(--color-salt-orange);
+    color: var(--color-moss);
+    font: 500 15px var(--font-body);
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+.pj-slide[data-pos="0"] .pj-slide__open {
+    opacity: 1;
+    transform: none;
+}
+
+/* Animationerne slås først til, når slideshowet er klar (se project-showcase.js) */
+.pj-showcase.is-ready .pj-slide {
+    transition: transform 0.8s var(--pj-ease), opacity 0.8s var(--pj-ease), box-shadow 0.4s;
+}
+
+.pj-showcase.is-ready .pj-slide img {
+    transition: transform 1.4s var(--pj-ease);
+}
+
+.pj-showcase.is-ready .pj-slide__open {
+    transition: opacity 0.35s 0.45s, transform 0.35s 0.45s var(--pj-ease);
+}
+
+/* Store pile ved siden af projektet i midten */
+.pj-arrows {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    z-index: 3;
+    width: var(--pj-w);
+    margin-left: calc(var(--pj-w) / -2);
+    pointer-events: none;
+}
+
+.pj-arrow {
+    position: absolute;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    margin-top: -44px;
+    border: 0;
+    background: var(--color-sand);
+    color: var(--color-moss);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.pj-arrow--prev { left: -44px; }
+.pj-arrow--next { right: -44px; }
+
+.pj-arrow:hover {
+    background: var(--color-salt-orange);
+}
+
+.pj-arrow:active {
+    transform: scale(0.95);
+}
+
+.pj-arrow:focus-visible {
+    outline: 3px solid var(--color-light-green);
+    outline-offset: 3px;
+}
+
+/* Tekst under projektet */
+.pj-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px 40px;
+    max-width: calc(var(--pj-w) + 2 * var(--gutter));
+    margin-top: 36px;
+}
+
+.pj-caption__text {
+    max-width: 520px;
+}
+
+.pj-caption__text.is-entering {
+    animation: pj-text-in 0.6s 0.15s var(--pj-ease) both;
+}
+
+.pj-caption__eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-light-green);
+}
+
+.pj-caption__title {
+    margin-top: 8px;
+    color: var(--color-sand);
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.15;
+}
+
+.pj-caption__summary {
+    margin-top: 10px;
+    color: #CFE3D6;
+    font-size: 16px;
+}
+
+@keyframes pj-text-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Pause-knap og streger: samme udtryk som .fp-slider__dots */
+.pj-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.pj-toggle,
+.pj-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.pj-toggle {
+    width: 36px;
+    margin-right: 6px;
+    color: var(--color-sand);
+}
+
+.pj-toggle:hover {
+    color: var(--color-salt-orange);
+}
+
+.pj-toggle__icon {
+    display: block;
+    width: 10px;
+    height: 12px;
+    border-left: 3px solid currentColor;
+    border-right: 3px solid currentColor;
+}
+
+.pj-showcase.is-paused .pj-toggle__icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent currentColor;
+}
+
+.pj-dot {
+    width: 42px;
+}
+
+.pj-dot span {
+    display: block;
+    width: 36px;
+    height: 3px;
+    background: rgba(250, 247, 240, 0.35);
+    transition: background 0.4s;
+}
+
+.pj-dot:hover span {
+    background: rgba(250, 247, 240, 0.7);
+}
+
+.pj-dot.is-active span {
+    background: var(--color-salt-orange);
+}
+
+.pj-toggle:focus-visible,
+.pj-dot:focus-visible {
+    outline: 2px solid var(--color-light-green);
+    outline-offset: -4px;
+}
+
+/* ---------- Detaljevisning (pop-up med ét projekt) ---------- */
+.pj-dialog {
+    width: min(1120px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100vh - 32px);
+    padding: 0; /* ellers tæller klik på pop-uppens egen padding som klik på baggrunden */
+    border: 0;
+    overflow: auto;
+    background: var(--color-sand);
+    color: var(--color-text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.pj-dialog::backdrop {
+    background: rgba(30, 61, 47, 0.75); /* Mosgrøn, halvgennemsigtig */
+}
+
+.pj-dialog__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+}
+
+.pj-dialog__inner.is-entering {
+    animation: pj-dialog-in 0.45s var(--pj-ease, ease) both;
+}
+
+@keyframes pj-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.pj-dialog__media .fp-slider {
+    height: min(640px, calc(100vh - 32px));
+}
+
+.pj-dialog__text {
+    display: flex;
+    flex-direction: column;
+    padding: 64px 44px 32px;
+}
+
+.pj-dialog__title {
+    margin-top: 14px;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.15;
+}
+
+.pj-dialog__description {
+    margin-top: 18px;
+    font-size: 16px;
+}
+
+.pj-dialog__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: auto;
+    padding-top: 32px;
+}
+
+.pj-dialog__quote {
+    align-self: flex-start;
+}
+
+.pj-dialog__nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-stone);
+}
+
+.pj-dialog__step {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-moss);
+    font: 500 14px var(--font-body);
+    cursor: pointer;
+}
+
+.pj-dialog__step:hover {
+    color: var(--color-forest);
+    text-decoration: underline;
+}
+
+.pj-dialog__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: var(--color-moss);
+    color: var(--color-sand);
+    cursor: pointer;
+}
+
+.pj-dialog__close:hover {
+    background: var(--color-salt-orange);
+    color: var(--color-moss);
+}
+
+.pj-dialog__close:focus-visible,
+.pj-dialog__step:focus-visible {
+    outline: 3px solid var(--color-salt-orange);
+    outline-offset: 2px;
+}
+
+/* ---------- Mindre skærme ---------- */
+@media (max-width: 900px) {
+    .pj-intro {
+        padding-top: 72px;
+        padding-bottom: 40px;
+    }
+
+    .pj-dialog__inner {
+        grid-template-columns: 1fr;
+    }
+
+    .pj-dialog__media .fp-slider {
+        height: min(62vw, 480px);
+    }
+
+    .pj-dialog__text {
+        padding: 28px 24px 24px;
+    }
+}
+
+@media (max-width: 700px) {
+    .pj-showcase {
+        --pj-w: calc(100vw - 72px);
+        --pj-h: min(440px, calc(var(--pj-w) * 1.1));
+        --pj-gap: 12px;
+        margin-bottom: 72px;
+        padding: 40px 0 36px;
+    }
+
+    .pj-arrow {
+        width: 56px;
+        height: 56px;
+        margin-top: -28px;
+    }
+
+    .pj-arrow svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .pj-arrow--prev { left: -18px; }
+    .pj-arrow--next { right: -18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pj-showcase.is-ready .pj-slide,
+    .pj-showcase.is-ready .pj-slide img,
+    .pj-showcase.is-ready .pj-slide__open {
+        transition: opacity 0.3s;
+    }
+
+    .pj-caption__text.is-entering,
+    .pj-dialog__inner.is-entering {
+        animation: none;
+    }
+}

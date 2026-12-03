@@ -262,6 +262,41 @@ figure.fp-photo figcaption {
     outline-offset: 1px;
 }
 
+/* Pile til forrige/næste billede (sliderMarkup med arrows: true) */
+.fp-slider__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-top: -28px;
+    border: 0;
+    background: var(--color-sand);
+    color: var(--color-moss);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.fp-slider__arrow--prev { left: 16px; }
+.fp-slider__arrow--next { right: 16px; }
+
+.fp-slider__arrow:hover {
+    background: var(--color-salt-orange);
+}
+
+.fp-slider__arrow:active {
+    transform: scale(0.95);
+}
+
+.fp-slider__arrow:focus-visible {
+    outline: 3px solid var(--color-light-green);
+    outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .fp-slider__img {
         transform: none;
