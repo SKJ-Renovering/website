@@ -56,6 +56,7 @@ export const PROJECTS = {
     title: "Se vores arbejde",
     intro: "Her kan du se et udvalg af de projekter, vi har arbejdet på. Vi udfører både mindre tømreropgaver og større renoveringer.",
     linkLabel: "Se alle projekter",
+    linkHref: "/projekter", // siden med alle projekter (views/projects.js)
     items: [
         { caption: "Totalentreprise", src: "/frontend/images/projekt-entreprise.jpg", width: 900, height: 1200, alt: "Renoveret køkken og spisestue med synlige træbjælker i loftet" },
         { caption: "Terrasser", src: "/frontend/images/projekt-terrasse.jpg", width: 900, height: 1200, alt: "Ny træterrasse under udførelse på et tag" },

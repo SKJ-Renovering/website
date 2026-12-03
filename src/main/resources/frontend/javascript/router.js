@@ -6,6 +6,7 @@ import { renderContact } from "./views/contact.js";
 import { renderArchive } from "./views/archive.js";
 import { renderFaq } from "./views/faq.js";
 import { renderAbout } from "./views/about.js";
+import { renderProjects } from "./views/projects.js";
 import { destroySliders } from "./components/slider.js";
 
 // Alle sider skal have en rute her
@@ -13,6 +14,7 @@ import { destroySliders } from "./components/slider.js";
 const routes = [
     { path: "/", view: renderFrontpage, title: "Forside" },
     { path: "/om-os", view: renderAbout, title: "Om os" },
+    { path: "/projekter", view: renderProjects, title: "Projekter" },
     { path: "/faq", view: renderFaq, title: "FAQ" },
     { path: "/kontakt", view: renderContact, title: "Kontakt" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
