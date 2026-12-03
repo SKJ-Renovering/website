@@ -19,7 +19,7 @@ export const LOGO_LIGHT = "/frontend/images/logo-banner-light.svg"; // til mørk
 export const NAV_LINKS = [
     { label: "Forside", href: "/" },
     { label: "Om os", href: "#" }, // TODO: siden er ikke lavet endnu - skift til "/om-os"
-    { label: "FAQ", href: "#" }, // TODO: siden er ikke lavet endnu - skift til "/faq"
+    { label: "FAQ", href: "/faq" },
     { label: "Kontakt", href: "/kontakt" },
 ];
 

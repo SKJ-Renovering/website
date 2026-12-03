@@ -10,25 +10,10 @@
 //   import { renderFrontpage } from "./views/frontpage.js";
 //   renderFrontpage(document.getElementById("app"));
 
-import {
-    COMPANY,
-    CTA,
-    FLOW_STEPS,
-    FOOTER,
-    HEADER,
-    HERO,
-    HERO_SLIDES,
-    LOGO_LIGHT,
-    NAV_LINKS,
-    PROCESS,
-    PROJECTS,
-    STATEMENT,
-    SUSTAIN,
-    WOOD_SLIDES,
-} from "../content/frontpage-content.js";
-import {initSliders, sliderMarkup} from "../components/slider.js";
-import {initRequestForm, requestFormMarkup} from "../components/request-form.js";
+import { initSliders, sliderMarkup } from "../components/slider.js";
+import { initRequestForm, requestFormMarkup } from "../components/request-form.js";
 import { siteHeader, siteFooter } from "../components/layout.js";
+import {
     HERO, HERO_SLIDES, STATEMENT, FLOW_STEPS, WOOD_SLIDES, SUSTAIN, PROJECTS, PROCESS, CTA,
 } from "../content/frontpage-content.js";
 

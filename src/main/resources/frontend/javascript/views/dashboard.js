@@ -1,5 +1,8 @@
 "use strict"
 
+import { formatDate, fullName } from "../utils/format.js";
+import { dashboardShell, initDashboardRail, setInboxBadge } from "../components/dashboard-rail.js";
+
 // Henter alle requests der ikke er besvaret endnu
 async function fetchRequests() {
     const response = await fetch("/api/employee/requests");
@@ -18,15 +21,15 @@ async function deleteRequest(id) {
 }
 
 // Markerer en request som læst eller ulæst i databasen
-async function setReadStatus(requestId, isRead) {
-    const action = isRead ? "read" : "unread";
-    const response = await fetch(`/api/employee/requests/${requestId}/${action}`, {
-        method: "PATCH"
-    });
-    if (!response.ok) {
-        throw new Error("HTTP " + response.status);
+    async function setReadStatus(requestId, isRead) {
+        const action = isRead ? "read" : "unread";
+        const response = await fetch(`/api/employee/requests/${requestId}/${action}`, {
+            method: "PATCH"
+        });
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
     }
-}
 
 // Opdaterer kundens oplysninger på en request
 async function updateRequest(id, dto) {
@@ -42,24 +45,16 @@ async function updateRequest(id, dto) {
     }
 }
 
-// Formaterer "2026-11-26T10:00:00" til dansk dato/tid
-    function formatDate(dateString) {
-        if (!dateString) return "N/A";
-        return new Date(dateString).toLocaleString("da-DK", {
-            dateStyle: "short",
-            timeStyle: "short"
-        });
-    }
-
     function fullName(request) {
         return request.customerFirstName + " " + request.customerLastName;
     }
 
 // Bygger hele dashboard-viewet inde i det element routeren giver os
     export async function renderDashboard(app) {
-        app.innerHTML = `
+        app.innerHTML = dashboardShell("inbox", `
         <h1>Efterspørgsler</h1>
         <p id="status">Indlæser...</p>
+        <div class="table-scroll">
         <table class="request-table" hidden>
             <thead>
                 <tr>
@@ -73,6 +68,7 @@ async function updateRequest(id, dto) {
             </thead>
             <tbody id="request-table-body"></tbody>
         </table>
+        </div>
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
             <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Rediger</button>
@@ -89,10 +85,14 @@ async function updateRequest(id, dto) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
                 </button>
             </div>
+            <ol class="archive-timeline archive-timeline--centered">
+                <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
+                <li data-step="first-read"><span class="archive-timeline__label">Læst første gang</span><span data-field="first-read"></span></li>
+                <li class="archive-timeline__step--missing"><span class="archive-timeline__label">Besvaret</span><span>Ikke besvaret endnu</span></li>
+            </ol>
             <dl class="request-dialog__details">
                 <div><dt>E-mail</dt><dd><a data-field="email"></a></dd></div>
                 <div><dt>Telefon</dt><dd data-field="phone"></dd></div>
-                <div><dt>Modtaget</dt><dd data-field="received"></dd></div>
                 <div><dt>Forespørgsels-ID</dt><dd data-field="id"></dd></div>
             </dl>
             <section class="request-dialog__message" aria-labelledby="request-dialog-message-title">
@@ -144,12 +144,17 @@ async function updateRequest(id, dto) {
                 </div>
             </form>
         </dialog>
-    `;
+    `);
+
+        initDashboardRail(app);
 
         const status = app.querySelector("#status");
         const table = app.querySelector(".request-table");
         const tableBody = app.querySelector("#request-table-body");
-        const dialog = setUpDialog(app.querySelector(".detail-dialog"));
+
+        // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
+        const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
+        const dialog = setUpDialog(app.querySelector(".detail-dialog"), updateBadge);
 
         // TODO: Rediger-funktionen er ikke lavet endnu
         function editRequest(request, row) {
@@ -162,6 +167,7 @@ async function updateRequest(id, dto) {
             try {
                 await deleteRequest(request.requestId);
                 row.remove();
+                updateBadge();
                 if (tableBody.children.length === 0) {
                     table.hidden = true;
                     status.textContent = "Ingen aktive efterspørgsler lige nu.";
@@ -235,6 +241,7 @@ async function updateRequest(id, dto) {
 
             status.hidden = true;
             table.hidden = false;
+            updateBadge();
 
         } catch (error) {
             status.textContent = "Kan ikke finde efterspørgsler. Prøv venligst igen.";
@@ -319,12 +326,14 @@ async function updateRequest(id, dto) {
     }
 
 // Pop-up der viser én request. Åbning markerer den som læst.
-    function setUpDialog(dialog) {
+    function setUpDialog(dialog, onReadStatusChange) {
         const title = dialog.querySelector("#request-dialog-title");
         const meta = dialog.querySelector(".request-dialog__meta");
         const emailLink = dialog.querySelector('[data-field="email"]');
         const phone = dialog.querySelector('[data-field="phone"]');
         const received = dialog.querySelector('[data-field="received"]');
+        const firstRead = dialog.querySelector('[data-field="first-read"]');
+        const firstReadStep = dialog.querySelector('[data-step="first-read"]');
         const id = dialog.querySelector('[data-field="id"]');
         const body = dialog.querySelector(".request-dialog__body");
         const replyLink = dialog.querySelector('[data-action="reply"]');
@@ -337,12 +346,29 @@ async function updateRequest(id, dto) {
             meta.textContent = `Forespørgsel #${current.request.requestId} · ${readText}`;
         }
 
+        // "Læst første gang" i tidslinjen. Står tom (hul prik) indtil forespørgslen er åbnet.
+        function updateTimeline() {
+            const {request} = current;
+            received.textContent = formatDate(request.dateTimeReceived);
+            const hasFirstRead = Boolean(request.dateTimeFirstRead);
+            firstRead.textContent = hasFirstRead ? formatDate(request.dateTimeFirstRead) : "Ikke læst endnu";
+            firstReadStep.classList.toggle("archive-timeline__step--missing", !hasFirstRead);
+        }
+
         async function changeReadStatus(isRead) {
             const {request, row} = current;
             await setReadStatus(request.requestId, isRead);
             request.isRead = isRead;
+            // Samme regel som på serveren: sættes ved første læsning, nulstilles ved "Markér som ulæst"
+            if (!isRead) {
+                request.dateTimeFirstRead = null;
+            } else if (!request.dateTimeFirstRead) {
+                request.dateTimeFirstRead = new Date().toISOString();
+            }
             row.classList.toggle("unread", !isRead);
             updateMeta();
+            updateTimeline();
+            onReadStatusChange();
         }
 
         dialog.querySelector(".request-dialog__close").addEventListener("click", () => dialog.close());
@@ -381,7 +407,7 @@ async function updateRequest(id, dto) {
                     phone.textContent = "Ikke oplyst";
                 }
 
-                received.textContent = formatDate(request.dateTimeReceived);
+                updateTimeline();
                 id.textContent = "#" + request.requestId;
                 body.textContent = request.requestBody;
 

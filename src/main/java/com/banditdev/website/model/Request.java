@@ -29,6 +29,17 @@ public class Request {
     @Column(nullable = false)
     private Boolean isRead = false;
 
+    // Medarbejderen der sidst markerede forespørgslen som læst. null når den er ulæst.
+    // Fremmednøgle til employees.employee_id (se database.sql).
+    @Column(name = "last_read_by_employee_id", nullable = true)
+    private Long lastReadByEmployeeId;
+
+    // Første gang forespørgslen blev læst. Sættes kun hvis den er tom, og nulstilles når forespørgslen
+    // markeres som ulæst (fx hvis en medarbejder kom til at åbne den). Derfor er der ingen almindelig setter.
+    // Ikke updatable = false: feltet er tomt ved oprettelsen og skal kunne sættes ved en senere opdatering.
+    @Column(name = "date_time_first_read", nullable = true)
+    private LocalDateTime dateTimeFirstRead;
+
     @Column(nullable = false)
     private Boolean isReplied = false;
 
@@ -105,6 +116,30 @@ public class Request {
         this.isRead = isRead;
     }
 
+    public Long getLastReadByEmployeeId() {
+        return lastReadByEmployeeId;
+    }
+
+    public void setLastReadByEmployeeId(Long lastReadByEmployeeId) {
+        this.lastReadByEmployeeId = lastReadByEmployeeId;
+    }
+
+    public LocalDateTime getDateTimeFirstRead() {
+        return dateTimeFirstRead;
+    }
+
+    // Gemmer tidspunktet, men kun hvis der ikke allerede er et. Et eksisterende tidspunkt bliver aldrig overskrevet.
+    public void markFirstReadIfUnset(LocalDateTime readAt) {
+        if (this.dateTimeFirstRead == null) {
+            this.dateTimeFirstRead = readAt;
+        }
+    }
+
+    // Fjerner tidspunktet igen, når forespørgslen markeres som ulæst
+    public void clearFirstRead() {
+        this.dateTimeFirstRead = null;
+    }
+
     public Boolean getIsReplied() {
         return isReplied;
     }
@@ -127,6 +162,8 @@ public class Request {
         return "Request{" +
                 "requestId=" + requestId +
                 ", isRead=" + isRead +
+                ", lastReadByEmployeeId=" + lastReadByEmployeeId +
+                ", dateTimeFirstRead=" + dateTimeFirstRead +
                 ", isReplied=" + isReplied +
                 ", dateTimeReceived=" + dateTimeReceived +
                 '}';

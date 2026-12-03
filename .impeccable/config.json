@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-01T12:06:11.181Z",
+        "reason": "Project brand rule: PRODUCT.md makes Inter the binding body/dashboard font (Google Fonts import line)"
+      }
+    ]
+  }
+}

@@ -6,6 +6,7 @@ import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.ArchivedRequestRepository;
+import com.banditdev.website.repository.EmployeeRepository;
 import com.banditdev.website.repository.RequestRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -23,11 +24,14 @@ public class RequestService {
     private final RequestRepository requestRepository;
     private final RequestValidator requestValidator;
     private final ArchivedRequestRepository archivedRequestRepository;
+    private final EmployeeRepository employeeRepository;
 
-    public RequestService(RequestRepository requestRepository, RequestValidator requestValidator, ArchivedRequestRepository archivedRequestRepository) {
+    public RequestService(RequestRepository requestRepository, RequestValidator requestValidator,
+                          ArchivedRequestRepository archivedRequestRepository, EmployeeRepository employeeRepository) {
         this.requestRepository = requestRepository;
         this.requestValidator = requestValidator;
         this.archivedRequestRepository = archivedRequestRepository;
+        this.employeeRepository = employeeRepository;
     }
 
     public List<Request> getAllRequests() {
@@ -42,11 +46,25 @@ public class RequestService {
         return requestRepository.findById(id);
     }
 
+    // Læst: gemmer hvilken medarbejder der læste den (employeeId må være null, så længe der ikke er login),
+    // og første gang også tidspunktet i dateTimeFirstRead.
+    // Ulæst: fjerner medarbejderen og dateTimeFirstRead igen, og employeeId bliver ikke brugt.
     @Transactional
-    public void setReadStatus(Long id, boolean isRead) {
+    public void setReadStatus(Long id, boolean isRead, Long employeeId) {
         Request request = requestRepository.findById(id)
                 .orElseThrow(() -> new RequestNotFoundException(id));
+
+        if (isRead && employeeId != null && !employeeRepository.existsById(employeeId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Employee " + employeeId + " not found");
+        }
+
         request.setIsRead(isRead);
+        request.setLastReadByEmployeeId(isRead ? employeeId : null);
+        if (isRead) {
+            request.markFirstReadIfUnset(LocalDateTime.now());
+        } else {
+            request.clearFirstRead();
+        }
     }
 
     @Transactional
@@ -110,7 +128,8 @@ public class RequestService {
                 request.getCustomerLastName(),
                 request.getCustomerFirstName(),
                 request.getRequestBody(),
-                request.getRequestId()
+                request.getRequestId(),
+                request.getDateTimeFirstRead()
         );
 
         archivedRequestRepository.save(archivedRequest);

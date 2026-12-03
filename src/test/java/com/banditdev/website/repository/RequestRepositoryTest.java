@@ -78,7 +78,36 @@ class RequestRepositoryTest {
         assertThat(reloaded.getCustomerPhoneNumber()).isEqualTo("+45 12 34 56 78");
         assertThat(reloaded.getDateTimeReceived()).isEqualTo(received);
         assertThat(reloaded.getIsRead()).isFalse();
+        assertThat(reloaded.getLastReadByEmployeeId()).isNull();
+        assertThat(reloaded.getDateTimeFirstRead()).isNull();
         assertThat(reloaded.getIsReplied()).isFalse();
+    }
+
+    @Test
+    void dateTimeFirstRead_isStoredAndNotOverwritten() {
+        LocalDateTime firstRead = LocalDateTime.of(2026, 11, 26, 13, 0);
+        Request request = new Request("Body", "Anna", "Hansen", "anna@mail.dk", "12345678");
+        request.markFirstReadIfUnset(firstRead);
+        Request saved = requestRepository.saveAndFlush(request);
+
+        saved.markFirstReadIfUnset(firstRead.plusDays(2));
+        requestRepository.saveAndFlush(saved);
+        entityManager.clear();
+
+        Request reloaded = requestRepository.findById(saved.getRequestId()).orElseThrow();
+        assertThat(reloaded.getDateTimeFirstRead()).isEqualTo(firstRead);
+    }
+
+    @Test
+    void lastReadByEmployeeId_isStored() {
+        Request request = new Request("Body", "Anna", "Hansen", "anna@mail.dk", "12345678");
+        request.setIsRead(true);
+        request.setLastReadByEmployeeId(3L);
+        Request saved = requestRepository.saveAndFlush(request);
+        entityManager.clear();
+
+        Request reloaded = requestRepository.findById(saved.getRequestId()).orElseThrow();
+        assertThat(reloaded.getLastReadByEmployeeId()).isEqualTo(3L);
     }
 
     @Test
