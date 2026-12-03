@@ -45,15 +45,9 @@ export function renderProjects(root) {
 
     initRequestForm(root);
 
-    let showcase = null;
-    const dialog = initProjectDialog(root, PROJECT_LIST, {
-        onClose: () => showcase.pause(false),
-    });
-    showcase = initShowcase(root, PROJECT_LIST, {
+    const dialog = initProjectDialog(root, PROJECT_LIST);
+    initShowcase(root, PROJECT_LIST, {
         summaryMax: SUMMARY_MAX_CHARS,
-        onOpen: (i) => {
-            showcase.pause(true);
-            dialog.open(i);
-        },
+        onOpen: (i) => dialog.open(i),
     });
 }

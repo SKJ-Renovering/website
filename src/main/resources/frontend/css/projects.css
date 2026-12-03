@@ -28,7 +28,8 @@
     --pj-w: min(720px, 62vw);              /* bredden på projektet i midten */
     --pj-h: min(500px, calc(var(--pj-w) * 0.7));
     --pj-gap: 28px;
-    --pj-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --pj-speed: 1.2s;                      /* sættes også fra project-showcase.js (DURATION_MS) */
+    --pj-ease: cubic-bezier(0.45, 0.05, 0.25, 1); /* blød start og blød slutning */
     margin-bottom: 110px;
     padding: 64px 0 56px;
     overflow: hidden;
@@ -129,15 +130,26 @@
 
 /* Animationerne slås først til, når slideshowet er klar (se project-showcase.js) */
 .pj-showcase.is-ready .pj-slide {
-    transition: transform 0.8s var(--pj-ease), opacity 0.8s var(--pj-ease), box-shadow 0.4s;
+    transition: transform var(--pj-speed) var(--pj-ease), opacity var(--pj-speed) var(--pj-ease), box-shadow var(--pj-speed) var(--pj-ease);
 }
 
 .pj-showcase.is-ready .pj-slide img {
-    transition: transform 1.4s var(--pj-ease);
+    transition: transform var(--pj-speed) var(--pj-ease);
 }
 
+/* "Se projektet" kommer først frem, når projektet er næsten på plads */
 .pj-showcase.is-ready .pj-slide__open {
-    transition: opacity 0.35s 0.45s, transform 0.35s 0.45s var(--pj-ease);
+    transition: opacity 0.35s, transform 0.35s var(--pj-ease);
+}
+
+.pj-showcase.is-ready .pj-slide[data-pos="0"] .pj-slide__open {
+    transition-delay: calc(var(--pj-speed) * 0.6);
+}
+
+/* Bruges et øjeblik, når et projekt flyttes usynligt over til den anden side */
+.pj-showcase.is-ready .pj-slide.pj-no-anim,
+.pj-showcase.is-ready .pj-slide.pj-no-anim img {
+    transition: none;
 }
 
 /* Store pile ved siden af projektet i midten */
@@ -186,8 +198,8 @@
     outline-offset: 3px;
 }
 
-/* Under projektet: først pause-knap og streger (fast plads lige under billedet), så teksten.
-   Knapperne står over teksten, så de aldrig flytter sig, uanset hvor lang teksten er. */
+/* Under projektet: først stregerne (fast plads lige under billedet), så teksten.
+   Stregerne står over teksten, så de aldrig flytter sig, uanset hvor lang teksten er. */
 .pj-caption {
     max-width: calc(var(--pj-w) + 2 * var(--gutter));
     margin-top: 16px;
@@ -199,8 +211,14 @@
     margin-top: 16px;
 }
 
-.pj-caption__text.is-entering {
-    animation: pj-text-in 0.6s 0.15s var(--pj-ease) both;
+/* Teksten toner ud, skiftes midt i animationen og toner ind igen (se project-showcase.js) */
+.pj-caption__text {
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.pj-caption__text.is-hidden {
+    opacity: 0;
+    transform: translateY(8px);
 }
 
 .pj-caption__eyebrow {
@@ -234,18 +252,7 @@
     line-clamp: 3;
 }
 
-@keyframes pj-text-in {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-/* Pause-knap og streger: samme udtryk som .fp-slider__dots */
+/* Streger: samme udtryk som .fp-slider__dots */
 .pj-controls {
     display: flex;
     align-items: center;
@@ -253,7 +260,6 @@
     margin-left: -4px; /* flugter med billedets venstre kant */
 }
 
-.pj-toggle,
 .pj-dot {
     display: flex;
     align-items: center;
@@ -263,32 +269,6 @@
     border: 0;
     background: transparent;
     cursor: pointer;
-}
-
-.pj-toggle {
-    width: 36px;
-    margin-right: 6px;
-    color: var(--color-sand);
-}
-
-.pj-toggle:hover {
-    color: var(--color-salt-orange);
-}
-
-.pj-toggle__icon {
-    display: block;
-    width: 10px;
-    height: 12px;
-    border-left: 3px solid currentColor;
-    border-right: 3px solid currentColor;
-}
-
-.pj-showcase.is-paused .pj-toggle__icon {
-    width: 0;
-    height: 0;
-    border-style: solid;
-    border-width: 6px 0 6px 10px;
-    border-color: transparent transparent transparent currentColor;
 }
 
 .pj-dot {
@@ -311,7 +291,6 @@
     background: var(--color-salt-orange);
 }
 
-.pj-toggle:focus-visible,
 .pj-dot:focus-visible {
     outline: 2px solid var(--color-light-green);
     outline-offset: -4px;
@@ -457,14 +436,22 @@
     }
 }
 
+/* Ved "reducer bevægelse" (fx Windows: Animationseffekter slået fra) beholdes den rolige glid,
+   da den kun sker, når brugeren selv klikker. Kun ekstra bevægelse (zoom, tekst der glider) fjernes. */
 @media (prefers-reduced-motion: reduce) {
-    .pj-showcase.is-ready .pj-slide,
-    .pj-showcase.is-ready .pj-slide img,
-    .pj-showcase.is-ready .pj-slide__open {
+    .pj-slide img,
+    .pj-slide[data-pos="0"] img {
+        transform: none;
+    }
+
+    .pj-caption__text {
         transition: opacity 0.3s;
     }
 
-    .pj-caption__text.is-entering,
+    .pj-caption__text.is-hidden {
+        transform: none;
+    }
+
     .pj-dialog__inner.is-entering {
         animation: none;
     }
