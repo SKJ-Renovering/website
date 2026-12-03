@@ -31,6 +31,9 @@ public class ArchivedRequest {
 
     private LocalDateTime dateTimeReceived;
 
+    @Column(name = "date_time_first_read", nullable = true, updatable = false)
+    private LocalDateTime dateTimeFirstRead;
+
     private LocalDateTime dateTimeReplied;
 
     private Long employeeId;
@@ -42,7 +45,8 @@ public class ArchivedRequest {
     public ArchivedRequest(Long employeeId, LocalDateTime dateTimeReplied,
                            LocalDateTime dateTimeReceived, String customerPhoneNumber,
                            String customerEmail, String customerLastName,
-                           String customerFirstName, String requestBody, Long oldRequestId) {
+                           String customerFirstName, String requestBody, Long oldRequestId,
+                           LocalDateTime dateTimeFirstRead) {
 
         this.employeeId = employeeId;
         this.dateTimeReplied = dateTimeReplied;
@@ -53,6 +57,7 @@ public class ArchivedRequest {
         this.customerFirstName = customerFirstName;
         this.requestBody = requestBody;
         this.oldRequestId = oldRequestId;
+        this.dateTimeFirstRead = dateTimeFirstRead;
     }
 
 
@@ -109,6 +114,11 @@ public class ArchivedRequest {
         this.dateTimeReceived = dateTimeReceived;
     }
 
+    // Ingen setter: tidspunktet kommer fra den oprindelige forespørgsel og må ikke ændres i arkivet
+    public LocalDateTime getDateTimeFirstRead() {
+        return dateTimeFirstRead;
+    }
+
     public LocalDateTime getDateTimeReplied() {
         return dateTimeReplied;
     }
@@ -142,6 +152,7 @@ public class ArchivedRequest {
                 ", customerEmail='" + customerEmail + '\'' +
                 ", customerPhoneNumber='" + customerPhoneNumber + '\'' +
                 ", dateTimeReceived=" + dateTimeReceived +
+                ", dateTimeFirstRead=" + dateTimeFirstRead +
                 ", dateTimeReplied=" + dateTimeReplied +
                 ", employeeId=" + employeeId +
                 '}';

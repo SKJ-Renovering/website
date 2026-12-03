@@ -3,6 +3,7 @@
 import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
 import { renderContact } from "./views/contact.js";
+import { renderArchive } from "./views/archive.js";
 import { renderFaq } from "./views/faq.js";
 import { destroySliders } from "./components/slider.js";
 
@@ -13,6 +14,7 @@ const routes = [
     { path: "/faq", view: renderFaq, title: "FAQ" },
     { path: "/kontakt", view: renderContact, title: "Kontakt" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
+    { path: "/dashboard/arkiv", view: renderArchive, title: "Arkiv" },
 ];
 
 // Sti der bruges når ingen rute matcher - forsiden.

@@ -1,6 +1,8 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.ArchivedRequestDTO;
 import com.banditdev.website.model.Request;
+import com.banditdev.website.service.ArchivedRequestService;
 import com.banditdev.website.service.RequestService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // Tester kun web-laget, og RequestService bliver mocket.
@@ -26,6 +29,34 @@ class EmployeeControllerTest {
 
     @MockitoBean
     private RequestService requestService;
+
+    @MockitoBean
+    private ArchivedRequestService archivedRequestService;
+
+    @Test
+    void getArchivedRequests_returnsJsonList() throws Exception {
+        ArchivedRequestDTO dto = new ArchivedRequestDTO(141L, 87L, "Mette", "Lund", "mette@mail.dk", null,
+                "Tre vinduer", LocalDateTime.of(2026, 11, 18, 9, 12), LocalDateTime.of(2026, 11, 18, 10, 5),
+                LocalDateTime.of(2026, 11, 20, 14, 40), "Nicholai Bøggild");
+        when(archivedRequestService.getArchivedRequests()).thenReturn(List.of(dto));
+
+        mockMvc.perform(get("/api/employee/archived-requests"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].archivedRequestId").value(141))
+                .andExpect(jsonPath("$[0].employeeName").value("Nicholai Bøggild"))
+                .andExpect(jsonPath("$[0].dateTimeFirstRead").value("2026-11-18T10:05:00"))
+                .andExpect(jsonPath("$[0].dateTimeReplied").value("2026-11-20T14:40:00"));
+    }
+
+    @Test
+    void getArchivedRequests_emptyArchive_returnsEmptyJson() throws Exception {
+        when(archivedRequestService.getArchivedRequests()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/employee/archived-requests"))
+                .andExpect(status().isOk())
+                .andExpect(content().json("[]"));
+    }
 
     @Test
     void getRequests_returnsJsonWithCorrectInformation() throws Exception {
@@ -54,6 +85,30 @@ class EmployeeControllerTest {
         mockMvc.perform(get("/api/employee/requests"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
+    }
+
+    @Test
+    void markAsRead_passesEmployeeId() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1/read").param("employeeId", "3"))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).setReadStatus(1L, true, 3L);
+    }
+
+    @Test
+    void markAsRead_withoutEmployeeId_passesNull() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1/read"))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).setReadStatus(1L, true, null);
+    }
+
+    @Test
+    void markAsUnread_clearsEmployee() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1/unread"))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).setReadStatus(1L, false, null);
     }
 
     @Test
