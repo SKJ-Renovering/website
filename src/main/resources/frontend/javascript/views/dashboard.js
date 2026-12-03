@@ -67,10 +67,14 @@ async function deleteRequest(id) {
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
                 </button>
             </div>
+            <ol class="archive-timeline archive-timeline--centered">
+                <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
+                <li data-step="first-read"><span class="archive-timeline__label">Læst første gang</span><span data-field="first-read"></span></li>
+                <li class="archive-timeline__step--missing"><span class="archive-timeline__label">Besvaret</span><span>Ikke besvaret endnu</span></li>
+            </ol>
             <dl class="request-dialog__details">
                 <div><dt>E-mail</dt><dd><a data-field="email"></a></dd></div>
                 <div><dt>Telefon</dt><dd data-field="phone"></dd></div>
-                <div><dt>Modtaget</dt><dd data-field="received"></dd></div>
                 <div><dt>Forespørgsels-ID</dt><dd data-field="id"></dd></div>
             </dl>
             <section class="request-dialog__message" aria-labelledby="request-dialog-message-title">
@@ -270,6 +274,8 @@ async function deleteRequest(id) {
         const emailLink = dialog.querySelector('[data-field="email"]');
         const phone = dialog.querySelector('[data-field="phone"]');
         const received = dialog.querySelector('[data-field="received"]');
+        const firstRead = dialog.querySelector('[data-field="first-read"]');
+        const firstReadStep = dialog.querySelector('[data-step="first-read"]');
         const id = dialog.querySelector('[data-field="id"]');
         const body = dialog.querySelector(".request-dialog__body");
         const replyLink = dialog.querySelector('[data-action="reply"]');
@@ -282,12 +288,28 @@ async function deleteRequest(id) {
             meta.textContent = `Forespørgsel #${current.request.requestId} · ${readText}`;
         }
 
+        // "Læst første gang" i tidslinjen. Står tom (hul prik) indtil forespørgslen er åbnet.
+        function updateTimeline() {
+            const {request} = current;
+            received.textContent = formatDate(request.dateTimeReceived);
+            const hasFirstRead = Boolean(request.dateTimeFirstRead);
+            firstRead.textContent = hasFirstRead ? formatDate(request.dateTimeFirstRead) : "Ikke læst endnu";
+            firstReadStep.classList.toggle("archive-timeline__step--missing", !hasFirstRead);
+        }
+
         async function changeReadStatus(isRead) {
             const {request, row} = current;
             await setReadStatus(request.requestId, isRead);
             request.isRead = isRead;
+            // Samme regel som på serveren: sættes ved første læsning, nulstilles ved "Markér som ulæst"
+            if (!isRead) {
+                request.dateTimeFirstRead = null;
+            } else if (!request.dateTimeFirstRead) {
+                request.dateTimeFirstRead = new Date().toISOString();
+            }
             row.classList.toggle("unread", !isRead);
             updateMeta();
+            updateTimeline();
             onReadStatusChange();
         }
 
@@ -327,7 +349,7 @@ async function deleteRequest(id) {
                     phone.textContent = "Ikke oplyst";
                 }
 
-                received.textContent = formatDate(request.dateTimeReceived);
+                updateTimeline();
                 id.textContent = "#" + request.requestId;
                 body.textContent = request.requestBody;
 

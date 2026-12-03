@@ -48,7 +48,7 @@ public class RequestService {
 
     // Læst: gemmer hvilken medarbejder der læste den (employeeId må være null, så længe der ikke er login),
     // og første gang også tidspunktet i dateTimeFirstRead.
-    // Ulæst: fjerner medarbejderen igen, og employeeId bliver ikke brugt. dateTimeFirstRead bliver stående.
+    // Ulæst: fjerner medarbejderen og dateTimeFirstRead igen, og employeeId bliver ikke brugt.
     @Transactional
     public void setReadStatus(Long id, boolean isRead, Long employeeId) {
         Request request = requestRepository.findById(id)
@@ -62,6 +62,8 @@ public class RequestService {
         request.setLastReadByEmployeeId(isRead ? employeeId : null);
         if (isRead) {
             request.markFirstReadIfUnset(LocalDateTime.now());
+        } else {
+            request.clearFirstRead();
         }
     }
 

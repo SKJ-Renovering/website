@@ -740,6 +740,32 @@ h1 {
     font-style: italic;
 }
 
+/* Linjen hen til et trin der mangler: stiplet og grå i stedet for grøn,
+   så man kan se at forløbet ikke er færdigt endnu */
+.archive-timeline li:has(+ li.archive-timeline__step--missing)::after {
+    background: repeating-linear-gradient(to right, var(--stone) 0 6px, transparent 6px 11px);
+}
+
+/* Centreret udgave (åben forespørgsel i indbakken): prik, tekst og linjer midt i hvert trin.
+   Kun på brede skærme - på smalle skærme bruges den lodrette udgave nedenfor. */
+@media (min-width: 561px) {
+    .archive-timeline--centered li {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .archive-timeline--centered li::before {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    /* Linjen går fra midten af denne prik til midten af den næste, med 13px luft om prikkerne */
+    .archive-timeline--centered li:not(:last-child)::after {
+        left: calc(50% + 13px);
+        right: calc(-50% - 1rem + 13px);
+    }
+}
+
 /* Smal skærm: trinene under hinanden, med linjen lodret */
 @media (max-width: 560px) {
     .archive-timeline {
@@ -758,6 +784,10 @@ h1 {
         right: auto;
         width: 2px;
         height: auto;
+    }
+
+    .archive-timeline li:has(+ li.archive-timeline__step--missing)::after {
+        background: repeating-linear-gradient(to bottom, var(--stone) 0 6px, transparent 6px 11px);
     }
 }
 

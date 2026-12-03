@@ -34,8 +34,8 @@ public class Request {
     @Column(name = "last_read_by_employee_id", nullable = true)
     private Long lastReadByEmployeeId;
 
-    // Første gang forespørgslen blev læst. Sættes kun én gang og ændres aldrig bagefter
-    // (heller ikke når den markeres som ulæst). Derfor er der ingen almindelig setter.
+    // Første gang forespørgslen blev læst. Sættes kun hvis den er tom, og nulstilles når forespørgslen
+    // markeres som ulæst (fx hvis en medarbejder kom til at åbne den). Derfor er der ingen almindelig setter.
     // Ikke updatable = false: feltet er tomt ved oprettelsen og skal kunne sættes ved en senere opdatering.
     @Column(name = "date_time_first_read", nullable = true)
     private LocalDateTime dateTimeFirstRead;
@@ -133,6 +133,11 @@ public class Request {
         if (this.dateTimeFirstRead == null) {
             this.dateTimeFirstRead = readAt;
         }
+    }
+
+    // Fjerner tidspunktet igen, når forespørgslen markeres som ulæst
+    public void clearFirstRead() {
+        this.dateTimeFirstRead = null;
     }
 
     public Boolean getIsReplied() {

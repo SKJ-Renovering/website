@@ -3,6 +3,7 @@
 import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
 import { renderContact } from "./views/contact.js";
+import { renderArchive } from "./views/archive.js";
 import { destroySliders } from "./components/slider.js";
 
 // Alle sider skal have en rute her

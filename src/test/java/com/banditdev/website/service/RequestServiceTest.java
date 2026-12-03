@@ -188,10 +188,33 @@ class RequestServiceTest {
         r.markFirstReadIfUnset(firstRead);
         when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
 
-        requestService.setReadStatus(1L, false, null);
         requestService.setReadStatus(1L, true, null);
 
         assertThat(r.getDateTimeFirstRead()).isEqualTo(firstRead);
+    }
+
+    @Test
+    void setReadStatus_unread_clearsFirstReadTime() {
+        Request r = request("Anna");
+        r.markFirstReadIfUnset(LocalDateTime.of(2026, 11, 20, 9, 0));
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+
+        requestService.setReadStatus(1L, false, null);
+
+        assertThat(r.getDateTimeFirstRead()).isNull();
+    }
+
+    @Test
+    void setReadStatus_unreadThenRead_setsNewFirstReadTime() {
+        Request r = request("Anna");
+        r.markFirstReadIfUnset(LocalDateTime.of(2026, 11, 20, 9, 0));
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+        LocalDateTime before = LocalDateTime.now();
+
+        requestService.setReadStatus(1L, false, null);
+        requestService.setReadStatus(1L, true, null);
+
+        assertThat(r.getDateTimeFirstRead()).isBetween(before, LocalDateTime.now());
     }
 
 
