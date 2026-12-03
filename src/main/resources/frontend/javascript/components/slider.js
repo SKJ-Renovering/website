@@ -2,11 +2,12 @@
 //
 // Brug:
 //   import { sliderMarkup, initSliders, destroySliders } from "../components/slider.js";
-//   html += sliderMarkup(slides, { className: "min-klasse", label: "Beskrivelse" });
+//   html += sliderMarkup(slides, { className: "min-klasse", label: "Beskrivelse", arrows: true });
 //   ... root.innerHTML = html;
 //   initSliders(root);
 //
 // Hvert slide er { src, alt, width, height }. Kræver .fp-slider-reglerne i css/frontpage.css.
+// arrows: true giver pile til forrige/næste billede i siderne (bruges i detaljevisningen på /projekter).
 // Slideshowet skifter automatisk, men kan sættes på pause med knappen. Et klik på billedet går til det næste,
 // pilene på tastaturet går frem og tilbage. Alle timere ryddes op, når siden forlades eller tegnes igen.
 
@@ -14,14 +15,17 @@ const INTERVAL_MS = 6000;
 
 let cleanups = [];
 
-export function sliderMarkup(slides, { className = "", label = "Billeder" } = {}) {
+export function sliderMarkup(slides, { className = "", label = "Billeder", arrows = false } = {}) {
     const imgs = slides.map((s, i) => `
             <img class="fp-slider__img${i === 0 ? " is-active" : ""}" src="${s.src}" alt="${s.alt}"
                  width="${s.width}" height="${s.height}" decoding="async">`).join("");
     const dots = slides.map((s, i) => `
                 <button type="button" class="fp-slider__dot${i === 0 ? " is-active" : ""}" data-slide="${i}" aria-label="Vis billede ${i + 1} af ${slides.length}"><span></span></button>`).join("");
+    const arrowButtons = arrows ? `
+            <button type="button" class="fp-slider__arrow fp-slider__arrow--prev" aria-label="Forrige billede"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+            <button type="button" class="fp-slider__arrow fp-slider__arrow--next" aria-label="Næste billede"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>` : "";
     return `
-        <div class="fp-slider ${className}" data-slider tabindex="0" role="group" aria-roledescription="karrusel" aria-label="${label}. Klik for næste billede.">${imgs}
+        <div class="fp-slider ${className}" data-slider tabindex="0" role="group" aria-roledescription="karrusel" aria-label="${label}. Klik for næste billede.">${imgs}${arrowButtons}
             <div class="fp-slider__dots">
                 <button type="button" class="fp-slider__toggle" aria-label="Sæt slideshow på pause" aria-pressed="false"><span class="fp-slider__icon"></span></button>${dots}
             </div>
@@ -43,6 +47,7 @@ export function initSliders(root) {
         const toggle = el.querySelector(".fp-slider__toggle");
         if (imgs.length < 2) {
             toggle?.remove();
+            el.querySelectorAll(".fp-slider__arrow").forEach((a) => a.remove());
             return;
         }
 
@@ -86,6 +91,11 @@ export function initSliders(root) {
 
         const onClick = (e) => {
             if (e.target.closest(".fp-slider__toggle")) return setPlaying(!playing);
+            const arrow = e.target.closest(".fp-slider__arrow");
+            if (arrow) {
+                show(current + (arrow.classList.contains("fp-slider__arrow--prev") ? -1 : 1));
+                return start();
+            }
             const dot = e.target.closest(".fp-slider__dot");
             show(dot ? Number(dot.dataset.slide) : current + 1);
             start();

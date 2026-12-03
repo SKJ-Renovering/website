@@ -23,6 +23,13 @@ class RoutingControllerTest {
     }
 
     @Test
+    void projectsPage_forwardsToIndexHtml() throws Exception {
+        mockMvc.perform(get("/projekter"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/frontend/index.html"));
+    }
+
+    @Test
     void archivePage_forwardsToIndexHtml() throws Exception {
         mockMvc.perform(get("/dashboard/arkiv"))
                 .andExpect(status().isOk())

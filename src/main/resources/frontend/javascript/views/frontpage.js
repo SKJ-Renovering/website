@@ -89,7 +89,7 @@ function projects() {
                 <h2>${PROJECTS.title}</h2>
                 <p class="fp-projects__intro">${PROJECTS.intro}</p>
             </div>
-            <a class="link-underline" href="#projekter">${PROJECTS.linkLabel}</a>
+            <a class="link-underline" href="${PROJECTS.linkHref}" data-link>${PROJECTS.linkLabel}</a>
         </div>
         <div class="fp-projects__grid">${photos}
         </div>
