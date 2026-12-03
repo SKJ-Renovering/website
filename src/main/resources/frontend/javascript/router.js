@@ -3,12 +3,14 @@
 import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
 import { renderContact } from "./views/contact.js";
+import { renderFaq } from "./views/faq.js";
 import { destroySliders } from "./components/slider.js";
 
 // Alle sider skal have en rute her
 // (husk også at tilføje stien i RoutingController)
 const routes = [
     { path: "/", view: renderFrontpage, title: "Forside" },
+    { path: "/faq", view: renderFaq, title: "FAQ" },
     { path: "/kontakt", view: renderContact, title: "Kontakt" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
 ];
