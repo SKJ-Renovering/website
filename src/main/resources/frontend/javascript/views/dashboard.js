@@ -181,10 +181,21 @@ const FIELDS = [
         // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
         const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
         const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateBadge, editRequest);
-        const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow);
+        const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
         function editRequest(request, row) {
             editDialog.open(request, row);
+        }
+
+        // Removes a row from the table and shows the empty state if it was the last one
+        function removeRow(row) {
+            row.remove();
+            updateBadge();
+            if (tableBody.children.length === 0) {
+                table.hidden = true;
+                status.textContent = "Ingen aktive efterspørgsler lige nu.";
+                status.hidden = false;
+            }
         }
 
         async function handleDelete(request, row) {
@@ -193,13 +204,7 @@ const FIELDS = [
             }
             try {
                 await deleteRequest(request.requestId);
-                row.remove();
-                updateBadge();
-                if (tableBody.children.length === 0) {
-                    table.hidden = true;
-                    status.textContent = "Ingen aktive efterspørgsler lige nu.";
-                    status.hidden = false;
-                }
+                removeRow(row);
             } catch (error) {
                 console.error(error);
             }
@@ -459,7 +464,7 @@ const FIELDS = [
         };
 }
 
-function setUpEditDialog(dialog, onSaved) {
+function setUpEditDialog(dialog, onSaved, onGone) {
     const form = dialog.querySelector(".edit-dialog__form");
     const status = dialog.querySelector(".request-form__status");
     const meta = dialog.querySelector(".request-dialog__meta");
@@ -533,7 +538,9 @@ function setUpEditDialog(dialog, onSaved) {
             if (error.status === 400) {
                 status.textContent = "Nogle felter er ikke udfyldt korrekt. Tjek dem og prøv igen.";
             } else if (error.status === 404) {
-                status.textContent = "Forespørgslen findes ikke længere.";
+                status.textContent = "Forespørgslen findes ikke længere og er fjernet fra listen.";
+                saveButton.hidden = true;
+                onGone(row);
             } else {
                 status.textContent = "Noget gik galt. Prøv venligst igen senere.";
             }
@@ -548,6 +555,7 @@ function setUpEditDialog(dialog, onSaved) {
             current = {request, row};
 
             clearStatus();
+            saveButton.hidden = false;
 
             meta.textContent = `Forespørgsel #${request.requestId}`;
 

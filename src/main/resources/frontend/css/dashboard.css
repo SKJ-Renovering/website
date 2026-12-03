@@ -310,6 +310,11 @@ h1 {
     cursor: pointer;
 }
 
+/* display: inline-flex above overrides the browser's [hidden], so set it again */
+.request-dialog__button[hidden] {
+    display: none;
+}
+
 .request-dialog__button--secondary {
     background: transparent;
     border: 1px solid var(--stone);
