@@ -4,7 +4,7 @@
 // Brug:
 //   html += projectDialogMarkup();
 //   ... root.innerHTML = html;
-//   const dialog = initProjectDialog(root, PROJECT_LIST, { onChange, onClose });
+//   const dialog = initProjectDialog(root, PROJECT_LIST, { onClose });
 //   dialog.open(index);
 
 import { sliderMarkup, initSliders, destroySliders } from "./slider.js";
@@ -19,13 +19,7 @@ export function projectDialogMarkup() {
                 <div class="eyebrow pj-dialog__eyebrow"></div>
                 <h2 id="pj-dialog-title" class="pj-dialog__title"></h2>
                 <p class="pj-dialog__description"></p>
-                <div class="pj-dialog__footer">
-                    <button type="button" class="btn btn--small pj-dialog__quote">${PROJECT_DIALOG.quoteLabel}</button>
-                    <div class="pj-dialog__nav">
-                        <button type="button" class="pj-dialog__step" data-step="-1">← ${PROJECT_DIALOG.prevLabel}</button>
-                        <button type="button" class="pj-dialog__step" data-step="1">${PROJECT_DIALOG.nextLabel} →</button>
-                    </div>
-                </div>
+                <button type="button" class="btn btn--small pj-dialog__quote">${PROJECT_DIALOG.quoteLabel}</button>
             </div>
             <button type="button" class="pj-dialog__close" aria-label="${PROJECT_DIALOG.closeLabel}">
                 <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 2l14 14M16 2L2 16" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -34,17 +28,14 @@ export function projectDialogMarkup() {
     </dialog>`;
 }
 
-export function initProjectDialog(root, projects, { onChange = () => {}, onClose = () => {} } = {}) {
+export function initProjectDialog(root, projects, { onClose = () => {} } = {}) {
     const dialog = root.querySelector(".pj-dialog");
     const media = dialog.querySelector(".pj-dialog__media");
     const eyebrow = dialog.querySelector(".pj-dialog__eyebrow");
     const title = dialog.querySelector(".pj-dialog__title");
     const description = dialog.querySelector(".pj-dialog__description");
-    const nav = dialog.querySelector(".pj-dialog__nav");
     const n = projects.length;
     let current = 0;
-
-    if (n < 2) nav.remove();
 
     const fill = (i) => {
         current = (i + n) % n;
@@ -65,13 +56,6 @@ export function initProjectDialog(root, projects, { onChange = () => {}, onClose
     // Klik på den mørke baggrund lukker pop-uppen.
     dialog.addEventListener("click", (e) => {
         if (e.target === dialog) dialog.close();
-    });
-
-    nav?.addEventListener("click", (e) => {
-        const step = e.target.closest("[data-step]");
-        if (!step) return;
-        fill(current + Number(step.dataset.step));
-        onChange(current);
     });
 
     // "Få et tilbud" lukker projektet og åbner tilbudsformularen (components/request-form.js).

@@ -9,12 +9,11 @@ import { siteHeader, siteFooter } from "../components/layout.js";
 import { requestFormMarkup, initRequestForm } from "../components/request-form.js";
 import { showcaseMarkup, initShowcase } from "../components/project-showcase.js";
 import { projectDialogMarkup, initProjectDialog } from "../components/project-dialog.js";
-import { PROJECTS_INTRO, PROJECT_LIST, PROJECTS_CTA } from "../content/projects-content.js";
+import { PROJECTS_INTRO, PROJECT_LIST, PROJECTS_CTA, SUMMARY_MAX_CHARS } from "../content/projects-content.js";
 
 function intro() {
     return `
     <section class="container pj-intro">
-        <div class="eyebrow">${PROJECTS_INTRO.eyebrow}</div>
         <h1>${PROJECTS_INTRO.title}</h1>
         <p class="pj-intro__lead">${PROJECTS_INTRO.lead}</p>
     </section>`;
@@ -37,7 +36,7 @@ export function renderProjects(root) {
     root.innerHTML = [
         siteHeader(),
         intro(),
-        showcaseMarkup(PROJECT_LIST, { label: PROJECTS_INTRO.sliderLabel }),
+        showcaseMarkup(PROJECT_LIST, { label: PROJECTS_INTRO.sliderLabel, summaryMax: SUMMARY_MAX_CHARS }),
         cta(),
         siteFooter(),
         projectDialogMarkup(),
@@ -48,11 +47,10 @@ export function renderProjects(root) {
 
     let showcase = null;
     const dialog = initProjectDialog(root, PROJECT_LIST, {
-        // Bladrer man i detaljevisningen, følger slideshowet bagved med.
-        onChange: (i) => showcase.goTo(i),
         onClose: () => showcase.pause(false),
     });
     showcase = initShowcase(root, PROJECT_LIST, {
+        summaryMax: SUMMARY_MAX_CHARS,
         onOpen: (i) => {
             showcase.pause(true);
             dialog.open(i);

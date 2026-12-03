@@ -4,7 +4,8 @@
 // Hvert projekt har:
 //   title       - projektets titel
 //   category    - kort kategori, vises over titlen (fx "Terrasser")
-//   summary     - kort tekst (1-2 linjer), vises under slideshowet
+//   summary     - kort tekst, vises under slideshowet. Højst SUMMARY_MAX_CHARS tegn (ca. 2-3 linjer);
+//                 længere tekst bliver klippet med "…", så knapperne under billedet ikke flytter sig.
 //   description - hele beskrivelsen, vises i detaljevisningen
 //   images      - billeder til projektet. Det første billede er "forsidebilledet" i slideshowet.
 //                 Hvert billede er { src, alt, width, height } (width/height = billedets pixelstørrelse).
@@ -12,8 +13,10 @@
 // Tilføj et nyt projekt ved at kopiere et af objekterne nedenfor.
 // TODO: Teksterne er eksempler skrevet ud fra billederne. Få de rigtige tekster fra SKJ.
 
+// Maks. antal tegn i summary (kort tekst under slideshowet).
+export const SUMMARY_MAX_CHARS = 180;
+
 export const PROJECTS_INTRO = {
-    eyebrow: "Tidligere projekter",
     title: "Se vores arbejde",
     lead: "Her kan du se et udvalg af de projekter, vi har arbejdet på. Klik på et projekt for at se flere billeder og læse mere.",
     sliderLabel: "Tidligere projekter",
@@ -72,6 +75,4 @@ export const PROJECTS_CTA = {
 export const PROJECT_DIALOG = {
     closeLabel: "Luk",
     quoteLabel: "Få et tilbud på lignende",
-    prevLabel: "Forrige projekt",
-    nextLabel: "Næste projekt",
 };

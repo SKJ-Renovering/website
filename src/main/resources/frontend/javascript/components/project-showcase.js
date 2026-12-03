@@ -3,9 +3,9 @@
 //
 // Brug:
 //   import { showcaseMarkup, initShowcase } from "../components/project-showcase.js";
-//   html += showcaseMarkup(PROJECT_LIST, { label: "Tidligere projekter" });
+//   html += showcaseMarkup(PROJECT_LIST, { label: "Tidligere projekter", summaryMax: 180 });
 //   ... root.innerHTML = html;
-//   const showcase = initShowcase(root, PROJECT_LIST, { onOpen: (index) => ... });
+//   const showcase = initShowcase(root, PROJECT_LIST, { summaryMax: 180, onOpen: (index) => ... });
 //
 // - Store pile ved midterbilledet, streger og pause-knap skifter projekt (samme udtryk som slider.js).
 // - Skifter automatisk, men holder pause, når musen er over billederne, når fokus er i slideshowet,
@@ -21,7 +21,15 @@ const ARROW_RIGHT = `<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden
 
 const pad = (n) => String(n).padStart(2, "0");
 
-export function showcaseMarkup(projects, { label = "Projekter" } = {}) {
+// Klipper for lang tekst ved et helt ord og sætter "…" på, så teksten aldrig fylder mere end planlagt.
+function clip(text, max, warn = false) {
+    if (!max || text.length <= max) return text;
+    if (warn) console.warn(`Projekt-teksten er over ${max} tegn og bliver klippet: "${text}"`);
+    const cut = text.slice(0, max - 1);
+    return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : cut.length).replace(/[\s,.;:–-]+$/, "") + "…";
+}
+
+export function showcaseMarkup(projects, { label = "Projekter", summaryMax = 0 } = {}) {
     const slides = projects.map((p, i) => {
         const img = p.images[0];
         return `
@@ -42,19 +50,19 @@ export function showcaseMarkup(projects, { label = "Projekter" } = {}) {
             </div>
         </div>
         <div class="container pj-caption">
+            <div class="pj-controls">
+                <button type="button" class="pj-toggle" aria-label="Sæt slideshow på pause" aria-pressed="false"><span class="pj-toggle__icon"></span></button>${dots}
+            </div>
             <div class="pj-caption__text" aria-live="off">
                 <div class="pj-caption__eyebrow">${pad(1)} / ${pad(projects.length)} · ${first.category}</div>
                 <h2 class="pj-caption__title">${first.title}</h2>
-                <p class="pj-caption__summary">${first.summary}</p>
-            </div>
-            <div class="pj-controls">
-                <button type="button" class="pj-toggle" aria-label="Sæt slideshow på pause" aria-pressed="false"><span class="pj-toggle__icon"></span></button>${dots}
+                <p class="pj-caption__summary">${clip(first.summary, summaryMax)}</p>
             </div>
         </div>
     </section>`;
 }
 
-export function initShowcase(root, projects, { onOpen = () => {} } = {}) {
+export function initShowcase(root, projects, { onOpen = () => {}, summaryMax = 0 } = {}) {
     const el = root.querySelector("[data-showcase]");
     if (!el) return null;
 
@@ -68,6 +76,7 @@ export function initShowcase(root, projects, { onOpen = () => {} } = {}) {
     const title = el.querySelector(".pj-caption__title");
     const summary = el.querySelector(".pj-caption__summary");
 
+    const summaries = projects.map((p) => clip(p.summary, summaryMax, true));
     let current = 0;
     let playing = n > 1;
     let held = { hover: false, focus: false, external: false };
@@ -114,7 +123,7 @@ export function initShowcase(root, projects, { onOpen = () => {} } = {}) {
         const p = projects[current];
         eyebrow.textContent = `${pad(current + 1)} / ${pad(n)} · ${p.category}`;
         title.textContent = p.title;
-        summary.textContent = p.summary;
+        summary.textContent = summaries[current];
         // Genstart tekst-animationen
         captionText.classList.remove("is-entering");
         void captionText.offsetWidth;
