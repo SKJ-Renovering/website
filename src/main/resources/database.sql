@@ -68,8 +68,9 @@ VALUES
 -- Aktive forespørgsler (ikke besvaret endnu).
 -- Ulæste: is_read FALSE, last_read_by_employee_id og date_time_first_read er NULL.
 -- Læste: is_read TRUE, last_read_by_employee_id er sat, og date_time_first_read ligger efter date_time_received.
--- Mette Hansen er læst, markeret som ulæst og læst igen: first_read er den første gang.
--- Jonas Nielsen er læst én gang og markeret som ulæst igen: first_read bliver stående, last_read_by er NULL.
+-- Mette Hansen er læst, markeret som ulæst og læst igen: first_read er tidspunktet for den seneste læsning,
+-- fordi "Markér som ulæst" nulstiller det.
+-- Jonas Nielsen er læst én gang og markeret som ulæst igen: first_read og last_read_by er begge NULL.
 INSERT INTO requests
 (request_body, customer_first_name, customer_last_name, customer_email, customer_phone_number,
  is_read, last_read_by_employee_id, date_time_first_read, is_replied, date_time_received)
@@ -81,7 +82,7 @@ VALUES
      TRUE, 2, NOW() - INTERVAL 1 DAY + INTERVAL 1 HOUR, FALSE, NOW() - INTERVAL 1 DAY),
 
     ('Kan I bygge et skur til haveredskaber? Gerne med listebeklædning.', 'Jonas', 'Nielsen', 'jonas.nielsen@example.com', '34567812',
-     FALSE, NULL, NOW() - INTERVAL 3 DAY + INTERVAL 4 HOUR, FALSE, NOW() - INTERVAL 3 DAY),
+     FALSE, NULL, NULL, FALSE, NOW() - INTERVAL 3 DAY),
 
     ('Vi overvejer at få renoveret vores køkken og vil gerne høre, om I kan stå for hele projektet.', 'Camilla', 'Pedersen', 'camilla.pedersen@example.com', '55667788',
      TRUE, 2, NOW() - INTERVAL 4 DAY + INTERVAL 2 HOUR, FALSE, NOW() - INTERVAL 4 DAY),
@@ -133,7 +134,7 @@ VALUES
     ('Vi vil gerne have bygget en carport til to biler.', 'Sofie', 'Larsen', 'sofie.larsen@example.com', 1002, '34567890',
      NOW() - INTERVAL 14 DAY, NOW() - INTERVAL 14 DAY + INTERVAL 5 HOUR, NOW() - INTERVAL 12 DAY, 1),
 
-    ('Laver I også mindre reparationer, f.eks. en knækket trappe?', 'Peter', 'Andersen', 'peter.andersen@example.com', 1003, NULL,
+    ('Laver I også mindre reparationer, f.eks. en knækket trappe?', 'Peter', 'Andersen', 'peter.andersen@example.com', 1003, '41239876',
      NOW() - INTERVAL 20 DAY, NOW() - INTERVAL 20 DAY + INTERVAL 1 HOUR, NOW() - INTERVAL 19 DAY, 1),
 
     ('Vi ønsker at få udskiftet alle vinduer i vores hus. Kan I give et samlet tilbud?', 'Niels', 'Jensen', 'niels.jensen@example.com', 1004, '55667799',
@@ -142,7 +143,7 @@ VALUES
     ('Kan I bygge en overdækket terrasse med tilhørende rækværk?', 'Julie', 'Poulsen', 'julie.poulsen@example.com', 1005, '66778811',
      NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 29 DAY, NOW() - INTERVAL 28 DAY, 2),
 
-    ('Vi skal have renoveret vores badeværelse og har brug for hjælp til tømrerarbejdet.', 'Rasmus', 'Mortensen', 'rasmus.mortensen@example.com', 1006, NULL,
+    ('Vi skal have renoveret vores badeværelse og har brug for hjælp til tømrerarbejdet.', 'Rasmus', 'Mortensen', 'rasmus.mortensen@example.com', 1006, '24681357',
      NOW() - INTERVAL 35 DAY, NOW() - INTERVAL 35 DAY + INTERVAL 4 HOUR, NOW() - INTERVAL 34 DAY, 3),
 
     ('Hej, vi vil gerne have monteret nye gulvlister og gerigter i hele huset.', 'Emma', 'Knudsen', 'emma.knudsen@example.com', 1007, '77889911',
