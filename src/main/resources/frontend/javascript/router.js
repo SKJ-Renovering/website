@@ -5,12 +5,14 @@ import { renderDashboard } from "./views/dashboard.js";
 import { renderContact } from "./views/contact.js";
 import { renderArchive } from "./views/archive.js";
 import { renderFaq } from "./views/faq.js";
+import { renderAbout } from "./views/about.js";
 import { destroySliders } from "./components/slider.js";
 
 // Alle sider skal have en rute her
 // (husk også at tilføje stien i RoutingController)
 const routes = [
     { path: "/", view: renderFrontpage, title: "Forside" },
+    { path: "/om-os", view: renderAbout, title: "Om os" },
     { path: "/faq", view: renderFaq, title: "FAQ" },
     { path: "/kontakt", view: renderContact, title: "Kontakt" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
