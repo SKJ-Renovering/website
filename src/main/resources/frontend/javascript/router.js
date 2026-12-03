@@ -2,12 +2,14 @@
 
 import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
-import { renderArchive } from "./views/archive.js";
+import { renderContact } from "./views/contact.js";
+import { destroySliders } from "./components/slider.js";
 
 // Alle sider skal have en rute her
-// (husk også at tilføje stien i RoutingController, og i dashboard-rail.js for dashboard-sider)
+// (husk også at tilføje stien i RoutingController)
 const routes = [
     { path: "/", view: renderFrontpage, title: "Forside" },
+    { path: "/kontakt", view: renderContact, title: "Kontakt" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
     { path: "/dashboard/arkiv", view: renderArchive, title: "Arkiv" },
 ];
@@ -39,5 +41,6 @@ async function render() {
     }
 
     document.title = route.path === "/" ? "SKJ renovering" : `SKJ Renovering – ${route.title}`;
+    destroySliders(); // stopper slideshow-timere fra forrige side
     await route.view(app);
 }
