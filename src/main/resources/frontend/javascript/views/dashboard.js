@@ -18,15 +18,29 @@ async function deleteRequest(id) {
 }
 
 // Markerer en request som læst eller ulæst i databasen
-    async function setReadStatus(requestId, isRead) {
-        const action = isRead ? "read" : "unread";
-        const response = await fetch(`/api/employee/requests/${requestId}/${action}`, {
-            method: "PATCH"
-        });
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
-        }
+async function setReadStatus(requestId, isRead) {
+    const action = isRead ? "read" : "unread";
+    const response = await fetch(`/api/employee/requests/${requestId}/${action}`, {
+        method: "PATCH"
+    });
+    if (!response.ok) {
+        throw new Error("HTTP " + response.status);
     }
+}
+
+// Opdaterer kundens oplysninger på en request
+async function updateRequest(id, dto) {
+    const response = await fetch(`/api/employee/requests/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dto)
+    });
+    if (!response.ok) {
+        const error = new Error("HTTP " + response.status);
+        error.status = response.status; // så kalderen kan skelne en 400 fra andre fejl
+        throw error;
+    }
+}
 
 // Formaterer "2026-11-26T10:00:00" til dansk dato/tid
     function formatDate(dateString) {
@@ -65,7 +79,7 @@ async function deleteRequest(id) {
             <button type="button" class="row-menu__item row-menu__item--danger" role="menuitem" data-action="delete">Slet</button>
         </div>
 
-        <dialog class="request-dialog" aria-labelledby="request-dialog-title">
+        <dialog class="request-dialog detail-dialog" aria-labelledby="request-dialog-title">
             <div class="request-dialog__header">
                 <div>
                     <h2 id="request-dialog-title"></h2>
@@ -90,12 +104,52 @@ async function deleteRequest(id) {
                 <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
             </div>
         </dialog>
+        
+        <dialog class="request-dialog edit-dialog" aria-labelledby="edit-dialog-title">
+            <div class="request-dialog__header">
+                <div>
+                    <h2 id="edit-dialog-title">Rediger forespørgsel</h2>
+                    <div class="request-dialog__meta"></div>
+                </div>
+                <button type="button" class="request-dialog__close" aria-label="Luk">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form class="edit-dialog__form" autocomplete="off">
+                <div class="edit-dialog__fields">
+                    <div class="request-form__row">
+                        <label>Fornavn
+                            <input name="customerFirstName" required maxlength="100">
+                        </label>
+                        <label>Efternavn
+                            <input name="customerLastName" required maxlength="100">
+                        </label>
+                    </div>
+                    <div class="request-form__row">
+                        <label>E-mail
+                            <input type="email" name="customerEmail" required maxlength="254">
+                        </label>
+                        <label>Telefon (valgfrit)
+                            <input type="tel" name="customerPhoneNumber" maxlength="30" pattern="\\+?[0-9 ]+">
+                        </label>
+                    </div>
+                    <label>Beskrivelse
+                        <textarea name="requestBody" rows="6" required maxlength="5000"></textarea>
+                    </label>
+                    <p class="request-form__status" role="status"></p>
+                </div>
+                <div class="request-dialog__actions">
+                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="cancel">Annuller</button>
+                    <button type="submit" class="request-dialog__button request-dialog__button--primary">Gem</button>
+                </div>
+            </form>
+        </dialog>
     `;
 
         const status = app.querySelector("#status");
         const table = app.querySelector(".request-table");
         const tableBody = app.querySelector("#request-table-body");
-        const dialog = setUpDialog(app.querySelector(".request-dialog"));
+        const dialog = setUpDialog(app.querySelector(".detail-dialog"));
 
         // TODO: Rediger-funktionen er ikke lavet endnu
         function editRequest(request, row) {

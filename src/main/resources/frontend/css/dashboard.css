@@ -313,3 +313,45 @@ h1 {
     color: var(--green-dark);
     font-weight: 600;
 }
+
+.edit-dialog label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.edit-dialog input,
+.edit-dialog textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--stone);
+    background: #fff;
+    color: var(--green-dark);
+    font: inherit;
+    font-weight: 400;
+}
+
+.edit-dialog textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+.edit-dialog input:focus-visible,
+.edit-dialog textarea:focus-visible {
+    border-color: var(--green);
+    outline: 2px solid var(--green);
+    outline-offset: 1px;
+}
+
+.edit-dialog input:user-invalid,
+.edit-dialog textarea:user-invalid {
+    border-color: #B3261E;
+}
+
+.edit-dialog__fields {
+    padding: 1rem 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+}
