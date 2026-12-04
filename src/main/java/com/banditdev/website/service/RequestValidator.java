@@ -1,6 +1,6 @@
 package com.banditdev.website.service;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.exception.InvalidRequestException;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +20,7 @@ public class RequestValidator {
     private static final int MAX_PHONE_DIGITS = 15;
     private static final int MAX_PHONE_LENGTH = 30;
 
-    public void validate(CreateRequestDTO dto) {
+    public void validate(RequestDTO dto) {
         if (dto == null) {
             throw new InvalidRequestException(Map.of("request", "Request body is missing"));
         }

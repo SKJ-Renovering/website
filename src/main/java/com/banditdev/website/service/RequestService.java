@@ -1,6 +1,6 @@
 package com.banditdev.website.service;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.ArchivedRequest;
@@ -68,7 +68,7 @@ public class RequestService {
     }
 
     @Transactional
-    public RequestResponseDTO createRequest(CreateRequestDTO dto) {
+    public RequestResponseDTO createRequest(RequestDTO dto) {
         requestValidator.validate(dto);
 
         Request request = new Request(
@@ -80,6 +80,19 @@ public class RequestService {
         );
         Request saved = requestRepository.save(request);
         return RequestResponseDTO.from(saved);
+    }
+
+    @Transactional
+    public void updateRequest(Long id, RequestDTO dto) {
+        requestValidator.validate(dto);
+
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+        request.setCustomerFirstName(trimOrNull(dto.customerFirstName()));
+        request.setCustomerLastName(trimOrNull(dto.customerLastName()));
+        request.setCustomerEmail(normalizeEmail(dto.customerEmail()));
+        request.setCustomerPhoneNumber(trimOrNull(dto.customerPhoneNumber()));
+        request.setRequestBody(trimOrNull(dto.requestBody()));
     }
 
     @Transactional

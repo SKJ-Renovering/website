@@ -1,5 +1,6 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.service.ArchivedRequestService;
@@ -30,7 +31,13 @@ public class EmployeeController {
     public ResponseEntity<Void> deleteRequest(@PathVariable Long id) {
         requestService.deleteRequestById(id);
         return ResponseEntity.noContent().build();
-        }
+    }
+
+    @PatchMapping("/requests/{id}")
+    public ResponseEntity<Void> updateRequest(@PathVariable Long id, @RequestBody RequestDTO dto) {
+        requestService.updateRequest(id, dto);
+        return ResponseEntity.noContent().build();
+    }
 
     // TODO: employeeId skal komme fra den indloggede medarbejder, når Spring Security er med.
     // Indtil da kan den sendes med som ?employeeId=, og uden den gemmes null.

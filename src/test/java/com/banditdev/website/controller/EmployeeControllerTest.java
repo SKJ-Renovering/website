@@ -1,5 +1,8 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.RequestDTO;
+import com.banditdev.website.exception.InvalidRequestException;
+import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.service.ArchivedRequestService;
@@ -7,22 +10,38 @@ import com.banditdev.website.service.RequestService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // Tester kun web-laget, og RequestService bliver mocket.
 @WebMvcTest(EmployeeController.class)
 class EmployeeControllerTest {
+
+    private static final String VALID_JSON = """
+        {
+        "customerFirstName":"Anna",
+        "customerLastName":"Jensen",
+        "customerEmail":"anna@mail.dk",
+        "customerPhoneNumber":"12345678",
+        "requestBody":"Ny beskrivelse"
+        }
+        """;
 
     @Autowired
     private MockMvc mockMvc;
@@ -117,5 +136,41 @@ class EmployeeControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(requestService).deleteRequestById(1L);
+    }
+
+    @Test
+    void updateRequest_valid_returns204() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_JSON))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).updateRequest(1L,
+                new RequestDTO("Anna",
+                        "Jensen",
+                        "anna@mail.dk",
+                        "12345678",
+                        "Ny beskrivelse"));
+    }
+
+    @Test
+    void updateRequest_unknownId_returns404() throws Exception {
+        doThrow(new RequestNotFoundException(99L)).when(requestService).updateRequest(eq(99L), any());
+
+        mockMvc.perform(patch("/api/employee/requests/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateRequest_serviceRejects_returns400() throws Exception {
+        doThrow(new InvalidRequestException(Map.of("customerEmail", "Please enter a valid email address")))
+                .when(requestService).updateRequest(eq(1L), any());
+
+        mockMvc.perform(patch("/api/employee/requests/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_JSON))
+                .andExpect(status().isBadRequest());
     }
 }

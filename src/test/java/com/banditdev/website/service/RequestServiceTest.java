@@ -1,8 +1,9 @@
 package com.banditdev.website.service;
 
-import com.banditdev.website.DTO.CreateRequestDTO;
+import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.InvalidRequestException;
+import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.exception.RequestNotFoundException;
@@ -97,8 +98,8 @@ class RequestServiceTest {
     }
 
     //Helper method
-    private CreateRequestDTO validDto() {
-        return new CreateRequestDTO("Anna",
+    private RequestDTO validDto() {
+        return new RequestDTO("Anna",
                 "Hansen",
                 "anna@mail.dk",
                 "12345678",
@@ -226,5 +227,50 @@ class RequestServiceTest {
         requestService.archiveRequest(r, 3L);
 
         verify(requestRepository).deleteById(7L);
+    }
+
+    @Test
+    void updateRequest_validDto_updatesTrimmedAndNormalizedFields() {
+        Request existing = request("Old");
+
+        LocalDateTime received = LocalDateTime.of(2026, 11, 1, 10, 0);
+        existing.setIsRead(true);
+        existing.setIsReplied(true);
+        existing.setDateTimeReceived(received);
+
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(existing));
+        RequestDTO dto = new RequestDTO(
+                "  Anna ",
+                " Jensen ",
+                "  ANNA@Mail.DK ",
+                "   ",
+                " Ny beskrivelse ");
+
+        requestService.updateRequest(1L, dto);
+
+        assertThat(existing.getCustomerFirstName()).isEqualTo("Anna");
+        assertThat(existing.getCustomerLastName()).isEqualTo("Jensen");
+        assertThat(existing.getCustomerEmail()).isEqualTo("anna@mail.dk");
+        assertThat(existing.getCustomerPhoneNumber()).isNull();
+        assertThat(existing.getRequestBody()).isEqualTo("Ny beskrivelse");
+        assertThat(existing.getIsRead()).isTrue();
+        assertThat(existing.getIsReplied()).isTrue();
+        assertThat(existing.getDateTimeReceived()).isEqualTo(received);
+    }
+
+    @Test
+    void updateRequest_unknownId_throwsNotFound() {
+        when(requestRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RequestNotFoundException.class, () -> requestService.updateRequest(99L, validDto()));
+    }
+
+    @Test
+    void updateRequest_invalidDto_throwsAndDoesNotLookUp() {
+        doThrow(new InvalidRequestException(Map.of("customerEmail", "Please enter a valid email address")))
+                .when(requestValidator).validate(any());
+
+        assertThrows(InvalidRequestException.class, () -> requestService.updateRequest(1L, validDto()));
+        verify(requestRepository, never()).findById(any());
     }
 }

@@ -3,6 +3,17 @@
 import { formatDate, fullName } from "../utils/format.js";
 import { dashboardShell, initDashboardRail, setInboxBadge } from "../components/dashboard-rail.js";
 
+// Teksterne til rækkens fem celler, i samme rækkefølge som kolonnerne
+function rowValues(request) {
+    return [
+        request.requestId,
+        fullName(request),
+        request.customerEmail,
+        request.customerPhoneNumber ?? "N/A",
+        formatDate(request.dateTimeReceived)
+    ];
+}
+
 // Henter alle requests der ikke er besvaret endnu
 async function fetchRequests() {
     const response = await fetch("/api/employee/requests");
@@ -31,6 +42,29 @@ async function deleteRequest(id) {
         }
     }
 
+// Opdaterer kundens oplysninger på en request
+async function updateRequest(id, dto) {
+    const response = await fetch(`/api/employee/requests/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dto)
+    });
+    if (!response.ok) {
+        const error = new Error("HTTP " + response.status);
+        error.status = response.status; // så kalderen kan skelne en 400 fra andre fejl
+        throw error;
+    }
+}
+
+// Navnene på de felter der kan redigeres - samme som name-attributterne i formularen
+const FIELDS = [
+    "customerFirstName",
+    "customerLastName",
+    "customerEmail",
+    "customerPhoneNumber",
+    "requestBody"
+];
+
 // Bygger hele dashboard-viewet inde i det element routeren giver os
     export async function renderDashboard(app) {
         app.innerHTML = dashboardShell("inbox", `
@@ -53,19 +87,29 @@ async function deleteRequest(id) {
         </div>
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
-            <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Rediger</button>
+            <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Redigér</button>
             <button type="button" class="row-menu__item row-menu__item--danger" role="menuitem" data-action="delete">Slet</button>
         </div>
 
-        <dialog class="request-dialog" aria-labelledby="request-dialog-title">
+        <dialog class="request-dialog detail-dialog" aria-labelledby="request-dialog-title">
             <div class="request-dialog__header">
                 <div>
                     <h2 id="request-dialog-title"></h2>
                     <div class="request-dialog__meta"></div>
                 </div>
-                <button type="button" class="request-dialog__close" aria-label="Luk">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
-                </button>
+                <div class="request-dialog__header-actions">
+                    <button type="button" class="request-dialog__edit" data-action="edit" aria-label="Redigér efterspørgsel" title="Redigér">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                        </svg>
+                    </button>
+                    <button type="button" class="request-dialog__close" aria-label="Luk" title="Luk">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M18 6 6 18M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
             </div>
             <ol class="archive-timeline archive-timeline--centered">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
@@ -86,6 +130,46 @@ async function deleteRequest(id) {
                 <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
             </div>
         </dialog>
+        
+        <dialog class="request-dialog edit-dialog" aria-labelledby="edit-dialog-title">
+            <div class="request-dialog__header">
+                <div>
+                    <h2 id="edit-dialog-title">Rediger forespørgsel</h2>
+                    <div class="request-dialog__meta"></div>
+                </div>
+                <button type="button" class="request-dialog__close" aria-label="Luk">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form class="edit-dialog__form" autocomplete="off">
+                <div class="edit-dialog__fields">
+                    <div class="request-form__row">
+                        <label>Fornavn
+                            <input name="customerFirstName" required maxlength="100">
+                        </label>
+                        <label>Efternavn
+                            <input name="customerLastName" required maxlength="100">
+                        </label>
+                    </div>
+                    <div class="request-form__row">
+                        <label>E-mail
+                            <input type="email" name="customerEmail" required maxlength="254">
+                        </label>
+                        <label>Telefon (valgfrit)
+                            <input type="tel" name="customerPhoneNumber" maxlength="30" pattern="\\+?[0-9 ]+">
+                        </label>
+                    </div>
+                    <label>Beskrivelse
+                        <textarea name="requestBody" rows="6" required maxlength="5000"></textarea>
+                    </label>
+                    <p class="request-form__status" role="status"></p>
+                </div>
+                <div class="request-dialog__actions">
+                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="cancel">Annuller</button>
+                    <button type="submit" class="request-dialog__button request-dialog__button--primary">Gem</button>
+                </div>
+            </form>
+        </dialog>
     `);
 
         initDashboardRail(app);
@@ -96,10 +180,22 @@ async function deleteRequest(id) {
 
         // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
         const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
-        const dialog = setUpDialog(app.querySelector(".request-dialog"), updateBadge);
+        const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateBadge, editRequest);
+        const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
-        // TODO: Rediger-funktionen er ikke lavet endnu
         function editRequest(request, row) {
+            editDialog.open(request, row);
+        }
+
+        // Removes a row from the table and shows the empty state if it was the last one
+        function removeRow(row) {
+            row.remove();
+            updateBadge();
+            if (tableBody.children.length === 0) {
+                table.hidden = true;
+                status.textContent = "Ingen aktive efterspørgsler lige nu.";
+                status.hidden = false;
+            }
         }
 
         async function handleDelete(request, row) {
@@ -108,16 +204,16 @@ async function deleteRequest(id) {
             }
             try {
                 await deleteRequest(request.requestId);
-                row.remove();
-                updateBadge();
-                if (tableBody.children.length === 0) {
-                    table.hidden = true;
-                    status.textContent = "Ingen aktive efterspørgsler lige nu.";
-                    status.hidden = false;
-                }
+                removeRow(row);
             } catch (error) {
                 console.error(error);
             }
+        }
+
+        function refreshRow(request, row) {
+            rowValues(request).forEach((value, i) => {
+                row.cells[i].textContent = value;
+            });
         }
 
         const rowMenu = setUpRowMenu(app.querySelector(".row-menu"), {
@@ -138,27 +234,19 @@ async function deleteRequest(id) {
                 row.tabIndex = 0;
                 row.classList.toggle("unread", !request.isRead);
 
-                row.addEventListener("click", () => dialog.open(request, row));
+                row.addEventListener("click", () => detailDialog.open(request, row));
                 row.addEventListener("keydown", (event) => {
                     // Kun når selve rækken har fokus - ikke når man trykker Enter på slet-knappen
                     if (event.target !== row) return;
                     if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
-                        dialog.open(request, row);
+                        detailDialog.open(request, row);
                     }
                 });
 
-                const values = [
-                    request.requestId,
-                    fullName(request),
-                    request.customerEmail,
-                    request.customerPhoneNumber,
-                    formatDate(request.dateTimeReceived)
-                ];
-
-                for (const value of values) {
+                for (const value of rowValues(request)) {
                     const cell = document.createElement("td");
-                    cell.textContent = value ?? "N/A";
+                    cell.textContent = value;
                     row.appendChild(cell);
                 }
                 const actionCell = document.createElement("td");
@@ -268,7 +356,7 @@ async function deleteRequest(id) {
     }
 
 // Pop-up der viser én request. Åbning markerer den som læst.
-    function setUpDialog(dialog, onReadStatusChange) {
+    function setUpDetailDialog(dialog, onReadStatusChange, onEdit) {
         const title = dialog.querySelector("#request-dialog-title");
         const meta = dialog.querySelector(".request-dialog__meta");
         const emailLink = dialog.querySelector('[data-field="email"]');
@@ -312,6 +400,12 @@ async function deleteRequest(id) {
             updateTimeline();
             onReadStatusChange();
         }
+
+        dialog.querySelector('[data-action="edit"]').addEventListener("click", () => {
+            const {request, row} = current;
+            dialog.close();
+            onEdit(request, row);
+        });
 
         dialog.querySelector(".request-dialog__close").addEventListener("click", () => dialog.close());
 
@@ -357,6 +451,7 @@ async function deleteRequest(id) {
                 replyLink.href = `mailto:${encodeURIComponent(request.customerEmail)}?subject=${subject}`;
 
                 dialog.showModal();
+                dialog.focus();
 
                 if (!request.isRead) {
                     try {
@@ -367,4 +462,109 @@ async function deleteRequest(id) {
                 }
             }
         };
+}
+
+function setUpEditDialog(dialog, onSaved, onGone) {
+    const form = dialog.querySelector(".edit-dialog__form");
+    const status = dialog.querySelector(".request-form__status");
+    const meta = dialog.querySelector(".request-dialog__meta");
+    const saveButton = form.querySelector('button[type="submit"]');
+    const cancelButton = form.querySelector('[data-action="cancel"]');
+
+    let current = null;
+
+    function clearStatus() {
+        status.textContent = "";
+        delete status.dataset.state;
+    }
+
+    // Kører uanset hvordan pop-uppen lukkes (knap, baggrund eller Esc)
+    dialog.addEventListener("close", () => {
+        clearStatus();
+        current = null;
+    });
+
+    // ✕, Annuller og klik på den mørke baggrund lukker pop-uppen, men ikke mens der gemmes.
+    dialog.querySelector(".request-dialog__close").addEventListener("click", () => {
+        if (saveButton.disabled) return;
+        dialog.close();
+    });
+
+    cancelButton.addEventListener("click", () => {
+        if (saveButton.disabled) return;
+        dialog.close();
+    });
+
+    dialog.addEventListener("click", (event) => {
+        if (saveButton.disabled) return;
+        if (event.target === dialog) dialog.close();
+    });
+
+    // Esc lukker ikke pop-uppen, mens der gemmes
+    dialog.addEventListener("cancel", (event) => {
+        if (saveButton.disabled) event.preventDefault();
+    });
+
+    // Samme regler som trimOrNull / normalizeEmail på serveren, da PATCH svarer 204 uden body
+    function normalize(dto) {
+        const clean = {};
+        for (const name of FIELDS) {
+            const value = (dto[name] ?? "").trim();
+            clean[name] = value === "" ? null : value;
+        }
+        if (clean.customerEmail) clean.customerEmail = clean.customerEmail.toLowerCase();
+        return clean;
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault(); // uden denne laver browseren en GET, der lægger kundens oplysninger i URL'en og genindlæser siden
+
+        if (!current) return;
+        const {request, row} = current; // gemmes, da "close" nulstiller current
+
+        saveButton.disabled = true; // undgår dobbelte afsendelser, mens vi venter
+        delete status.dataset.state;
+        status.textContent = "Gemmer...";
+
+        const dto = Object.fromEntries(new FormData(form));
+
+        try {
+            await updateRequest(request.requestId, dto);
+            Object.assign(request, normalize(dto));
+            onSaved(request, row);
+            dialog.close();
+        } catch (error) {
+            status.dataset.state = "error";
+            if (error.status === 400) {
+                status.textContent = "Nogle felter er ikke udfyldt korrekt. Tjek dem og prøv igen.";
+            } else if (error.status === 404) {
+                status.textContent = "Forespørgslen findes ikke længere og er fjernet fra listen.";
+                saveButton.hidden = true;
+                onGone(row);
+            } else {
+                status.textContent = "Noget gik galt. Prøv venligst igen senere.";
+            }
+            console.error(error);
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    return {
+        open(request, row) {
+            current = {request, row};
+
+            clearStatus();
+            saveButton.hidden = false;
+
+            meta.textContent = `Forespørgsel #${request.requestId}`;
+
+            for (const name of FIELDS) {
+                form.elements[name].value = request[name] ?? "";
+            }
+
+            dialog.showModal();
+            dialog.focus();
+        }
+    };
 }
