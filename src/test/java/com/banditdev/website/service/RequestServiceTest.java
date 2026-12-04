@@ -43,6 +43,9 @@ class RequestServiceTest {
     @Mock
     private EmployeeRepository employeeRepository;
 
+    @Mock
+    private MailService mailService;
+
     @InjectMocks
     private RequestService requestService;
 
@@ -86,6 +89,7 @@ class RequestServiceTest {
 
         assertThat(response.requestId()).isEqualTo(1L);
         assertThat(response.dateTimeReceived()).isEqualTo(received);
+        verify(mailService).sendRequestConfirmation(saved); // bekræftelsesmail sendes for den gemte henvendelse
     }
 
     @Test
@@ -95,6 +99,7 @@ class RequestServiceTest {
 
         assertThrows(InvalidRequestException.class, () -> requestService.createRequest(validDto()));
         verify(requestRepository, never()).save(any());
+        verify(mailService, never()).sendRequestConfirmation(any());
     }
 
     //Helper method
