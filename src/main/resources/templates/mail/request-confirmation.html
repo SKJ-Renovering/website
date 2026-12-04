@@ -23,18 +23,17 @@
                 <!-- Indhold -->
                 <tr>
                     <td style="padding:32px;font-family:Inter,Arial,sans-serif;color:#1E3D2F;font-size:15px;line-height:1.6;">
-                        <h1 style="margin:0 0 16px;font-family:Outfit,Arial,sans-serif;font-size:24px;color:#1E3D2F;">
-                            Tak for din henvendelse, <span th:text="${request.customerFirstName}">Navn</span>!</h1>
-                        <p style="margin:0 0 24px;">Vi har modtaget din besked og vender tilbage hurtigst muligt.</p>
+                        <p style="margin:0 0 16px;">Hej <span th:text="${request.customerFirstName}">Navn</span>,</p>
+                        <p style="margin:0 0 24px;">Tak for din henvendelse. Vi har modtaget din besked og vender tilbage hurtigst muligt.</p>
 
-                        <p style="margin:0 0 8px;font-weight:bold;color:#2F7D5B;">Din besked</p>
+                        <p style="margin:0 0 8px;">Din besked:</p>
                         <div style="background:#E6F2E8;border-left:4px solid #2F7D5B;border-radius:6px;padding:16px;white-space:pre-wrap;"
                              th:text="${request.requestBody}">Besked</div>
-                        <p style="margin:8px 0 0;font-size:12px;color:#5B6660;">
+                        <p style="margin:8px 0 0;color:#5B6660;">
                             Modtaget <span th:text="${#temporals.format(request.dateTimeReceived, 'dd-MM-yyyy HH:mm')}">dato</span>
                         </p>
 
-                        <p style="margin:24px 0 0;font-size:13px;color:#5B6660;">
+                        <p style="margin:24px 0 0;">
                             Denne mail kan ikke besvares. Har du spørgsmål, er du velkommen til at ringe til os.
                         </p>
 
