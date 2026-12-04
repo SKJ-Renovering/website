@@ -35,4 +35,11 @@ class RoutingControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/frontend/index.html"));
     }
+
+    @Test
+    void overviewPage_forwardsToIndexHtml() throws Exception {
+        mockMvc.perform(get("/dashboard/oversigt"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/frontend/index.html"));
+    }
 }

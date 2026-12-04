@@ -4,6 +4,7 @@ import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
 import { renderContact } from "./views/contact.js";
 import { renderArchive } from "./views/archive.js";
+import { renderOverview } from "./views/overview.js";
 import { renderFaq } from "./views/faq.js";
 import { renderAbout } from "./views/about.js";
 import { renderProjects } from "./views/projects.js";
@@ -18,6 +19,7 @@ const routes = [
     { path: "/faq", view: renderFaq, title: "FAQ" },
     { path: "/kontakt", view: renderContact, title: "Kontakt" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
+    { path: "/dashboard/oversigt", view: renderOverview, title: "Oversigt" },
     { path: "/dashboard/arkiv", view: renderArchive, title: "Arkiv" },
 ];
 
