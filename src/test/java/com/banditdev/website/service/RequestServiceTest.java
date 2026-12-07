@@ -2,6 +2,7 @@ package com.banditdev.website.service;
 
 import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
+import com.banditdev.website.exception.EmployeeNotFoundException;
 import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.ArchivedRequest;
@@ -10,7 +11,8 @@ import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.repository.ArchivedRequestRepository;
 import com.banditdev.website.repository.EmployeeRepository;
 import com.banditdev.website.repository.RequestRepository;
-import org.springframework.web.server.ResponseStatusException;
+import com.banditdev.website.exception.EmployeeNotFoundException;
+import com.banditdev.website.exception.InvalidRequestException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -171,7 +173,7 @@ class RequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
         when(employeeRepository.existsById(99L)).thenReturn(false);
 
-        assertThrows(ResponseStatusException.class, () -> requestService.setReadStatus(1L, true, 99L));
+        assertThrows(EmployeeNotFoundException.class, () -> requestService.setReadStatus(1L, true, 99L));
         assertThat(r.getIsRead()).isFalse();
         assertThat(r.getLastReadByEmployeeId()).isNull();
     }

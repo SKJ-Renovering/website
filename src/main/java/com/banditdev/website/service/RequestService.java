@@ -8,10 +8,9 @@ import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.ArchivedRequestRepository;
 import com.banditdev.website.repository.EmployeeRepository;
 import com.banditdev.website.repository.RequestRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.banditdev.website.exception.EmployeeNotFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -58,7 +57,7 @@ public class RequestService {
                 .orElseThrow(() -> new RequestNotFoundException(id));
 
         if (isRead && employeeId != null && !employeeRepository.existsById(employeeId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Employee " + employeeId + " not found");
+            throw new EmployeeNotFoundException(employeeId);
         }
 
         request.setIsRead(isRead);
@@ -102,7 +101,7 @@ public class RequestService {
     @Transactional
     public void deleteRequestById(Long id) {
         if (!requestRepository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            throw new RequestNotFoundException(id);
         }
         requestRepository.deleteById(id);
     }

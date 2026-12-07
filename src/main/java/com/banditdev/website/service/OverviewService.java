@@ -9,10 +9,9 @@ import com.banditdev.website.model.Request;
 import com.banditdev.website.repository.ArchivedRequestRepository;
 import com.banditdev.website.repository.EmployeeRepository;
 import com.banditdev.website.repository.RequestRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.banditdev.website.exception.InvalidPeriodException;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -60,7 +59,7 @@ public class OverviewService {
     @Transactional(readOnly = true)
     public OverviewDTO getOverview(int days, LocalDateTime now) {
         if (!ALLOWED_DAYS.contains(days)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "days skal være 7, 14 eller 31");
+            throw new InvalidPeriodException(days);
         }
 
         LocalDate today = now.toLocalDate();
