@@ -18,6 +18,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -104,6 +106,33 @@ class EmployeeControllerTest {
         mockMvc.perform(get("/api/employee/requests"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
+    }
+
+    // Indbakken sorterer et manglende telefonnummer sidst. Det kræver, at feltet kommer med i JSON som null,
+    // ikke udelades og ikke er "" eller "N/A".
+    @Test
+    void getRequests_missingPhoneNumber_isNullInJson() throws Exception {
+        Request r = new Request("Body", "Anna", "Hansen", "anna@mail.dk", null);
+        r.setDateTimeReceived(LocalDateTime.of(2026, 11, 26, 10, 0));
+        when(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(List.of(r));
+
+        mockMvc.perform(get("/api/employee/requests"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value(hasKey("customerPhoneNumber")))
+                .andExpect(jsonPath("$[0].customerPhoneNumber").value(nullValue()));
+    }
+
+    // Indbakken læser datoen med new Date() / Date.parse(). Den skal komme som ISO-8601 uden tidszone,
+    // også med brøkdele af sekunder, som LocalDateTime.now() og MySQL giver i drift.
+    @Test
+    void getRequests_dateTimeReceivedWithFractionalSeconds_isIsoString() throws Exception {
+        Request r = new Request("Body", "Anna", "Hansen", "anna@mail.dk", "12345678");
+        r.setDateTimeReceived(LocalDateTime.of(2026, 11, 26, 10, 0, 0, 123_456_789));
+        when(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(List.of(r));
+
+        mockMvc.perform(get("/api/employee/requests"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].dateTimeReceived").value("2026-11-26T10:00:00.123456789"));
     }
 
     @Test

@@ -83,6 +83,25 @@ class RequestRepositoryTest {
         assertThat(reloaded.getIsReplied()).isFalse();
     }
 
+    // Æ, ø og å skal komme uændret tilbage, så indbakken kan søge og sortere på dem.
+    // Kører mod H2: tester JPA-mappingen, ikke tegnsættet i MySQL.
+    @Test
+    void save_keepsDanishLetters() {
+        Request request = new Request("Vi ønsker en tæt tagrende på udestuen.",
+                "Søren",
+                "Ærø-Åberg",
+                "soren@mail.dk",
+                null);
+
+        Request saved = requestRepository.saveAndFlush(request);
+        entityManager.clear();
+
+        Request reloaded = requestRepository.findById(saved.getRequestId()).orElseThrow();
+        assertThat(reloaded.getCustomerFirstName()).isEqualTo("Søren");
+        assertThat(reloaded.getCustomerLastName()).isEqualTo("Ærø-Åberg");
+        assertThat(reloaded.getRequestBody()).isEqualTo("Vi ønsker en tæt tagrende på udestuen.");
+    }
+
     @Test
     void dateTimeFirstRead_isStoredAndNotOverwritten() {
         LocalDateTime firstRead = LocalDateTime.of(2026, 11, 26, 13, 0);
