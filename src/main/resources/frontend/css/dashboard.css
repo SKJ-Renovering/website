@@ -867,6 +867,415 @@ h1 {
 }
 
 /* ==========================================================================
+   Oversigt (views/overview.js)
+   ========================================================================== */
+
+.overview {
+    display: grid;
+    gap: 1.75rem;
+}
+
+.overview__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.overview__header h1 {
+    margin: 0.25rem 0 0;
+}
+
+.overview__date,
+.overview__waiting {
+    margin: 0;
+    color: var(--slate);
+    font-size: 0.95rem;
+}
+
+.overview__waiting strong {
+    color: var(--green-dark);
+}
+
+/* Statistik for hele firmaet */
+.overview-stats {
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid var(--stone);
+    border-radius: 4px;
+}
+
+.overview-stats__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.overview-stats h2,
+.overview-list h2 {
+    margin: 0;
+    font-family: "Outfit", sans-serif;
+    font-weight: 600;
+}
+
+.overview-stats h2 {
+    font-size: 1.25rem;
+}
+
+.overview-period {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--mint);
+    border-radius: 3px;
+}
+
+.overview-period button {
+    min-height: 36px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--green-dark);
+    font: 500 0.875rem "Inter", sans-serif;
+    cursor: pointer;
+}
+
+.overview-period button[aria-pressed="true"] {
+    background: var(--green);
+    color: #fff;
+    font-weight: 600;
+}
+
+.overview-period button:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+}
+
+.overview-stats__tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.overview-tile {
+    padding: 1rem;
+    background: var(--sand);
+    border-radius: 3px;
+}
+
+.overview-tile p {
+    margin: 0;
+    color: var(--slate);
+    font-size: 0.8125rem;
+}
+
+.overview-tile .overview-tile__value {
+    margin-top: 2px;
+    color: var(--green-dark);
+    font: 700 1.875rem "Outfit", sans-serif;
+}
+
+/* Søjlediagram: én kolonne pr. dag, to søjler i hver */
+.overview-chart,
+.overview-chart__labels {
+    display: grid;
+    grid-template-columns: repeat(var(--overview-days, 7), minmax(0, 1fr));
+    column-gap: 4px;
+    padding: 0 0.5rem;
+}
+
+/* Y-aksen til venstre, søjlerne til højre og dagene under søjlerne */
+.overview-chart-area {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+}
+
+.overview-chart__axis {
+    position: relative;
+    height: 200px;
+    color: var(--slate);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.overview-chart__axis span {
+    position: absolute;
+    right: 0;
+    line-height: 1;
+    transform: translateY(50%);
+}
+
+/* Én vandret linje pr. trin på y-aksen (--overview-lines sættes i overview.js) */
+.overview-chart {
+    height: 200px;
+    border-bottom: 1px solid var(--stone);
+    background-image: linear-gradient(to bottom, #E4DFD3 1px, transparent 1px);
+    background-size: 100% calc(100% / var(--overview-lines, 4));
+    background-position: bottom;
+}
+
+.overview-chart__labels {
+    grid-column: 2;
+}
+
+.overview-chart__day {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 100%;
+}
+
+.overview-chart__bar {
+    width: 40%;
+    max-width: 28px;
+    border-radius: 1px 1px 0 0;
+}
+
+.overview-chart--dense .overview-chart__day {
+    gap: 1px;
+}
+
+.overview-chart__bar--received,
+.overview-chart__key--received {
+    background: var(--green-light);
+}
+
+.overview-chart__bar--replied,
+.overview-chart__key--replied {
+    background: var(--green);
+}
+
+.overview-chart__labels {
+    padding-top: 0.5rem;
+    color: var(--slate);
+    font-size: 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.overview-chart__legend {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    color: var(--slate);
+    font-size: 0.8125rem;
+}
+
+.overview-chart__legend > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.overview-chart__key {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+/* De to lister. Rækkeområdet har altid plads til præcis 4 rækker, så boksene er lige store. */
+.overview-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 1.5rem;
+}
+
+.overview-list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--stone);
+    border-radius: 4px;
+}
+
+.overview-list__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+}
+
+.overview-list--unread .overview-list__header {
+    background: var(--peach);
+}
+
+.overview-list--read .overview-list__header {
+    background: var(--mint);
+}
+
+.overview-list h2 {
+    font-size: 1.125rem;
+}
+
+.overview-list__header p {
+    margin: 0;
+    color: var(--slate);
+    font-size: 0.8125rem;
+}
+
+.overview-list__count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.overview-list__rows {
+    height: calc(4 * 68px);
+    overflow: hidden;
+    border-bottom: 1px solid var(--stone);
+}
+
+.overview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    height: 68px;
+    padding: 0 1.25rem;
+    border-top: 1px solid #EEEAE0;
+    color: var(--green-dark);
+    text-decoration: none;
+}
+
+.overview-row:hover {
+    background: var(--sand);
+}
+
+.overview-row:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+}
+
+.overview-row__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+}
+
+.overview-row__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.overview-row__text strong,
+.overview-row__text span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.overview-row__text strong {
+    font-size: 0.9375rem;
+}
+
+.overview-row__text span {
+    color: #6B736E;
+    font-size: 0.78rem;
+}
+
+.overview-row__wait {
+    flex: none;
+    min-width: 84px;
+    padding: 6px 12px;
+    border-radius: 3px;
+    text-align: center;
+    font: 700 1.0625rem "Outfit", sans-serif;
+}
+
+.overview-list--unread .overview-row__wait {
+    background: #FDF1E2;
+}
+
+.overview-list--read .overview-row__wait {
+    background: #F2F8F3;
+}
+
+.overview-list__empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border-top: 1px solid #EEEAE0;
+    color: var(--green);
+}
+
+.overview-list__empty svg {
+    width: 56px;
+    height: 56px;
+    padding: 10px;
+    border-radius: 50%;
+    background: #F2F8F3;
+}
+
+.overview-list__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 10px 16px;
+}
+
+.overview-list__more {
+    padding-left: 4px;
+    color: var(--slate);
+    font-size: 0.8125rem;
+}
+
+/* Samme orange knap som .btn i theme.css */
+.overview-list__link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 22px;
+    background: var(--orange);
+    color: var(--green-dark);
+    font: 500 0.9375rem "Inter", sans-serif;
+    text-decoration: none;
+}
+
+.overview-list__link:hover {
+    filter: brightness(0.95);
+}
+
+.overview-list__link:focus-visible {
+    outline: 2px solid var(--green-dark);
+    outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+    .overview-stats {
+        padding: 1rem;
+    }
+
+    .overview-stats__tiles {
+        gap: 0.5rem;
+    }
+
+    .overview-tile {
+        padding: 0.75rem;
+    }
+
+    .overview-tile .overview-tile__value {
+        font-size: 1.25rem;
+    }
+
+    .overview-chart__bar {
+        width: 45%;
+    }
+}
+
+/* ==========================================================================
    Søgning og sortering (utils/table-controls.js)
    ========================================================================== */
 
