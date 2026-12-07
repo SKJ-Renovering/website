@@ -21,4 +21,7 @@ public interface RequestRepository extends JpaRepository<Request, Long> {
     long countByIsRepliedFalse();
 
     long countByIsRepliedFalseAndIsReadFalse();
+
+    // Til påmindelsesmail: ulæste henvendelser modtaget efter medarbejderens sidste login
+    long countByIsReadFalseAndDateTimeReceivedAfter(LocalDateTime since);
 }
