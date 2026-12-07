@@ -1,9 +1,6 @@
 package com.banditdev.website.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
-@ResponseStatus(HttpStatus.NOT_FOUND)
+// Håndteres i GlobalExceptionHandler (404).
 public class RequestNotFoundException extends RuntimeException {
 
     public RequestNotFoundException(Long id) {
