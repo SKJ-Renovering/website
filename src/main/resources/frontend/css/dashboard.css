@@ -865,3 +865,60 @@ h1 {
     display: grid;
     gap: 0.75rem;
 }
+
+/* ==========================================================================
+   Søgning og sortering (utils/table-controls.js)
+   ========================================================================== */
+
+.table-search {
+    width: min(320px, 100%);
+    min-height: 44px;
+    margin-bottom: 1rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--stone);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--green-dark);
+    font: inherit;
+}
+
+.table-search::placeholder {
+    color: var(--slate);
+}
+
+.table-search:focus-visible {
+    border-color: var(--green);
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+}
+
+/* Knappen ser ud som overskriften: arver Outfit, versaler og bogstavafstand fra th */
+.sort-button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.sort-button:hover {
+    color: var(--green);
+}
+
+.sort-button:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Pilen styres kun af aria-sort, som setUpSortButtons sætter */
+th[aria-sort="ascending"] .sort-button::after {
+    content: " ↑";
+}
+
+th[aria-sort="descending"] .sort-button::after {
+    content: " ↓";
+}
