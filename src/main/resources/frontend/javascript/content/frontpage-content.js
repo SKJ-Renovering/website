@@ -34,9 +34,9 @@ export const FLOW_STEPS = [
 ];
 
 export const WOOD_SLIDES = [
-    { src: "/frontend/images/traevaerksted-1.jpg", width: 612, height: 408, alt: "Stabel af fældede træstammer under trækroner i solskin" },
-    { src: "/frontend/images/traevaerksted-2.jpg", width: 678, height: 360, alt: "Store stabler af nysavet konstruktionstræ" },
-    { src: "/frontend/images/traevaerksted-3.jpg", width: 612, height: 410, alt: "Rester af træ og afskær, som kan genbruges" },
+    { src: "/frontend/images/Organic wood 1.jpg", width: 1041, height: 691, alt: "Stabel af fældede træstammer set fra enden" },
+    { src: "/frontend/images/Organic wood 4.jpg", width: 678, height: 360, alt: "Store stabler af nysavet konstruktionstræ" },
+    { src: "/frontend/images/Organic wood 2.png", width: 612, height: 408, alt: "Nærbillede af træets årer og mønster" },
 ];
 
 export const SUSTAIN = {
@@ -58,9 +58,9 @@ export const PROJECTS = {
     linkLabel: "Se alle projekter",
     linkHref: "/projekter", // siden med alle projekter (views/projects.js)
     items: [
-        { caption: "Totalentreprise", src: "/frontend/images/projekt-entreprise.jpg", width: 900, height: 1200, alt: "Renoveret køkken og spisestue med synlige træbjælker i loftet" },
-        { caption: "Terrasser", src: "/frontend/images/projekt-terrasse.jpg", width: 900, height: 1200, alt: "Ny træterrasse under udførelse på et tag" },
-        { caption: "Tømrerarbejde & nybygning", src: "/frontend/images/projekt-traearbejde.jpg", width: 540, height: 360, alt: "Tømrer, der monterer spær på et nyt tagværk" },
+        { caption: "Nybygning", src: "/frontend/images/nyt-sommerhus-3.jpg", width: 1440, height: 1920, alt: "Nyt sommerhus med sort træfacade og store glaspartier mod haven" },
+        { caption: "Terrasser", src: "/frontend/images/terrasse-3.jpg", width: 1536, height: 2048, alt: "Ny terrasse i hårdttræ med plantekasser og trin ned til haven" },
+        { caption: "Tilbygning", src: "/frontend/images/tilbygning-2.jpg", width: 1440, height: 1920, alt: "Ny tilbygning med sort træfacade og store glaspartier" },
     ],
 };
 
