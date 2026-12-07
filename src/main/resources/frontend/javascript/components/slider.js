@@ -11,6 +11,8 @@
 // Slideshowet skifter automatisk, men kan sættes på pause med knappen. Et klik på billedet går til det næste,
 // pilene på tastaturet går frem og tilbage. Alle timere ryddes op, når siden forlades eller tegnes igen.
 
+import { ICONS } from "./icons.js";
+
 const INTERVAL_MS = 6000;
 
 let cleanups = [];
@@ -22,8 +24,8 @@ export function sliderMarkup(slides, { className = "", label = "Billeder", arrow
     const dots = slides.map((s, i) => `
                 <button type="button" class="fp-slider__dot${i === 0 ? " is-active" : ""}" data-slide="${i}" aria-label="Vis billede ${i + 1} af ${slides.length}"><span></span></button>`).join("");
     const arrowButtons = arrows ? `
-            <button type="button" class="fp-slider__arrow fp-slider__arrow--prev" aria-label="Forrige billede"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
-            <button type="button" class="fp-slider__arrow fp-slider__arrow--next" aria-label="Næste billede"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>` : "";
+            <button type="button" class="fp-slider__arrow fp-slider__arrow--prev" aria-label="Forrige billede">${ICONS.arrowLeft()}</button>
+            <button type="button" class="fp-slider__arrow fp-slider__arrow--next" aria-label="Næste billede">${ICONS.arrowRight()}</button>` : "";
     return `
         <div class="fp-slider ${className}" data-slider tabindex="0" role="group" aria-roledescription="karrusel" aria-label="${label}. Klik for næste billede.">${imgs}${arrowButtons}
             <div class="fp-slider__dots">

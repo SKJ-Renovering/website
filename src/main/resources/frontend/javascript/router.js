@@ -1,5 +1,3 @@
-"use strict";
-
 import { renderFrontpage } from "./views/frontpage.js";
 import { renderDashboard } from "./views/dashboard.js";
 import { renderContact } from "./views/contact.js";
@@ -30,12 +28,24 @@ const defaultPath = "/";
 export function navigateTo(path) {
     if (path !== window.location.pathname) {
         window.history.pushState(null, "", path);
+        window.scrollTo(0, 0); // ny side starter i toppen, ligesom ved en almindelig sideskift
     }
     render();
 }
 
+// Alle links med data-link skifter side uden at genindlæse.
+// Ctrl/cmd/shift/alt-klik og midterklik åbner stadig i ny fane/vindue som normalt.
+function handleLinkClick(event) {
+    const link = event.target.closest("a[data-link]");
+    if (!link || event.defaultPrevented || event.button !== 0
+        || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigateTo(link.getAttribute("href"));
+}
+
 export function startRouter() {
     window.addEventListener("popstate", render);
+    document.addEventListener("click", handleLinkClick);
     render();
 }
 

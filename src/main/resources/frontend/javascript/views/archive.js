@@ -1,78 +1,22 @@
-"use strict"
-
 // Arkiv-viewet: besvarede forespørgsler, vist én side ad gangen. Kan kun læses.
-// Hele arkivet hentes på én gang, og opdelingen i sider sker her i frontend.
+// Hele arkivet hentes på én gang, og opdelingen i sider sker her i frontend (components/pager.js).
 // Kræver css/dashboard.css.
 
 import { formatDate, formatDay, fullName, replyDays, replyDaysText } from "../utils/format.js";
-import { dashboardShell, initDashboardRail, setInboxBadge } from "../components/dashboard-rail.js";
+import { fetchArchive, fetchUnreadCount } from "../utils/api.js";
+import { setupDialogClose, makeRowActivatable, textCell, statusMessage, statusMarkup } from "../utils/dom.js";
+import { dashboardShell, setInboxBadge } from "../components/dashboard-rail.js";
+import { ICONS } from "../components/icons.js";
+import { pagerMarkup, createPager } from "../components/pager.js";
+import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 
 const PAGE_SIZES = [15, 25, 50];
 const PAGE_SIZE_KEY = "skj.archive.pageSize";
 // Svartid på så mange dage eller mere vises med fersken-farve
 const SLOW_REPLY_DAYS = 5;
 
-const CHEVRON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
-const CHEVRON_LEFT = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>`;
-const LOCK = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
-
-// Henter hele arkivet, nyeste svar først
-async function fetchArchive() {
-    const response = await fetch("/api/employee/archived-requests");
-    if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-    }
-    return response.json();
-}
-
-// Antal ulæste forespørgsler i indbakken, til tallet i skinnen
-async function fetchUnreadCount() {
-    const response = await fetch("/api/employee/requests");
-    if (!response.ok) {
-        throw new Error("HTTP " + response.status);
-    }
-    const requests = await response.json();
-    return requests.filter(request => !request.isRead).length;
-}
-
-// Husker valgt antal rækker per side i browseren
-function loadPageSize() {
-    try {
-        const saved = Number(localStorage.getItem(PAGE_SIZE_KEY));
-        return PAGE_SIZES.includes(saved) ? saved : PAGE_SIZES[0];
-    } catch {
-        return PAGE_SIZES[0];
-    }
-}
-
-function savePageSize(size) {
-    try {
-        localStorage.setItem(PAGE_SIZE_KEY, String(size));
-    } catch {
-        // Fx privat vindue: så huskes valget bare ikke
-    }
-}
-
 function initials(name) {
     return name.split(" ").filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join("");
-}
-
-// Sidetal der skal vises, fx [0, 1, 2, 3, "gap", 9]. Første og sidste side vises altid.
-function pageItems(current, total) {
-    if (total <= 7) {
-        return [...Array(total).keys()];
-    }
-    const pages = new Set([0, total - 1, current - 1, current, current + 1]);
-    if (current <= 3) [1, 2, 3, 4].forEach(p => pages.add(p));
-    if (current >= total - 4) [total - 5, total - 4, total - 3, total - 2].forEach(p => pages.add(p));
-
-    const sorted = [...pages].filter(p => p >= 0 && p < total).sort((a, b) => a - b);
-    const items = [];
-    sorted.forEach((p, i) => {
-        if (i > 0 && p - sorted[i - 1] > 1) items.push("gap");
-        items.push(p);
-    });
-    return items;
 }
 
 function employeeCell(employeeName) {
@@ -100,17 +44,8 @@ function replyTimeCell(archived) {
     return cell;
 }
 
-function textCell(value, className) {
-    const cell = document.createElement("td");
-    cell.textContent = value ?? "N/A";
-    if (className) cell.className = className;
-    return cell;
-}
-
 // Bygger hele arkiv-viewet inde i det element routeren giver os
 export async function renderArchive(app) {
-    const sizeOptions = PAGE_SIZES.map(size => `<option value="${size}">${size}</option>`).join("");
-
     app.innerHTML = dashboardShell("archive", `
         <div class="archive-head">
             <div>
@@ -119,7 +54,7 @@ export async function renderArchive(app) {
             </div>
             <p class="archive-head__total" hidden></p>
         </div>
-        <p id="status">Indlæser...</p>
+        ${statusMarkup()}
         <div class="archive-table-wrap" hidden>
             <table class="request-table request-table--archive">
                 <thead>
@@ -137,25 +72,10 @@ export async function renderArchive(app) {
                 <tbody id="archive-table-body"></tbody>
             </table>
         </div>
-        <nav class="pager" aria-label="Sider i arkivet" hidden>
-            <div class="pager__info">
-                <label for="archive-page-size">Vis pr. side</label>
-                <select id="archive-page-size" class="pager__size">${sizeOptions}</select>
-                <span class="pager__range" aria-live="polite"></span>
-            </div>
-            <div class="pager__pages"></div>
-        </nav>
+        ${pagerMarkup({ id: "archive", label: "Sider i arkivet", sizes: PAGE_SIZES })}
 
         <dialog class="request-dialog request-dialog--archive" aria-labelledby="archive-dialog-title">
-            <div class="request-dialog__header">
-                <div>
-                    <h2 id="archive-dialog-title"></h2>
-                    <div class="request-dialog__meta"></div>
-                </div>
-                <button type="button" class="request-dialog__close" aria-label="Luk">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
-                </button>
-            </div>
+            ${dialogHeaderMarkup({ titleId: "archive-dialog-title" })}
             <ol class="archive-timeline">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
                 <li data-step="first-read"><span class="archive-timeline__label">Læst første gang</span><span data-field="first-read"></span></li>
@@ -172,7 +92,7 @@ export async function renderArchive(app) {
                 <p class="request-dialog__body"></p>
             </section>
             <div class="request-dialog__actions request-dialog__actions--archive">
-                <span class="read-only-note">${LOCK}Arkiverede forespørgsler kan ikke redigeres.</span>
+                <span class="read-only-note">${ICONS.lock()}Arkiverede forespørgsler kan ikke redigeres.</span>
                 <div class="request-dialog__buttons">
                     <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="copy">Kopiér e-mail</button>
                     <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="close">Luk</button>
@@ -181,50 +101,29 @@ export async function renderArchive(app) {
         </dialog>
     `);
 
-    initDashboardRail(app);
     fetchUnreadCount()
         .then(count => setInboxBadge(app, count))
         .catch(error => console.error(error));
 
-    const status = app.querySelector("#status");
     const total = app.querySelector(".archive-head__total");
     const tableWrap = app.querySelector(".archive-table-wrap");
     const tableBody = app.querySelector("#archive-table-body");
-    const pager = app.querySelector(".pager");
-    const pageSizeSelect = app.querySelector("#archive-page-size");
-    const range = app.querySelector(".pager__range");
-    const pageButtons = app.querySelector(".pager__pages");
+    const pagerNav = app.querySelector(".pager");
+    const status = statusMessage(app.querySelector("#status"), [tableWrap, pagerNav, total]);
     const dialog = setUpArchiveDialog(app.querySelector(".request-dialog--archive"));
 
-    // Hele arkivet (fyldes når det er hentet) og antal rækker per side
+    // Hele arkivet (fyldes når det er hentet)
     let archive = [];
-    let size = loadPageSize();
-    pageSizeSelect.value = String(size);
-
-    function showStatus(text) {
-        status.textContent = text;
-        status.hidden = false;
-        tableWrap.hidden = true;
-        pager.hidden = true;
-        total.hidden = true;
-    }
 
     function renderRows(archivedRequests) {
         tableBody.replaceChildren();
         for (const archived of archivedRequests) {
             const row = document.createElement("tr");
-            row.tabIndex = 0;
-            row.addEventListener("click", () => dialog.open(archived));
-            row.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    dialog.open(archived);
-                }
-            });
+            makeRowActivatable(row, () => dialog.open(archived));
 
             const chevron = document.createElement("td");
             chevron.className = "request-table__chevron";
-            chevron.innerHTML = CHEVRON;
+            chevron.innerHTML = ICONS.chevronRight();
 
             row.append(
                 textCell("#" + archived.archivedRequestId, "request-table__muted"),
@@ -240,82 +139,30 @@ export async function renderArchive(app) {
         }
     }
 
-    function pagerButton(content, label, targetPage, {current = false, disabled = false} = {}) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "pager__button";
-        button.innerHTML = content;
-        button.setAttribute("aria-label", label);
-        button.disabled = disabled;
-        if (current) button.setAttribute("aria-current", "page");
-        if (!disabled && !current) {
-            button.addEventListener("click", () => showPage(targetPage, {focusPager: true}));
-        }
-        return button;
-    }
-
-    function renderPager(page, totalPages, from, to) {
-        range.textContent = `${from}–${to} af ${archive.length}`;
-
-        const buttons = [pagerButton(CHEVRON_LEFT, "Forrige side", page - 1, {disabled: page === 0})];
-        for (const item of pageItems(page, totalPages)) {
-            if (item === "gap") {
-                const gap = document.createElement("span");
-                gap.className = "pager__gap";
-                gap.setAttribute("aria-hidden", "true");
-                gap.textContent = "…";
-                buttons.push(gap);
-            } else {
-                buttons.push(pagerButton(String(item + 1), "Side " + (item + 1), item, {current: item === page}));
-            }
-        }
-        buttons.push(pagerButton(CHEVRON, "Næste side", page + 1, {disabled: page >= totalPages - 1}));
-        pageButtons.replaceChildren(...buttons);
-    }
-
-    // Viser én side af arkivet. page starter ved 0.
-    function showPage(page, {focusPager = false} = {}) {
-        const totalPages = Math.ceil(archive.length / size);
-        const safePage = Math.min(Math.max(page, 0), totalPages - 1);
-        const start = safePage * size;
-        const rows = archive.slice(start, start + size);
-
-        renderRows(rows);
-        renderPager(safePage, totalPages, start + 1, start + rows.length);
-
-        if (focusPager) {
-            pageButtons.querySelector('[aria-current="page"]')?.focus();
-            app.querySelector(".dash-main").scrollIntoView({block: "start"});
-        }
-    }
-
-    // Nyt antal per side: start forfra på side 1
-    pageSizeSelect.addEventListener("change", () => {
-        size = Number(pageSizeSelect.value);
-        savePageSize(size);
-        showPage(0);
+    const pager = createPager(pagerNav, {
+        sizes: PAGE_SIZES,
+        storageKey: PAGE_SIZE_KEY,
+        scrollTarget: app.querySelector(".dash-main"),
+        onPage: (start, end) => renderRows(archive.slice(start, end))
     });
 
     // Hele arkivet hentes én gang. Siderne laves ud fra listen her i browseren.
     try {
         archive = await fetchArchive();
     } catch (error) {
-        showStatus("Kan ikke hente arkivet. Prøv venligst igen.");
+        status.show("Kan ikke hente arkivet. Prøv venligst igen.");
         console.error(error);
         return;
     }
 
     if (archive.length === 0) {
-        showStatus("Arkivet er tomt. Forespørgsler havner her, når de er besvaret.");
+        status.show("Arkivet er tomt. Forespørgsler havner her, når de er besvaret.");
         return;
     }
 
     total.textContent = `${archive.length} i alt`;
-    status.hidden = true;
-    total.hidden = false;
-    tableWrap.hidden = false;
-    pager.hidden = false;
-    showPage(0);
+    status.showContent();
+    pager.setTotal(archive.length);
 }
 
 // Pop-up der viser én arkiveret forespørgsel. Der er ingen knapper der ændrer noget.
@@ -336,13 +183,7 @@ function setUpArchiveDialog(dialog) {
     let current = null;
     let copyResetTimer = null;
 
-    dialog.querySelector(".request-dialog__close").addEventListener("click", () => dialog.close());
-    dialog.querySelector('[data-action="close"]').addEventListener("click", () => dialog.close());
-
-    // Klik på den mørke baggrund uden for pop-uppen lukker den
-    dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
-    });
+    setupDialogClose(dialog, { closeSelector: '.request-dialog__close, [data-action="close"]' });
 
     copyButton.addEventListener("click", async () => {
         if (!current) return;
@@ -372,22 +213,10 @@ function setUpArchiveDialog(dialog) {
             replied.textContent = formatDate(archived.dateTimeReplied);
 
             // Ældre arkiverede forespørgsler kan mangle tidspunktet: så vises trinnet som tomt
-            const hasFirstRead = Boolean(archived.dateTimeFirstRead);
-            firstRead.textContent = hasFirstRead ? formatDate(archived.dateTimeFirstRead) : "Ikke registreret";
-            firstReadStep.classList.toggle("archive-timeline__step--missing", !hasFirstRead);
+            renderFirstRead(firstRead, firstReadStep, archived.dateTimeFirstRead, "Ikke registreret");
 
-            emailLink.textContent = archived.customerEmail;
-            emailLink.href = "mailto:" + encodeURIComponent(archived.customerEmail);
-
-            phone.replaceChildren();
-            if (archived.customerPhoneNumber) {
-                const phoneLink = document.createElement("a");
-                phoneLink.textContent = archived.customerPhoneNumber;
-                phoneLink.href = "tel:" + archived.customerPhoneNumber.replace(/\s/g, "");
-                phone.appendChild(phoneLink);
-            } else {
-                phone.textContent = "Ikke oplyst";
-            }
+            renderEmail(emailLink, archived.customerEmail);
+            renderPhone(phone, archived.customerPhoneNumber);
 
             replyTime.textContent = replyDaysText(replyDays(archived.dateTimeReceived, archived.dateTimeReplied));
             employee.textContent = archived.employeeName ?? "Ukendt";

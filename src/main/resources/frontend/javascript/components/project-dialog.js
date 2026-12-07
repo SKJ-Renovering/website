@@ -9,6 +9,8 @@
 
 import { sliderMarkup, initSliders, destroySliders } from "./slider.js";
 import { PROJECT_DIALOG } from "../content/projects-content.js";
+import { pad2 } from "../utils/format.js";
+import { setupDialogClose } from "../utils/dom.js";
 
 export function projectDialogMarkup() {
     return `
@@ -43,7 +45,7 @@ export function initProjectDialog(root, projects, { onClose = () => {} } = {}) {
         // Samme slideshow som på forsiden (automatisk skift, pause, streger) + pile.
         media.innerHTML = sliderMarkup(p.images, { className: "pj-dialog__slider", label: `Billeder fra ${p.title}`, arrows: true });
         initSliders(media);
-        eyebrow.textContent = `${String(current + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")} · ${p.category}`;
+        eyebrow.textContent = `${pad2(current + 1)} / ${pad2(n)} · ${p.category}`;
         title.textContent = p.title;
         description.textContent = p.description;
         dialog.querySelector(".pj-dialog__inner").classList.remove("is-entering");
@@ -51,12 +53,8 @@ export function initProjectDialog(root, projects, { onClose = () => {} } = {}) {
         dialog.querySelector(".pj-dialog__inner").classList.add("is-entering");
     };
 
-    dialog.querySelector(".pj-dialog__close").addEventListener("click", () => dialog.close());
-
-    // Klik på den mørke baggrund lukker pop-uppen.
-    dialog.addEventListener("click", (e) => {
-        if (e.target === dialog) dialog.close();
-    });
+    // ✕ og klik på den mørke baggrund lukker pop-uppen.
+    setupDialogClose(dialog, { closeSelector: ".pj-dialog__close" });
 
     // "Få et tilbud" lukker projektet og åbner tilbudsformularen (components/request-form.js).
     dialog.querySelector(".pj-dialog__quote").addEventListener("click", () => {

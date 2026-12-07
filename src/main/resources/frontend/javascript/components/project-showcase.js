@@ -14,13 +14,11 @@
 //   så hurtige klik ikke hober sig op.
 // - Klik på midterbilledet kalder onOpen(index). Klik på et naboprojekt flytter det ind i midten.
 
+import { ICONS } from "./icons.js";
+import { pad2 as pad } from "../utils/format.js";
+
 const DURATION_MS = 1200; // varighed af ét skift. Bruges også af CSS'en (--pj-speed).
 const SWIPE_PX = 50;
-
-const ARROW_LEFT = `<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
-const ARROW_RIGHT = `<svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>`;
-
-const pad = (n) => String(n).padStart(2, "0");
 
 // Klipper for lang tekst ved et helt ord og sætter "…" på, så teksten aldrig fylder mere end planlagt.
 function clip(text, max, warn = false) {
@@ -46,8 +44,8 @@ export function showcaseMarkup(projects, { label = "Projekter", summaryMax = 0 }
     <section class="pj-showcase" data-showcase aria-roledescription="karrusel" aria-label="${label}">
         <div class="pj-stage">${slides}
             <div class="pj-arrows">
-                <button type="button" class="pj-arrow pj-arrow--prev" aria-label="Forrige projekt">${ARROW_LEFT}</button>
-                <button type="button" class="pj-arrow pj-arrow--next" aria-label="Næste projekt">${ARROW_RIGHT}</button>
+                <button type="button" class="pj-arrow pj-arrow--prev" aria-label="Forrige projekt">${ICONS.arrowLeft(36)}</button>
+                <button type="button" class="pj-arrow pj-arrow--next" aria-label="Næste projekt">${ICONS.arrowRight(36)}</button>
             </div>
         </div>
         <div class="container pj-caption">
