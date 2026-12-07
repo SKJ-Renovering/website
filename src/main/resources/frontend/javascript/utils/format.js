@@ -37,3 +37,22 @@ export function replyDaysText(days) {
     if (days === 1) return "1 dag";
     return days + " dage";
 }
+
+// Hvor længe noget har ventet, f.eks. "4 d 2 t" eller "5 t"
+export function waitText(dateString, now = new Date()) {
+    if (!dateString) return "N/A";
+    const hours = Math.max(0, Math.floor((now - new Date(dateString)) / 3_600_000));
+    const days = Math.floor(hours / 24);
+    return days > 0 ? `${days} d ${hours % 24} t` : `${hours} t`;
+}
+
+// Minutter som "1 d 6 t", "3 t 20 min" eller "45 min". null giver "–".
+export function durationText(minutes) {
+    if (minutes === null || minutes === undefined) return "–";
+    const days = Math.floor(minutes / 1440);
+    const hours = Math.floor((minutes % 1440) / 60);
+    const mins = minutes % 60;
+    if (days > 0) return `${days} d ${hours} t`;
+    if (hours > 0) return `${hours} t ${mins} min`;
+    return `${mins} min`;
+}
