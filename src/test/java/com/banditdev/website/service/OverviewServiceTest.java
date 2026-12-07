@@ -12,7 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
+import com.banditdev.website.exception.InvalidPeriodException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -54,7 +54,7 @@ class OverviewServiceTest {
 
     @Test
     void getOverview_rejectsOtherPeriods() {
-        assertThrows(ResponseStatusException.class, () -> overviewService.getOverview(10, NOW));
+        assertThrows(InvalidPeriodException.class, () -> overviewService.getOverview(10, NOW));
     }
 
     @Test

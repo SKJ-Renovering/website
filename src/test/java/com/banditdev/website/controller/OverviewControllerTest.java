@@ -5,10 +5,9 @@ import com.banditdev.website.service.OverviewService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
+import com.banditdev.website.exception.InvalidPeriodException;
 
 import java.util.List;
 
@@ -51,7 +50,7 @@ class OverviewControllerTest {
 
     @Test
     void getOverview_invalidDaysGives400() throws Exception {
-        when(overviewService.getOverview(10)).thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST));
+        when(overviewService.getOverview(10)).thenThrow(new InvalidPeriodException(10));
 
         mockMvc.perform(get("/api/employee/overview").param("days", "10"))
                 .andExpect(status().isBadRequest());
