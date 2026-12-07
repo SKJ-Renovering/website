@@ -5,7 +5,7 @@ const collator = new Intl.Collator("da", {numeric: true, sensitivity: "base"});
 
 // null, undefined og "" tæller som manglende; 0 er en rigtig værdi
 function isEmpty(value) {
-    return value === null || value === undefined || value === "";
+    return value === null || value === undefined || value === "" || Number.isNaN(value);
 }
 
 // Tomme værdier kommer sidst i begge retninger, så de håndteres før retningen bruges
@@ -26,7 +26,7 @@ function compareValues(a, b, direction) {
 
 // Filtrerer og sorterer uden at ændre items. Viewet bestemmer, hvilke felter der søges og sorteres på.
 export function filterAndSort(items, {query = "", searchValues, sortValue, sortKey = null, direction = "ascending"}) {
-    const q = query.trim().toLowerCase();
+    const q = (query ?? "").trim().toLowerCase();
 
     const matches = q === ""
         ? [...items]
