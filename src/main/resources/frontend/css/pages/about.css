@@ -1,25 +1,7 @@
 /* ==========================================================================
-   SKJ renovering: about.css
-   Stil til "Om os"-siden. Kræver theme.css og frontpage.css.
+   SKJ renovering: pages/about.css
+   Kun "Om os"-siden (views/about.js). Intro og opfordring ligger i layout.css.
    ========================================================================== */
-
-.about-intro {
-    padding-top: 96px;
-    padding-bottom: 48px;
-}
-
-.about-intro h1 {
-    font-size: clamp(36px, 4.4vw, 56px);
-    line-height: 1.1;
-    margin-top: 12px;
-}
-
-.about-intro__lead {
-    max-width: 640px;
-    margin-top: 20px;
-    font-size: 18px;
-    color: var(--color-text-muted);
-}
 
 /* ---------- Billede og historie ---------- */
 .about-story {
@@ -45,7 +27,7 @@
 }
 
 .about-story h2 {
-    font-size: clamp(26px, 2.6vw, 34px);
+    font-size: var(--fs-card-title);
     line-height: 1.15;
     margin-bottom: 16px;
 }
@@ -81,47 +63,11 @@
     color: var(--color-text-muted);
 }
 
-/* ---------- Kontakt-opfordring ---------- */
-.about-cta {
-    background: var(--color-peach);
-    color: var(--color-moss);
-}
-
-.about-cta__inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 32px;
-    padding-top: 72px;
-    padding-bottom: 72px;
-}
-
-.about-cta h2 {
-    font-size: clamp(30px, 3.4vw, 44px);
-    line-height: 1.1;
-}
-
-.about-cta p {
-    margin-top: 12px;
-    font-size: 18px;
-}
-
 @media (max-width: 900px) {
-    .about-intro {
-        padding-top: 64px;
-    }
-
     .about-story,
     .about-values {
         grid-template-columns: 1fr;
         gap: 40px;
         padding-bottom: 64px;
-    }
-
-    .about-cta__inner {
-        flex-direction: column;
-        align-items: flex-start;
-        padding-top: 56px;
-        padding-bottom: 56px;
     }
 }

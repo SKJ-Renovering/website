@@ -1,25 +1,7 @@
 /* ==========================================================================
-   SKJ renovering: faq.css
-   Stil til "FAQ"-siden. Kræver theme.css og frontpage.css.
+   SKJ renovering: pages/faq.css
+   Kun "FAQ"-siden (views/faq.js). Intro og opfordring ligger i layout.css.
    ========================================================================== */
-
-.faq-intro {
-    padding-top: 96px;
-    padding-bottom: 48px;
-}
-
-.faq-intro h1 {
-    font-size: clamp(36px, 4.4vw, 56px);
-    line-height: 1.1;
-    margin-top: 12px;
-}
-
-.faq-intro__lead {
-    max-width: 640px;
-    margin-top: 20px;
-    font-size: 18px;
-    color: var(--color-text-muted);
-}
 
 /* ---------- Spørgsmål ---------- */
 .faq-list {
@@ -29,7 +11,7 @@
 }
 
 .faq-group h2 {
-    font-size: clamp(26px, 2.6vw, 34px);
+    font-size: var(--fs-card-title);
     line-height: 1.15;
     margin-bottom: 16px;
 }
@@ -72,7 +54,7 @@
 }
 
 .faq-item summary:focus-visible {
-    outline: 2px solid var(--color-forest);
+    outline: var(--focus-ring);
     outline-offset: 4px;
 }
 
@@ -82,45 +64,9 @@
     color: var(--color-text-muted);
 }
 
-/* ---------- Kontakt-opfordring ---------- */
-.faq-cta {
-    background: var(--color-peach);
-    color: var(--color-moss);
-}
-
-.faq-cta__inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 32px;
-    padding-top: 72px;
-    padding-bottom: 72px;
-}
-
-.faq-cta h2 {
-    font-size: clamp(30px, 3.4vw, 44px);
-    line-height: 1.1;
-}
-
-.faq-cta p {
-    margin-top: 12px;
-    font-size: 18px;
-}
-
 @media (max-width: 900px) {
-    .faq-intro {
-        padding-top: 64px;
-    }
-
     .faq-list {
         gap: 48px;
         padding-bottom: 64px;
-    }
-
-    .faq-cta__inner {
-        flex-direction: column;
-        align-items: flex-start;
-        padding-top: 56px;
-        padding-bottom: 56px;
     }
 }

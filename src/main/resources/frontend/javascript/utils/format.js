@@ -1,6 +1,4 @@
-"use strict";
-
-// Fælles formatering til dashboard-siderne
+// Fælles formatering
 
 // Formaterer "2026-11-26T10:00:00" til dansk dato/tid
 export function formatDate(dateString) {
@@ -55,4 +53,17 @@ export function durationText(minutes) {
     if (days > 0) return `${days} d ${hours} t`;
     if (hours > 0) return `${hours} t ${mins} min`;
     return `${mins} min`;
+}
+
+// Tal med mindst to cifre, f.eks. 3 -> "03"
+export function pad2(n) {
+    return String(n).padStart(2, "0");
+}
+
+// Escaper tekst, så den kan sættes sikkert ind i HTML (fx kundenavne fra formularen).
+// Brug den altid, før data fra brugere eller databasen lægges i innerHTML.
+export function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
 }

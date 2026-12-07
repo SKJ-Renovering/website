@@ -1,0 +1,109 @@
+/* ==========================================================================
+   SKJ renovering: components/bar-chart.css
+   Søjlediagrammet over modtagne og sendte forespørgsler (components/bar-chart.js).
+   --overview-days og --overview-lines sættes af renderBarChart(). Kræver theme.css.
+   ========================================================================== */
+
+/* Y-aksen til venstre, søjlerne til højre og dagene under søjlerne */
+.overview-chart-area {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+}
+
+/* Én kolonne pr. dag, to søjler i hver */
+.overview-chart,
+.overview-chart__labels {
+    display: grid;
+    grid-template-columns: repeat(var(--overview-days, 7), minmax(0, 1fr));
+    column-gap: 4px;
+    padding: 0 0.5rem;
+}
+
+.overview-chart__axis {
+    position: relative;
+    height: 200px;
+    color: var(--color-slate);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.overview-chart__axis span {
+    position: absolute;
+    right: 0;
+    line-height: 1;
+    transform: translateY(50%);
+}
+
+/* Én vandret linje pr. trin på y-aksen */
+.overview-chart {
+    height: 200px;
+    border-bottom: 1px solid var(--color-stone);
+    background-image: linear-gradient(to bottom, #E4DFD3 1px, transparent 1px);
+    background-size: 100% calc(100% / var(--overview-lines, 4));
+    background-position: bottom;
+}
+
+.overview-chart__day {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 100%;
+}
+
+.overview-chart--dense .overview-chart__day {
+    gap: 1px;
+}
+
+.overview-chart__bar {
+    width: 40%;
+    max-width: 28px;
+    border-radius: 1px 1px 0 0;
+}
+
+.overview-chart__bar--received,
+.overview-chart__key--received {
+    background: var(--color-light-green);
+}
+
+.overview-chart__bar--replied,
+.overview-chart__key--replied {
+    background: var(--color-forest);
+}
+
+.overview-chart__labels {
+    grid-column: 2;
+    padding-top: 0.5rem;
+    color: var(--color-slate);
+    font-size: 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Forklaring under diagrammet */
+.overview-chart__legend {
+    display: flex;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    color: var(--color-slate);
+    font-size: 0.8125rem;
+}
+
+.overview-chart__legend > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.overview-chart__key {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+@media (max-width: 560px) {
+    .overview-chart__bar {
+        width: 45%;
+    }
+}

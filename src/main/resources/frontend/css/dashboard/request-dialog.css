@@ -1,0 +1,290 @@
+/* ==========================================================================
+   SKJ renovering: dashboard/request-dialog.css
+   Pop-upperne med én forespørgsel: detaljer og redigér i indbakken, og arkivets
+   skrivebeskyttede udgave. Toppen bygges af dialogHeaderMarkup() i
+   components/request-details.js.
+   Kræver theme.css og components/dialog.css, controls.css og form.css.
+   ========================================================================== */
+
+.request-dialog {
+    width: min(1000px, calc(100% - 32px));
+    border-radius: var(--radius-lg);
+}
+
+/* ---------- Toppen: titel, meta-linje og knapper ---------- */
+.request-dialog__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem 1rem;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.request-dialog__header h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1.65rem;
+    line-height: 1.2;
+}
+
+.request-dialog__meta {
+    color: var(--color-slate);
+    font-size: 0.9rem;
+}
+
+.request-dialog__header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+/* ✕ og blyant (.icon-button) har runde hjørner i dashboardet */
+.request-dialog .icon-button {
+    border-radius: var(--radius-md);
+}
+
+/* ---------- Tidslinje: modtaget, læst, besvaret ---------- */
+.archive-timeline {
+    position: relative;
+    margin: 0;
+    padding: 1rem 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    list-style: none;
+}
+
+.archive-timeline li {
+    position: relative;
+    display: grid;
+    gap: 0.1rem;
+    padding-top: 1.4rem;
+    font-size: 0.9rem;
+}
+
+/* Prikken */
+.archive-timeline li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-forest);
+}
+
+/* Linjen fra hvert punkt hen til det næste (rækker hen over mellemrummet på 1rem) */
+.archive-timeline li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 20px;
+    right: calc(-1rem + 6px);
+    height: 2px;
+    background: var(--color-light-green);
+}
+
+.archive-timeline__label {
+    font-weight: 600;
+}
+
+.archive-timeline li > span:last-child {
+    color: var(--color-slate);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Trin uden tidspunkt: hul prik og kursiv tekst */
+.archive-timeline li.archive-timeline__step--missing::before {
+    background: var(--color-surface);
+    box-shadow: inset 0 0 0 2px var(--color-stone);
+}
+
+.archive-timeline li.archive-timeline__step--missing > span:last-child {
+    font-style: italic;
+}
+
+/* Linjen hen til et trin der mangler: stiplet og grå i stedet for grøn,
+   så man kan se at forløbet ikke er færdigt endnu */
+.archive-timeline li:has(+ li.archive-timeline__step--missing)::after {
+    background: repeating-linear-gradient(to right, var(--color-stone) 0 6px, transparent 6px 11px);
+}
+
+/* Centreret udgave (åben forespørgsel i indbakken): prik, tekst og linjer midt i hvert trin.
+   Kun på brede skærme - på smalle skærme bruges den lodrette udgave nedenfor. */
+@media (min-width: 561px) {
+    .archive-timeline--centered li {
+        justify-items: center;
+        text-align: center;
+    }
+
+    .archive-timeline--centered li::before {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    /* Linjen går fra midten af denne prik til midten af den næste, med 13px luft om prikkerne */
+    .archive-timeline--centered li:not(:last-child)::after {
+        left: calc(50% + 13px);
+        right: calc(-50% - 1rem + 13px);
+    }
+}
+
+/* ---------- Kundens oplysninger ---------- */
+.request-dialog__details {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(34ch, 2.5fr) repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 2rem;
+    padding: 1rem 1.75rem;
+    background: var(--color-mint);
+}
+
+.request-dialog__details dt {
+    font-size: 0.8rem;
+    color: var(--color-slate);
+}
+
+.request-dialog__details dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.request-dialog__details a {
+    color: var(--color-forest);
+}
+
+/* ---------- Kundens besked ---------- */
+.request-dialog__message {
+    padding: 1.5rem 1.75rem;
+}
+
+.request-dialog__message h3 {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-slate);
+}
+
+.request-dialog__body {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-sand);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    white-space: pre-line;
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+/* ---------- Knapper nederst ---------- */
+.request-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem 1.75rem 1.5rem;
+    border-top: 1px solid var(--color-stone);
+}
+
+.request-dialog__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.request-dialog__button {
+    min-height: 44px;
+    padding: 0 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-md);
+    font: 500 0.95rem var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.request-dialog__button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.request-dialog__button--secondary {
+    background: transparent;
+    border: 1px solid var(--color-stone);
+    color: var(--color-moss);
+}
+
+.request-dialog__button--primary {
+    background: var(--color-salt-orange);
+    border: 0;
+    color: var(--color-moss);
+    font-weight: 600;
+}
+
+/* ---------- Redigér-pop-uppen (felterne styles af components/form.css) ---------- */
+.edit-dialog__fields {
+    padding: 1rem 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+}
+
+/* ---------- Arkivets udgave: stengråt info-felt og ingen redigering ---------- */
+.request-dialog--archive .request-dialog__details {
+    background: var(--color-stone-light);
+}
+
+.request-dialog__actions--archive {
+    justify-content: space-between;
+    align-items: center;
+}
+
+.read-only-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-slate);
+    font-size: 0.88rem;
+}
+
+/* ---------- Mobil ---------- */
+@media (max-width: 700px) {
+    .request-dialog__details {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .request-dialog__details > div:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Smal skærm: tidslinjens trin under hinanden, med linjen lodret */
+@media (max-width: 560px) {
+    .archive-timeline {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.9rem;
+    }
+
+    .archive-timeline li {
+        padding: 0 0 0 1.6rem;
+    }
+
+    .archive-timeline li:not(:last-child)::after {
+        top: 20px;
+        bottom: calc(-0.9rem + 6px);
+        left: 6px;
+        right: auto;
+        width: 2px;
+        height: auto;
+    }
+
+    .archive-timeline li:has(+ li.archive-timeline__step--missing)::after {
+        background: repeating-linear-gradient(to bottom, var(--color-stone) 0 6px, transparent 6px 11px);
+    }
+}

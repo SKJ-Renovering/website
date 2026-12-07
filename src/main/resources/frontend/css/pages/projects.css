@@ -1,7 +1,8 @@
 /* ==========================================================================
-   SKJ renovering: projects.css
-   Stil til siden "Projekter" (/projekter): slideshow af projekter og detaljevisningen.
-   Kræver theme.css og frontpage.css (header, footer, .fp-cta og .fp-slider).
+   SKJ renovering: pages/projects.css
+   Siden "Projekter" (/projekter): slideshow af projekter og detaljevisningen.
+   Header, footer og opfordringen ligger i layout.css, billed-slideshowet i
+   components/slider.css og pile/streger i components/controls.css.
    ========================================================================== */
 
 /* ---------- Intro ---------- */
@@ -53,7 +54,7 @@
     padding: 0;
     border: 0;
     overflow: hidden;
-    background: #27503E;
+    background: var(--color-moss-light);
     cursor: pointer;
     transform: translateX(var(--x, 0)) scale(var(--s, 1));
     opacity: var(--o, 0);
@@ -107,7 +108,7 @@
 .pj-slide[data-pos="-2"] { --x: calc(var(--pj-w) * -1.75 - var(--pj-gap) * 2); }
 
 .pj-slide:focus-visible {
-    outline: 3px solid var(--color-light-green);
+    outline: var(--focus-ring-on-dark);
     outline-offset: 6px;
 }
 
@@ -152,7 +153,7 @@
     transition: none;
 }
 
-/* Store pile ved siden af projektet i midten */
+/* Store pile ved siden af projektet i midten (.arrow-button.arrow-button--large) */
 .pj-arrows {
     position: absolute;
     top: 0;
@@ -165,36 +166,13 @@
 }
 
 .pj-arrow {
-    position: absolute;
-    top: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 88px;
-    height: 88px;
-    margin-top: -44px;
-    border: 0;
-    background: var(--color-sand);
-    color: var(--color-moss);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-    cursor: pointer;
     pointer-events: auto;
-    transition: background 0.2s, transform 0.2s;
 }
 
 .pj-arrow--prev { left: -44px; }
 .pj-arrow--next { right: -44px; }
 
-.pj-arrow:hover {
-    background: var(--color-salt-orange);
-}
-
-.pj-arrow:active {
-    transform: scale(0.95);
-}
-
 .pj-arrow:focus-visible {
-    outline: 3px solid var(--color-light-green);
     outline-offset: 3px;
 }
 
@@ -205,28 +183,17 @@
     margin-top: 16px;
 }
 
+/* Teksten toner ud, skiftes midt i animationen og toner ind igen (se project-showcase.js) */
 .pj-caption__text {
     max-width: 560px;
     min-height: 200px; /* plads til 2 linjers titel + 3 linjers tekst, så siden ikke hopper */
     margin-top: 16px;
-}
-
-/* Teksten toner ud, skiftes midt i animationen og toner ind igen (se project-showcase.js) */
-.pj-caption__text {
     transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 .pj-caption__text.is-hidden {
     opacity: 0;
     transform: translateY(8px);
-}
-
-.pj-caption__eyebrow {
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-light-green);
 }
 
 .pj-caption__title {
@@ -245,14 +212,14 @@
     display: -webkit-box;
     margin-top: 10px;
     overflow: hidden;
-    color: #CFE3D6;
+    color: var(--color-text-on-moss);
     font-size: 16px;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     line-clamp: 3;
 }
 
-/* Streger: samme udtryk som .fp-slider__dots */
+/* Streger (.bar-dot): samme udtryk som billed-slideshowets */
 .pj-controls {
     display: flex;
     align-items: center;
@@ -261,56 +228,30 @@
 }
 
 .pj-dot {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-}
-
-.pj-dot {
     width: 42px;
+    height: 44px;
 }
 
 .pj-dot span {
-    display: block;
     width: 36px;
-    height: 3px;
-    background: rgba(250, 247, 240, 0.35);
-    transition: background 0.4s;
-}
-
-.pj-dot:hover span {
-    background: rgba(250, 247, 240, 0.7);
-}
-
-.pj-dot.is-active span {
-    background: var(--color-salt-orange);
 }
 
 .pj-dot:focus-visible {
-    outline: 2px solid var(--color-light-green);
     outline-offset: -4px;
 }
 
-/* ---------- Detaljevisning (pop-up med ét projekt) ---------- */
+/* ---------- Detaljevisning (pop-up med ét projekt, .dialog) ---------- */
 .pj-dialog {
     width: min(1120px, calc(100% - 32px));
     max-width: none;
     max-height: calc(100vh - 32px);
-    padding: 0; /* ellers tæller klik på pop-uppens egen padding som klik på baggrunden */
-    border: 0;
     overflow: auto;
     background: var(--color-sand);
-    color: var(--color-text);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
 }
 
 .pj-dialog::backdrop {
-    background: rgba(30, 61, 47, 0.75); /* Mosgrøn, halvgennemsigtig */
+    background: rgba(30, 61, 47, 0.75); /* mørkere end andre pop-ups, så billederne står frem */
 }
 
 .pj-dialog__inner {
@@ -362,6 +303,7 @@
     margin-top: auto;
 }
 
+/* Mørk ✕ oven på billedet (anderledes end .icon-button i de andre pop-ups) */
 .pj-dialog__close {
     position: absolute;
     top: 12px;
@@ -384,7 +326,7 @@
 }
 
 .pj-dialog__close:focus-visible {
-    outline: 3px solid var(--color-salt-orange);
+    outline: var(--focus-ring);
     outline-offset: 2px;
 }
 
@@ -418,9 +360,7 @@
     }
 
     .pj-arrow {
-        width: 56px;
-        height: 56px;
-        margin-top: -28px;
+        --arrow-size: 56px;
     }
 
     .pj-arrow svg {

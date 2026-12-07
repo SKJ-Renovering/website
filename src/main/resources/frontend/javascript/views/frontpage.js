@@ -1,5 +1,5 @@
 // Forsiden (forside-view) for SKJ renovering.
-// Kræver css/theme.css og css/frontpage.css.
+// Kræver css/layout.css og css/pages/frontpage.css.
 //
 // Header og footer kommer fra components/layout.js (fælles for alle sider).
 // Her ligger kun layoutet. Tekster og billeder står i
@@ -66,7 +66,7 @@ function sustainability() {
         <div class="container fp-sustain__grid">
             ${sliderMarkup(WOOD_SLIDES, { className: "fp-sustain__photo", label: SUSTAIN.sliderLabel })}
             <div>
-                <div class="eyebrow">${SUSTAIN.eyebrow}</div>
+                <div class="eyebrow eyebrow--light">${SUSTAIN.eyebrow}</div>
                 <h2>${SUSTAIN.title}</h2>
                 <div class="fp-stats">${stats}
                 </div>
@@ -115,11 +115,11 @@ function process() {
 
 function cta() {
     return `
-    <section class="fp-cta" id="kontakt">
-        <div class="container">
+    <section class="cta-band cta-band--large" id="kontakt">
+        <div class="container cta-band__inner">
             <div>
                 <h2>${CTA.title}</h2>
-                <p class="fp-cta__text">${CTA.text}</p>
+                <p class="cta-band__text">${CTA.text}</p>
             </div>
             <button type="button" class="btn" data-open-request-form>${CTA.buttonLabel}</button>
         </div>

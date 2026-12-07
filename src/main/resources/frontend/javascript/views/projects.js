@@ -1,5 +1,5 @@
 // Siden "Projekter" (/projekter): slideshow af tidligere projekter + detaljevisning af ét projekt.
-// Kræver css/theme.css, css/frontpage.css (header, footer, slider) og css/projects.css.
+// Kræver css/layout.css, css/components/slider.css og css/pages/projects.css.
 //
 // Tekster og billeder står i content/projects-content.js.
 // Slideshowet af projekter er components/project-showcase.js,
@@ -21,11 +21,11 @@ function intro() {
 
 function cta() {
     return `
-    <section class="fp-cta">
-        <div class="container">
+    <section class="cta-band cta-band--large">
+        <div class="container cta-band__inner">
             <div>
                 <h2>${PROJECTS_CTA.title}</h2>
-                <p class="fp-cta__text">${PROJECTS_CTA.text}</p>
+                <p class="cta-band__text">${PROJECTS_CTA.text}</p>
             </div>
             <button type="button" class="btn" data-open-request-form>${PROJECTS_CTA.buttonLabel}</button>
         </div>

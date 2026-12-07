@@ -1,0 +1,78 @@
+// Alle kald til backend'en samlet ét sted, så man kan se hele API'et frontend'en bruger.
+// Nye endpoints tilføjes nederst i filen.
+//
+// Brug:
+//   import { fetchInboxRequests, deleteRequest } from "../utils/api.js";
+//   const requests = await fetchInboxRequests();
+//
+// Fejlsvar (alt andet end 2xx) kastes som en Error med error.status,
+// så kalderen kan skelne fx en 400 fra andre fejl.
+
+// Sender et kald og returnerer svaret som JSON (eller null, hvis svaret er tomt, fx 204).
+// body sendes som JSON, hvis den er angivet.
+export async function apiFetch(url, { method = "GET", body } = {}) {
+    const options = { method };
+    if (body !== undefined) {
+        options.headers = { "Content-Type": "application/json" };
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        const error = new Error("HTTP " + response.status);
+        error.status = response.status;
+        throw error;
+    }
+
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
+}
+
+// ---- Offentlig (kunder) ----
+
+// Sender en ny tilbudsforespørgsel. Returnerer den oprettede forespørgsel ({ requestId, dateTimeReceived }).
+export function createRequest(dto) {
+    return apiFetch("/api/requests", { method: "POST", body: dto });
+}
+
+// ---- Indbakke (medarbejdere) ----
+
+// Alle forespørgsler i indbakken (dem der ikke er besvaret endnu)
+export function fetchInboxRequests() {
+    return apiFetch("/api/employee/requests");
+}
+
+// Antal ulæste forespørgsler i indbakken, til tallet i skinnen
+export async function fetchUnreadCount() {
+    const requests = await fetchInboxRequests();
+    return requests.filter(request => !request.isRead).length;
+}
+
+// Opdaterer kundens oplysninger på en forespørgsel. Svarer 204 uden body.
+export function updateRequest(id, dto) {
+    return apiFetch(`/api/employee/requests/${id}`, { method: "PATCH", body: dto });
+}
+
+export function deleteRequest(id) {
+    return apiFetch(`/api/employee/requests/${id}`, { method: "DELETE" });
+}
+
+// Markerer en forespørgsel som læst eller ulæst
+export function setReadStatus(id, isRead) {
+    const action = isRead ? "read" : "unread";
+    return apiFetch(`/api/employee/requests/${id}/${action}`, { method: "PATCH" });
+}
+
+// ---- Arkiv ----
+
+// Hele arkivet, nyeste svar først
+export function fetchArchive() {
+    return apiFetch("/api/employee/archived-requests");
+}
+
+// ---- Oversigt ----
+
+// Statistik og lister til oversigten for de sidste `days` dage (7, 14 eller 31)
+export function fetchOverview(days) {
+    return apiFetch("/api/employee/overview?days=" + days);
+}

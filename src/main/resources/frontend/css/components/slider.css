@@ -1,0 +1,119 @@
+/* ==========================================================================
+   SKJ renovering: components/slider.css
+   Billed-slideshowet (components/slider.js). Bruges på forsiden og i projekt-pop-uppen.
+   Kræver theme.css og components/controls.css (.arrow-button og .bar-dot).
+   ========================================================================== */
+
+.fp-slider {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-moss);
+    cursor: pointer;
+    user-select: none;
+}
+
+.fp-slider:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 3px;
+}
+
+.fp-slider__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.07);
+    transition: opacity 1.2s ease-in-out, transform 7.5s ease-out;
+    will-change: opacity, transform;
+}
+
+.fp-slider__img.is-active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 1;
+}
+
+/* Bjælken nederst til venstre med pause-knap og streger */
+.fp-slider__dots {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 18px;
+    background: var(--color-moss);
+    border-top: 3px solid var(--color-salt-orange);
+}
+
+.fp-slider__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 20px;
+    margin-right: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-sand);
+    cursor: pointer;
+}
+
+.fp-slider__toggle:hover {
+    color: var(--color-salt-orange);
+}
+
+.fp-slider__toggle:focus-visible {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 1px;
+}
+
+/* Pause-ikon (to streger). Når slideshowet er på pause, bliver det til en afspil-trekant. */
+.fp-slider__icon {
+    display: block;
+    width: 10px;
+    height: 12px;
+    border-left: 3px solid currentColor;
+    border-right: 3px solid currentColor;
+}
+
+.fp-slider.is-paused .fp-slider__icon {
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 6px 0 6px 10px;
+    border-color: transparent transparent transparent currentColor;
+}
+
+/* Stregerne (.bar-dot) */
+.fp-slider__dot {
+    width: 36px;
+    height: 20px;
+}
+
+.fp-slider__dot span {
+    width: 100%;
+}
+
+.fp-slider__dot:focus-visible {
+    outline-offset: 1px;
+}
+
+/* Pile til forrige/næste billede (sliderMarkup med arrows: true) - .arrow-button */
+.fp-slider__arrow {
+    z-index: 2;
+}
+
+.fp-slider__arrow--prev { left: 16px; }
+.fp-slider__arrow--next { right: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .fp-slider__img {
+        transform: none;
+        transition: opacity 0.6s;
+    }
+}
