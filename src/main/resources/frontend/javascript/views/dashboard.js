@@ -14,6 +14,35 @@ function rowValues(request) {
     ];
 }
 
+function searchValues(request) {
+    return [
+        request.requestId,
+        fullName(request),
+        request.customerEmail,
+        request.customerPhoneNumber,
+        request.requestBody
+    ];
+}
+
+// Værdien en kolonne sorteres efter. Rå værdier, ikke de viste tekster:
+// manglende telefon er null (kommer sidst), og datoen er et tidsstempel, så den sorteres efter tid.
+function sortValue(request, key) {
+    switch (key) {
+        case "id":
+            return request.requestId;
+        case "name":
+            return fullName(request);
+        case "email":
+            return request.customerEmail;
+        case "phone":
+            return request.customerPhoneNumber;
+        case "received":
+            return Date.parse(request.dateTimeReceived);
+        default:
+            return null;
+    }
+}
+
 // Henter alle requests der ikke er besvaret endnu
 async function fetchRequests() {
     const response = await fetch("/api/employee/requests");
