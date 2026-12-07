@@ -15,6 +15,7 @@
 .overview-chart,
 .overview-chart__labels {
     display: grid;
+    /*noinspection CssUnresolvedCustomProperty*/
     grid-template-columns: repeat(var(--overview-days, 7), minmax(0, 1fr));
     column-gap: 4px;
     padding: 0 0.5rem;
@@ -37,9 +38,11 @@
 
 /* Én vandret linje pr. trin på y-aksen */
 .overview-chart {
+    box-sizing: content-box; /* kanten lægges uden for de 200px, så søjler og linjer flugter med y-aksen */
     height: 200px;
     border-bottom: 1px solid var(--color-stone);
-    background-image: linear-gradient(to bottom, #E4DFD3 1px, transparent 1px);
+    background-image: linear-gradient(to bottom, var(--color-grid-line) 1px, transparent 1px);
+    /*noinspection CssUnresolvedCustomProperty*/
     background-size: 100% calc(100% / var(--overview-lines, 4));
     background-position: bottom;
 }

@@ -23,6 +23,7 @@
     --color-sand: #FAF7F0;          /* Sand: sidebaggrund */
     --color-stone: #DCD6C8;         /* Sten: kanter, streger */
     --color-stone-light: #EFEBE1;   /* Lys sten: arkivets flader */
+    --color-grid-line: #E4DFD3;     /* Hjælpelinjer bag diagrammer: lysere end Sten, så de ikke konkurrerer med søjlerne */
     --color-slate: #5B6660;         /* Skifer: sekundær tekst */
     --color-moss-light: #27503E;    /* Lys mosgrøn: flader på mørk baggrund (fx før et billede er hentet) */
     --color-white: #fff;
