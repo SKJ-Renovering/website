@@ -25,13 +25,16 @@ public class RequestService {
     private final RequestValidator requestValidator;
     private final ArchivedRequestRepository archivedRequestRepository;
     private final EmployeeRepository employeeRepository;
+    private final MailService mailService;
 
     public RequestService(RequestRepository requestRepository, RequestValidator requestValidator,
-                          ArchivedRequestRepository archivedRequestRepository, EmployeeRepository employeeRepository) {
+                          ArchivedRequestRepository archivedRequestRepository, EmployeeRepository employeeRepository,
+                          MailService mailService) {
         this.requestRepository = requestRepository;
         this.requestValidator = requestValidator;
         this.archivedRequestRepository = archivedRequestRepository;
         this.employeeRepository = employeeRepository;
+        this.mailService = mailService;
     }
 
     public List<Request> getAllRequests() {
@@ -79,6 +82,7 @@ public class RequestService {
                 trimOrNull(dto.customerPhoneNumber())
         );
         Request saved = requestRepository.save(request);
+        mailService.sendRequestConfirmation(saved); // bekræftelsesmail til kunden
         return RequestResponseDTO.from(saved);
     }
 
