@@ -1,5 +1,5 @@
 // Ikon-skinnen i venstre side, som alle dashboard-sider deler.
-// Kræver css/dashboard.css.
+// Kræver css/dashboard/shell.css.
 //
 // Brug:
 //   app.innerHTML = dashboardShell("archive", `<h1>...</h1>...`);

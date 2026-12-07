@@ -1,6 +1,6 @@
 // Oversigt (/dashboard/oversigt): velkomst, statistik for hele firmaet og to lister over
 // forespørgsler der har ventet for længe. Data kommer fra GET /api/employee/overview?days=7|14|31.
-// Kræver css/dashboard.css.
+// Kræver css/dashboard/overview.css og css/components/bar-chart.css.
 
 import { formatDate, fullName, waitText, durationText, escapeHtml } from "../utils/format.js";
 import { fetchOverview } from "../utils/api.js";
@@ -37,7 +37,7 @@ function listBox({id, title, subtitle, modifier}) {
         <div class="overview-list__rows" data-rows></div>
         <div class="overview-list__footer">
             <span class="overview-list__more" data-more></span>
-            <a class="overview-list__link" href="${INBOX_PATH}" data-link>Se alle i indbakken ${ICONS.arrowLink()}</a>
+            <a class="btn btn--small overview-list__link" href="${INBOX_PATH}" data-link>Se alle i indbakken ${ICONS.arrowLink()}</a>
         </div>
     </section>`;
 }

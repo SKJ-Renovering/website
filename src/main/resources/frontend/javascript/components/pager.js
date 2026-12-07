@@ -1,6 +1,6 @@
 // Sidevælger til lange lister: "Vis pr. side", "1–15 af 120" og knapper til siderne.
 // Listen deles op her i frontend - pageren holder styr på side og antal, og siden tegner selv rækkerne.
-// Kræver .pager-reglerne i css/dashboard.css.
+// Kræver css/components/pager.css.
 //
 // Brug:
 //   html += pagerMarkup({ id: "archive", label: "Sider i arkivet", sizes: [15, 25, 50] });

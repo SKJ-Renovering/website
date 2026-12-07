@@ -6,7 +6,7 @@
 //   ... root.innerHTML = html;
 //   initSliders(root);
 //
-// Hvert slide er { src, alt, width, height }. Kræver .fp-slider-reglerne i css/frontpage.css.
+// Hvert slide er { src, alt, width, height }. Kræver css/components/slider.css og controls.css.
 // arrows: true giver pile til forrige/næste billede i siderne (bruges i detaljevisningen på /projekter).
 // Slideshowet skifter automatisk, men kan sættes på pause med knappen. Et klik på billedet går til det næste,
 // pilene på tastaturet går frem og tilbage. Alle timere ryddes op, når siden forlades eller tegnes igen.
@@ -22,10 +22,10 @@ export function sliderMarkup(slides, { className = "", label = "Billeder", arrow
             <img class="fp-slider__img${i === 0 ? " is-active" : ""}" src="${s.src}" alt="${s.alt}"
                  width="${s.width}" height="${s.height}" decoding="async">`).join("");
     const dots = slides.map((s, i) => `
-                <button type="button" class="fp-slider__dot${i === 0 ? " is-active" : ""}" data-slide="${i}" aria-label="Vis billede ${i + 1} af ${slides.length}"><span></span></button>`).join("");
+                <button type="button" class="bar-dot fp-slider__dot${i === 0 ? " is-active" : ""}" data-slide="${i}" aria-label="Vis billede ${i + 1} af ${slides.length}"><span></span></button>`).join("");
     const arrowButtons = arrows ? `
-            <button type="button" class="fp-slider__arrow fp-slider__arrow--prev" aria-label="Forrige billede">${ICONS.arrowLeft()}</button>
-            <button type="button" class="fp-slider__arrow fp-slider__arrow--next" aria-label="Næste billede">${ICONS.arrowRight()}</button>` : "";
+            <button type="button" class="arrow-button fp-slider__arrow fp-slider__arrow--prev" aria-label="Forrige billede">${ICONS.arrowLeft()}</button>
+            <button type="button" class="arrow-button fp-slider__arrow fp-slider__arrow--next" aria-label="Næste billede">${ICONS.arrowRight()}</button>` : "";
     return `
         <div class="fp-slider ${className}" data-slider tabindex="0" role="group" aria-roledescription="karrusel" aria-label="${label}. Klik for næste billede.">${imgs}${arrowButtons}
             <div class="fp-slider__dots">

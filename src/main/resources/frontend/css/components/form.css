@@ -1,0 +1,80 @@
+/* ==========================================================================
+   SKJ renovering: components/form.css
+   Formularfelter (<form class="form">) og statusbeskeden under en formular.
+   Bruges af tilbudsformularen og redigér-pop-uppen i indbakken
+   (felterne kommer fra components/customer-fields.js). Kræver theme.css.
+   ========================================================================== */
+
+/* To felter ved siden af hinanden */
+.form__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.form input,
+.form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-stone);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit; /* formularfelter arver ikke skrifttypen af sig selv */
+    font-weight: 400;
+}
+
+.form textarea {
+    min-height: 160px;
+    resize: vertical;
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible {
+    border-color: var(--color-forest);
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+}
+
+/* Rød kant først når brugeren har udfyldt feltet forkert, ikke ved sideindlæsning */
+.form input:user-invalid,
+.form textarea:user-invalid {
+    border-color: var(--color-danger);
+}
+
+/* ---------- Statusbesked ("Sender...", fejl, tak) ---------- */
+/* data-state="success" / "error" sættes af setStatus() i utils/dom.js */
+.form-status {
+    margin-top: 16px;
+    color: var(--color-text-muted);
+}
+
+.form-status:focus {
+    outline: none;
+}
+
+.form-status[data-state] {
+    padding: 16px 20px;
+    color: var(--color-text);
+}
+
+.form-status[data-state="success"] {
+    background: var(--color-mint);
+}
+
+.form-status[data-state="error"] {
+    background: var(--color-peach);
+}
+
+@media (max-width: 560px) {
+    .form__row {
+        grid-template-columns: 1fr;
+    }
+}

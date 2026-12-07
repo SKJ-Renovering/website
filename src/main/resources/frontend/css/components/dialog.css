@@ -1,0 +1,29 @@
+/* ==========================================================================
+   SKJ renovering: components/dialog.css
+   Fælles grundstil for alle pop-ups (<dialog class="dialog ...">):
+   tilbudsformularen, projekt-pop-uppen og pop-upperne i dashboardet.
+   Bredden sættes af den enkelte pop-up. Kræver theme.css.
+   ========================================================================== */
+
+/* Ingen display her: browseren skjuler selv en lukket <dialog> med display: none */
+.dialog {
+    max-height: calc(100vh - 64px);
+    padding: 0; /* ellers tæller klik på pop-uppens egen padding som klik på baggrunden */
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-dialog);
+}
+
+.dialog:focus {
+    outline: none;
+}
+
+.dialog::backdrop {
+    background: var(--backdrop);
+}
+
+/* Siden bag en åben pop-up kan ikke scrolles */
+body:has(.dialog[open]) {
+    overflow: hidden;
+}

@@ -6,7 +6,7 @@
 //   ... root.innerHTML = html;
 //   initRequestForm(root);
 //
-// Alle knapper med attributten data-open-request-form åbner pop-uppen. Kræver css/request-form.css.
+// Alle knapper med attributten data-open-request-form åbner pop-uppen. Kræver css/components/request-form.css, dialog.css og form.css.
 
 import { createRequest } from "../utils/api.js";
 import { setupDialogClose, setStatus } from "../utils/dom.js";
@@ -15,20 +15,20 @@ import { FORM_MESSAGES, customerFieldsMarkup } from "./customer-fields.js";
 
 export function requestFormMarkup() {
     return `
-        <dialog class="request-form" aria-labelledby="request-form-title">
+        <dialog class="dialog request-form" aria-labelledby="request-form-title">
             <div class="request-form__header">
                 <div>
                     <h2 id="request-form-title">Få et uforpligtende tilbud</h2>
                     <p class="request-form__intro">Fortæl os kort om opgaven, så vender vi tilbage hurtigst muligt.</p>
                 </div>
-                <button type="button" class="request-form__close" aria-label="Luk">${ICONS.close()}</button>
+                <button type="button" class="icon-button request-form__close" aria-label="Luk">${ICONS.close()}</button>
             </div>
             <div class="request-form__body">
-                <form class="request-form__form">
+                <form class="form request-form__form">
                     ${customerFieldsMarkup({ autocomplete: true, autofocus: true })}
                     <button type="submit" class="btn">Send forespørgsel</button>
                 </form>
-                <p class="request-form__status" role="status" tabindex="-1"></p>
+                <p class="form-status" role="status" tabindex="-1"></p>
             </div>
         </dialog>
     `;
@@ -37,7 +37,7 @@ export function requestFormMarkup() {
 export function initRequestForm(root) {
     const dialog = root.querySelector(".request-form");
     const form = dialog.querySelector(".request-form__form");
-    const status = dialog.querySelector(".request-form__status");
+    const status = dialog.querySelector(".form-status");
     const submitButton = form.querySelector('button[type="submit"]');
     let sent = false; // true når forespørgslen er sendt, så formularen nulstilles ved luk
 

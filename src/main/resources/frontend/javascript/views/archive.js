@@ -1,6 +1,6 @@
 // Arkiv-viewet: besvarede forespørgsler, vist én side ad gangen. Kan kun læses.
 // Hele arkivet hentes på én gang, og opdelingen i sider sker her i frontend (components/pager.js).
-// Kræver css/dashboard.css.
+// Kræver css/dashboard/ (table, request-dialog, archive) og css/components/pager.css.
 
 import { formatDate, formatDay, fullName, replyDays, replyDaysText } from "../utils/format.js";
 import { fetchArchive, fetchUnreadCount } from "../utils/api.js";
@@ -74,7 +74,7 @@ export async function renderArchive(app) {
         </div>
         ${pagerMarkup({ id: "archive", label: "Sider i arkivet", sizes: PAGE_SIZES })}
 
-        <dialog class="request-dialog request-dialog--archive" aria-labelledby="archive-dialog-title">
+        <dialog class="dialog request-dialog request-dialog--archive" aria-labelledby="archive-dialog-title">
             ${dialogHeaderMarkup({ titleId: "archive-dialog-title" })}
             <ol class="archive-timeline">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>

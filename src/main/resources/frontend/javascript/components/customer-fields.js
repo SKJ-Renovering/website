@@ -22,7 +22,7 @@ export const FORM_MESSAGES = {
 export function customerFieldsMarkup({ autocomplete = false, autofocus = false, descriptionLabel = "Beskriv opgaven" } = {}) {
     const ac = (value) => autocomplete ? ` autocomplete="${value}"` : "";
     return `
-                    <div class="request-form__row">
+                    <div class="form__row">
                         <label>Fornavn
                             <input name="customerFirstName" required maxlength="100"${ac("given-name")}${autofocus ? " autofocus" : ""}>
                         </label>
@@ -30,7 +30,7 @@ export function customerFieldsMarkup({ autocomplete = false, autofocus = false, 
                             <input name="customerLastName" required maxlength="100"${ac("family-name")}>
                         </label>
                     </div>
-                    <div class="request-form__row">
+                    <div class="form__row">
                         <label>E-mail
                             <input type="email" name="customerEmail" required maxlength="254"${ac("email")}>
                         </label>

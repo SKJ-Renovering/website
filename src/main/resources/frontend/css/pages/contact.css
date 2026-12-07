@@ -1,25 +1,7 @@
 /* ==========================================================================
-   SKJ renovering: contact.css
-   Stil til "Kontakt"-siden. Kræver theme.css og frontpage.css.
+   SKJ renovering: pages/contact.css
+   Kun "Kontakt"-siden (views/contact.js). Intro ligger i layout.css.
    ========================================================================== */
-
-.ct-intro {
-    padding-top: 96px;
-    padding-bottom: 48px;
-}
-
-.ct-intro h1 {
-    font-size: clamp(36px, 4.4vw, 56px);
-    line-height: 1.1;
-    margin-top: 12px;
-}
-
-.ct-intro__lead {
-    max-width: 640px;
-    margin-top: 20px;
-    font-size: 18px;
-    color: var(--color-text-muted);
-}
 
 /* ---------- Kontaktoplysninger (to kort) ---------- */
 .ct-info {
@@ -36,7 +18,7 @@
 }
 
 .ct-card h2 {
-    font-size: clamp(26px, 2.6vw, 34px);
+    font-size: var(--fs-card-title);
     line-height: 1.15;
 }
 
@@ -76,8 +58,8 @@
     font: 500 15px var(--font-body);
 }
 
-/* ---------- Tilbud (mørk sektion under kontaktoplysningerne) ---------- */
-/* Fersken som forsidens "Har du et projekt i tankerne?", så den skiller sig ud fra den mørke footer */
+/* ---------- Tilbud (ferskenfarvet sektion under kontaktoplysningerne) ---------- */
+/* Samme farver som .cta-band i layout.css, men med punktliste i to kolonner */
 .ct-offer {
     background: var(--color-peach);
     color: var(--color-moss);
@@ -93,8 +75,7 @@
 }
 
 .ct-offer h2 {
-    color: var(--color-moss);
-    font-size: clamp(30px, 3.4vw, 44px);
+    font-size: var(--fs-section-title);
     line-height: 1.1;
 }
 
@@ -127,16 +108,7 @@
     font-weight: 600;
 }
 
-/* Aktivt menupunkt i headeren */
-.fp-nav a[aria-current="page"] {
-    color: var(--color-salt-orange);
-}
-
 @media (max-width: 900px) {
-    .ct-intro {
-        padding-top: 64px;
-    }
-
     .ct-info,
     .ct-offer__inner {
         grid-template-columns: 1fr;

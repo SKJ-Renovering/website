@@ -1,5 +1,5 @@
 // Søjlediagram over modtagne og sendte forespørgsler per dag (bruges på Oversigt).
-// Kræver .overview-chart-reglerne i css/dashboard.css.
+// Kræver css/components/bar-chart.css.
 //
 // Brug:
 //   html += barChartMarkup();

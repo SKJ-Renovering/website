@@ -1,5 +1,5 @@
 // Slideshow af projekter: ét projekt i midten, forrige og næste projekt ses svagt i siderne.
-// Kræver css/projects.css.
+// Kræver css/pages/projects.css og css/components/controls.css (pile og streger).
 //
 // Brug:
 //   import { showcaseMarkup, initShowcase } from "../components/project-showcase.js";
@@ -38,21 +38,21 @@ export function showcaseMarkup(projects, { label = "Projekter", summaryMax = 0 }
                 </button>`;
     }).join("");
     const dots = projects.map((p, i) => `
-                <button type="button" class="pj-dot" data-index="${i}" aria-label="Vis projekt ${i + 1} af ${projects.length}: ${p.title}"><span></span></button>`).join("");
+                <button type="button" class="bar-dot pj-dot" data-index="${i}" aria-label="Vis projekt ${i + 1} af ${projects.length}: ${p.title}"><span></span></button>`).join("");
     const first = projects[0];
     return `
     <section class="pj-showcase" data-showcase aria-roledescription="karrusel" aria-label="${label}">
         <div class="pj-stage">${slides}
             <div class="pj-arrows">
-                <button type="button" class="pj-arrow pj-arrow--prev" aria-label="Forrige projekt">${ICONS.arrowLeft(36)}</button>
-                <button type="button" class="pj-arrow pj-arrow--next" aria-label="Næste projekt">${ICONS.arrowRight(36)}</button>
+                <button type="button" class="arrow-button arrow-button--large pj-arrow pj-arrow--prev" aria-label="Forrige projekt">${ICONS.arrowLeft(36)}</button>
+                <button type="button" class="arrow-button arrow-button--large pj-arrow pj-arrow--next" aria-label="Næste projekt">${ICONS.arrowRight(36)}</button>
             </div>
         </div>
         <div class="container pj-caption">
             <div class="pj-controls">${dots}
             </div>
             <div class="pj-caption__text" aria-live="polite">
-                <div class="pj-caption__eyebrow">${pad(1)} / ${pad(projects.length)} · ${first.category}</div>
+                <div class="eyebrow eyebrow--light pj-caption__eyebrow">${pad(1)} / ${pad(projects.length)} · ${first.category}</div>
                 <h2 class="pj-caption__title">${first.title}</h2>
                 <p class="pj-caption__summary">${clip(first.summary, summaryMax)}</p>
             </div>

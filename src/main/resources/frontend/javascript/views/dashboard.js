@@ -43,10 +43,10 @@ export async function renderDashboard(app) {
             <button type="button" class="row-menu__item row-menu__item--danger" role="menuitem" data-action="delete">Slet</button>
         </div>
 
-        <dialog class="request-dialog detail-dialog" aria-labelledby="request-dialog-title">
+        <dialog class="dialog request-dialog detail-dialog" aria-labelledby="request-dialog-title">
             ${dialogHeaderMarkup({
                 titleId: "request-dialog-title",
-                actions: `<button type="button" class="request-dialog__edit" data-action="edit" aria-label="Redigér efterspørgsel" title="Redigér">${ICONS.edit()}</button>`
+                actions: `<button type="button" class="icon-button request-dialog__edit" data-action="edit" aria-label="Redigér efterspørgsel" title="Redigér">${ICONS.edit()}</button>`
             })}
             <ol class="archive-timeline archive-timeline--centered">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
@@ -68,12 +68,12 @@ export async function renderDashboard(app) {
             </div>
         </dialog>
 
-        <dialog class="request-dialog edit-dialog" aria-labelledby="edit-dialog-title">
+        <dialog class="dialog request-dialog edit-dialog" aria-labelledby="edit-dialog-title">
             ${dialogHeaderMarkup({ titleId: "edit-dialog-title", title: "Rediger forespørgsel" })}
-            <form class="edit-dialog__form" autocomplete="off">
+            <form class="form edit-dialog__form" autocomplete="off">
                 <div class="edit-dialog__fields">
                     ${customerFieldsMarkup({ descriptionLabel: "Beskrivelse" })}
-                    <p class="request-form__status" role="status"></p>
+                    <p class="form-status" role="status"></p>
                 </div>
                 <div class="request-dialog__actions">
                     <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="cancel">Annuller</button>
@@ -343,7 +343,7 @@ function setUpDetailDialog(dialog, onReadStatusChange, onEdit) {
 
 function setUpEditDialog(dialog, onSaved, onGone) {
     const form = dialog.querySelector(".edit-dialog__form");
-    const status = dialog.querySelector(".request-form__status");
+    const status = dialog.querySelector(".form-status");
     const meta = dialog.querySelector(".request-dialog__meta");
     const saveButton = form.querySelector('button[type="submit"]');
 

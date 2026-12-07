@@ -1,0 +1,95 @@
+/* ==========================================================================
+   SKJ renovering: components/controls.css
+   Små knapper, der bruges i flere komponenter. Kræver theme.css.
+   ========================================================================== */
+
+/* ---------- Ikon-knap (fx ✕ og blyant i pop-ups) ---------- */
+/* <button class="icon-button" aria-label="Luk">${ICONS.close()}</button> */
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-stone);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.icon-button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* ---------- Store pile (forrige/næste) oven på et billede ---------- */
+/* Placeres med position: absolute; venstre/højre sættes af komponenten.
+   arrow-button--large bruges i projekt-slideshowet. */
+.arrow-button {
+    --arrow-size: 56px;
+    position: absolute;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--arrow-size);
+    height: var(--arrow-size);
+    margin-top: calc(var(--arrow-size) / -2);
+    border: 0;
+    background: var(--color-sand);
+    color: var(--color-moss);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.arrow-button--large {
+    --arrow-size: 88px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.arrow-button:hover {
+    background: var(--color-salt-orange);
+}
+
+.arrow-button:active {
+    transform: scale(0.95);
+}
+
+.arrow-button:focus-visible {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 2px;
+}
+
+/* ---------- Streg-prikker (vælg billede/projekt i et slideshow) ---------- */
+/* <button class="bar-dot"><span></span></button>. Den aktive får klassen is-active.
+   Bredde og højde sættes af komponenten. */
+.bar-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.bar-dot span {
+    display: block;
+    height: 3px;
+    background: rgba(250, 247, 240, 0.35);
+    transition: background 0.4s;
+}
+
+.bar-dot:hover span {
+    background: rgba(250, 247, 240, 0.7);
+}
+
+.bar-dot.is-active span {
+    background: var(--color-salt-orange);
+}
+
+.bar-dot:focus-visible {
+    outline: var(--focus-ring-on-dark);
+}

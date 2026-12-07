@@ -6,7 +6,7 @@ import { ICONS } from "./icons.js";
 // Toppen af en pop-up: titel, en lille meta-linje (.request-dialog__meta) og ✕-knap (.request-dialog__close).
 // actions er ekstra knapper (HTML), der står til venstre for ✕.
 export function dialogHeaderMarkup({ titleId, title = "", actions = "" }) {
-    const closeButton = `<button type="button" class="request-dialog__close" aria-label="Luk" title="Luk">${ICONS.close()}</button>`;
+    const closeButton = `<button type="button" class="icon-button request-dialog__close" aria-label="Luk" title="Luk">${ICONS.close()}</button>`;
     return `
             <div class="request-dialog__header">
                 <div>

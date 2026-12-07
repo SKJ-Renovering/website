@@ -1,0 +1,194 @@
+/* ==========================================================================
+   SKJ renovering: dashboard/table.css
+   Tabellerne i indbakken og arkivet, tre-prikker-menuen og små markeringer
+   i cellerne (svartid, medarbejder). Kræver theme.css.
+   ========================================================================== */
+
+.request-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    font-size: 0.9rem;
+}
+
+.request-table th,
+.request-table td {
+    padding: 0.85rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.request-table th {
+    background: var(--color-mint);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.request-table tbody tr {
+    cursor: pointer;
+}
+
+.request-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.request-table tbody tr:hover {
+    background: var(--color-sand);
+}
+
+.request-table tbody tr:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+}
+
+/* Ulæste forespørgsler: fed tekst og orange prik */
+.request-table tbody tr.unread td {
+    font-weight: 600;
+}
+
+.request-table tbody tr.unread td:first-child::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-salt-orange);
+}
+
+.request-table__muted {
+    color: var(--color-slate);
+}
+
+/* Arkivet er en anden slags data: stengrå i stedet for mint, ingen ulæst-markering */
+.request-table--archive {
+    font-variant-numeric: tabular-nums;
+}
+
+.request-table--archive th {
+    background: var(--color-stone-light);
+    color: var(--color-slate);
+}
+
+.request-table--archive td {
+    white-space: nowrap;
+}
+
+.request-table td.request-table__chevron {
+    width: 1%;
+    color: var(--color-slate);
+    text-align: right;
+}
+
+.request-table td.request-table__chevron svg {
+    vertical-align: middle;
+}
+
+/* ---------- Tre-prikker-knap og dropdown ---------- */
+.request-table td.request-table__actions {
+    width: 1%;
+    padding: 0.35rem 0.75rem;
+    text-align: right;
+}
+
+.row-menu-trigger {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--color-slate);
+    cursor: pointer;
+}
+
+.row-menu-trigger:hover,
+.row-menu-trigger[aria-expanded="true"] {
+    background: var(--color-mint);
+    color: var(--color-moss);
+}
+
+.row-menu-trigger:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.row-menu {
+    position: fixed;
+    z-index: 10;
+    min-width: 160px;
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 30px rgba(30, 61, 47, 0.15);
+}
+
+.row-menu__item {
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font: 500 0.9rem var(--font-body);
+    color: var(--color-moss);
+    cursor: pointer;
+}
+
+.row-menu__item:hover,
+.row-menu__item:focus-visible {
+    background: var(--color-mint);
+    outline: none;
+}
+
+.row-menu__item--danger {
+    color: var(--color-danger);
+}
+
+.row-menu__item--danger:hover,
+.row-menu__item--danger:focus-visible {
+    background: var(--color-danger-bg);
+}
+
+/* ---------- Markeringer i cellerne ---------- */
+/* Svartid. Langsomme svar (se SLOW_REPLY_DAYS i archive.js) er ferskenfarvede. */
+.reply-pill {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: var(--color-mint);
+    color: var(--color-forest);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.reply-pill--slow {
+    background: var(--color-peach);
+    color: #7A4A10;
+}
+
+/* Medarbejderens initialer */
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 0.45rem;
+    border-radius: 50%;
+    background: var(--color-light-green);
+    color: var(--color-moss);
+    font-size: 0.68rem;
+    font-weight: 700;
+    vertical-align: middle;
+}

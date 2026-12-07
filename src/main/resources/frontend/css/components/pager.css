@@ -1,0 +1,92 @@
+/* ==========================================================================
+   SKJ renovering: components/pager.css
+   Sidevælgeren under lange lister (components/pager.js). Kræver theme.css.
+   ========================================================================== */
+
+.pager {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* "Vis pr. side" og "1–15 af 120" */
+.pager__info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    color: var(--color-slate);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pager__size {
+    min-height: 36px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-moss);
+    font: 500 0.9rem var(--font-body);
+}
+
+.pager__range {
+    color: var(--color-moss);
+    font-weight: 500;
+}
+
+/* Knapperne til siderne */
+.pager__pages {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.pager__button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-moss);
+    font: 500 0.9rem var(--font-body);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.pager__button:hover:not(:disabled, [aria-current="page"]) {
+    background: var(--color-mint);
+}
+
+.pager__button:focus-visible,
+.pager__size:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.pager__button[aria-current="page"] {
+    background: var(--color-moss);
+    border-color: var(--color-moss);
+    color: var(--color-white);
+    cursor: default;
+}
+
+.pager__button:disabled {
+    background: var(--color-sand);
+    color: #A9B0AB;
+    cursor: default;
+}
+
+.pager__gap {
+    min-width: 20px;
+    text-align: center;
+    color: var(--color-slate);
+}

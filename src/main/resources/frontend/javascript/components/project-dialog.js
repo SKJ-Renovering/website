@@ -1,5 +1,5 @@
 // Detaljevisning af ét projekt: pop-up med billed-slideshow (slider.js med pile), titel og hele beskrivelsen.
-// Kræver css/projects.css og .fp-slider-reglerne i css/frontpage.css.
+// Kræver css/pages/projects.css, css/components/dialog.css og css/components/slider.css.
 //
 // Brug:
 //   html += projectDialogMarkup();
@@ -14,7 +14,7 @@ import { setupDialogClose } from "../utils/dom.js";
 
 export function projectDialogMarkup() {
     return `
-    <dialog class="pj-dialog" aria-labelledby="pj-dialog-title">
+    <dialog class="dialog pj-dialog" aria-labelledby="pj-dialog-title">
         <div class="pj-dialog__inner">
             <div class="pj-dialog__media"></div>
             <div class="pj-dialog__text">
