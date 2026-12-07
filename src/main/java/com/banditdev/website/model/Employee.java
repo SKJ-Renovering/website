@@ -28,6 +28,27 @@ public class Employee {
     @Column(unique = true, nullable = false)
     private String employeeMail;
 
+    // Sidste login - bruges til påmindelsesmail efter 24 timer
+    private java.time.LocalDateTime lastLoginAt;
+
+    // Sat når påmindelsen er sendt, nulstilles ved login, så den højst sendes én gang pr. fravær
+    private java.time.LocalDateTime lastReminderSentAt;
+
+    public java.time.LocalDateTime getLastLoginAt() {
+        return lastLoginAt;
+    }
+
+    public void setLastLoginAt(java.time.LocalDateTime lastLoginAt) {
+        this.lastLoginAt = lastLoginAt;
+    }
+
+    public java.time.LocalDateTime getLastReminderSentAt() {
+        return lastReminderSentAt;
+    }
+
+    public void setLastReminderSentAt(java.time.LocalDateTime lastReminderSentAt) {
+        this.lastReminderSentAt = lastReminderSentAt;
+    }
 
     public Employee(String employeeUsername, String employeePassword, String employeeFirstName, String employeeLastName, String employeePhone, String employeeMail) {
         this.employeeUsername = employeeUsername;

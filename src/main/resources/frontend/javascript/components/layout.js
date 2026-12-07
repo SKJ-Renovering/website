@@ -1,5 +1,5 @@
 // Fælles header og footer til alle offentlige sider (forside, kontakt osv.).
-// Kræver css/theme.css og css/frontpage.css.
+// Kræver css/theme.css og css/layout.css.
 //
 // Brug i et view:
 //   import { siteHeader, siteFooter } from "../components/layout.js";

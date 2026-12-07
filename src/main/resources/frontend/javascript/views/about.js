@@ -1,5 +1,5 @@
 // "Om os"-siden: intro, billede med historie, værdier og kontakt-opfordring.
-// Kræver css/theme.css, css/frontpage.css og css/about.css.
+// Kræver css/layout.css og css/pages/about.css.
 
 import { ABOUT_INTRO, ABOUT_STORY, ABOUT_VALUES, ABOUT_CTA } from "../content/about-content.js";
 import { siteHeader, siteFooter } from "../components/layout.js";
@@ -7,10 +7,10 @@ import { requestFormMarkup, initRequestForm } from "../components/request-form.j
 
 function intro() {
     return `
-    <section class="container about-intro">
+    <section class="container page-intro">
         <div class="eyebrow">${ABOUT_INTRO.eyebrow}</div>
         <h1>${ABOUT_INTRO.title}</h1>
-        <p class="about-intro__lead">${ABOUT_INTRO.lead}</p>
+        <p class="page-intro__lead">${ABOUT_INTRO.lead}</p>
     </section>`;
 }
 
@@ -40,11 +40,11 @@ function values() {
 
 function cta() {
     return `
-    <section class="about-cta">
-        <div class="container about-cta__inner">
+    <section class="cta-band">
+        <div class="container cta-band__inner">
             <div>
                 <h2>${ABOUT_CTA.title}</h2>
-                <p>${ABOUT_CTA.text}</p>
+                <p class="cta-band__text">${ABOUT_CTA.text}</p>
             </div>
             <a class="btn" href="${ABOUT_CTA.buttonHref}" data-link>${ABOUT_CTA.buttonLabel}</a>
         </div>

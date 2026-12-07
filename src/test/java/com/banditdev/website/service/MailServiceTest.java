@@ -70,4 +70,19 @@ class MailServiceTest {
         assertThat(from.getPersonal()).isEqualTo("SKJ Renovering");
         assertThat(message.getSubject()).contains("Vi har modtaget din henvendelse");
     }
+
+    @Test
+    void sendLoginReminder_sendsToEmployeeWithUnreadCount() throws Exception {
+        com.banditdev.website.model.Employee employee = new com.banditdev.website.model.Employee(
+                "anna", "pw", "Anna", "Hansen", "12345678", "anna@firma.dk");
+
+        mailService.sendLoginReminder(employee, 3);
+
+        MimeMessage message = sentMessage();
+        assertThat(message.getRecipients(Message.RecipientType.TO))
+                .extracting(a -> ((InternetAddress) a).getAddress())
+                .containsExactly("anna@firma.dk");
+        assertThat(message.getSubject()).contains("3 ulæste henvendelser");
+        assertThat((String) message.getContent()).contains("Anna").contains("3");
+    }
 }

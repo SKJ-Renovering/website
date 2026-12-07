@@ -1,0 +1,57 @@
+/* ==========================================================================
+   SKJ renovering: components/request-form.css
+   Pop-uppen med tilbudsformularen (components/request-form.js).
+   Kræver theme.css og components/dialog.css, form.css og controls.css.
+   ========================================================================== */
+
+.request-form {
+    width: min(720px, calc(100% - 32px));
+}
+
+.request-form__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 28px 16px;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.request-form h2 {
+    font-size: 32px;
+    line-height: 1.2;
+}
+
+.request-form__intro {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+}
+
+.request-form__body {
+    padding: 24px 28px 28px;
+}
+
+.request-form__form {
+    display: grid;
+    gap: 20px;
+}
+
+.request-form__form .btn {
+    justify-self: start; /* grid strækker ellers knappen i fuld bredde */
+}
+
+.request-form__form .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+@media (max-width: 560px) {
+    .request-form__header,
+    .request-form__body {
+        padding-inline: 20px;
+    }
+
+    .request-form h2 {
+        font-size: 26px;
+    }
+}

@@ -1,5 +1,5 @@
 // "Kontakt"-siden: kontaktoplysninger (ring/skriv + praktisk info) og tilbud nedenunder.
-// Kræver css/theme.css, css/frontpage.css og css/contact.css.
+// Kræver css/layout.css og css/pages/contact.css.
 
 import { COMPANY } from "../content/site-content.js";
 import { CONTACT_INTRO, CONTACT } from "../content/contact-content.js";
@@ -8,10 +8,10 @@ import { requestFormMarkup, initRequestForm } from "../components/request-form.j
 
 function intro() {
     return `
-    <section class="container ct-intro">
+    <section class="container page-intro">
         <div class="eyebrow">${CONTACT_INTRO.eyebrow}</div>
         <h1>${CONTACT_INTRO.title}</h1>
-        <p class="ct-intro__lead">${CONTACT_INTRO.lead}</p>
+        <p class="page-intro__lead">${CONTACT_INTRO.lead}</p>
     </section>`;
 }
 

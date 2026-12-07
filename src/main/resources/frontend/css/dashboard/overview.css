@@ -1,0 +1,299 @@
+/* ==========================================================================
+   SKJ renovering: dashboard/overview.css
+   Oversigt-siden (views/overview.js). Søjlediagrammet ligger i components/bar-chart.css.
+   ========================================================================== */
+
+.overview {
+    /* Farver der kun bruges på denne side */
+    --overview-divider: #EEEAE0;
+    --overview-unread-bg: #FDF1E2;  /* lys fersken */
+    --overview-read-bg: #F2F8F3;    /* lys mint */
+
+    display: grid;
+    gap: 1.75rem;
+}
+
+.overview__header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.overview__header h1 {
+    margin: 0.25rem 0 0;
+}
+
+.overview__date,
+.overview__waiting {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 0.95rem;
+}
+
+.overview__waiting strong {
+    color: var(--color-moss);
+}
+
+.overview-stats h2,
+.overview-list h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+}
+
+/* ---------- Statistik for hele firmaet ---------- */
+.overview-stats {
+    padding: 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-sm);
+}
+
+.overview-stats__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.overview-stats h2 {
+    font-size: 1.25rem;
+}
+
+/* Vælg periode: 7 / 14 / 31 dage */
+.overview-period {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--color-mint);
+    border-radius: var(--radius-sm);
+}
+
+.overview-period button {
+    min-height: 36px;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: transparent;
+    color: var(--color-moss);
+    font: 500 0.875rem var(--font-body);
+    cursor: pointer;
+}
+
+.overview-period button[aria-pressed="true"] {
+    background: var(--color-forest);
+    color: var(--color-white);
+    font-weight: 600;
+}
+
+.overview-period button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.overview-stats__tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.overview-tile {
+    padding: 1rem;
+    background: var(--color-sand);
+    border-radius: var(--radius-sm);
+}
+
+.overview-tile p {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 0.8125rem;
+}
+
+.overview-tile .overview-tile__value {
+    margin-top: 2px;
+    color: var(--color-moss);
+    font: 700 1.875rem var(--font-heading);
+}
+
+/* ---------- De to lister ---------- */
+/* Rækkeområdet har altid plads til præcis 4 rækker, så boksene er lige store. */
+.overview-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 1.5rem;
+}
+
+.overview-list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-sm);
+}
+
+.overview-list__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+}
+
+.overview-list--unread .overview-list__header {
+    background: var(--color-peach);
+}
+
+.overview-list--read .overview-list__header {
+    background: var(--color-mint);
+}
+
+.overview-list h2 {
+    font-size: 1.125rem;
+}
+
+.overview-list__header p {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 0.8125rem;
+}
+
+.overview-list__count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.overview-list__rows {
+    height: calc(4 * 68px);
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.overview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    height: 68px;
+    padding: 0 1.25rem;
+    border-top: 1px solid var(--overview-divider);
+    color: var(--color-moss);
+    text-decoration: none;
+}
+
+.overview-row:hover {
+    background: var(--color-sand);
+}
+
+.overview-row:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+}
+
+.overview-row__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-salt-orange);
+}
+
+.overview-row__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.overview-row__text strong,
+.overview-row__text span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.overview-row__text strong {
+    font-size: 0.9375rem;
+}
+
+.overview-row__text span {
+    color: #6B736E;
+    font-size: 0.78rem;
+}
+
+.overview-row__wait {
+    flex: none;
+    min-width: 84px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    text-align: center;
+    font: 700 1.0625rem var(--font-heading);
+}
+
+.overview-list--unread .overview-row__wait {
+    background: var(--overview-unread-bg);
+}
+
+.overview-list--read .overview-row__wait {
+    background: var(--overview-read-bg);
+}
+
+/* Tom liste: flueben */
+.overview-list__empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border-top: 1px solid var(--overview-divider);
+    color: var(--color-forest);
+}
+
+.overview-list__empty svg {
+    width: 56px;
+    height: 56px;
+    padding: 10px;
+    border-radius: 50%;
+    background: var(--overview-read-bg);
+}
+
+.overview-list__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 10px 16px;
+}
+
+.overview-list__more {
+    padding-left: 4px;
+    color: var(--color-slate);
+    font-size: 0.8125rem;
+}
+
+/* "Se alle i indbakken" er en .btn.btn--small med en pil */
+.overview-list__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 0;
+}
+
+@media (max-width: 560px) {
+    .overview-stats {
+        padding: 1rem;
+    }
+
+    .overview-stats__tiles {
+        gap: 0.5rem;
+    }
+
+    .overview-tile {
+        padding: 0.75rem;
+    }
+
+    .overview-tile .overview-tile__value {
+        font-size: 1.25rem;
+    }
+}

@@ -46,6 +46,18 @@ public class MailService {
         send(request.getCustomerEmail(), "Vi har modtaget din henvendelse - " + company.name(), html);
     }
 
+    // Påmindelse til medarbejder om ulæste henvendelser efter 24 timer uden login
+    @Async
+    public void sendLoginReminder(com.banditdev.website.model.Employee employee, long unreadCount) {
+        Context ctx = new Context();
+        ctx.setVariable("employee", employee);
+        ctx.setVariable("unreadCount", unreadCount);
+        ctx.setVariable("company", company);
+
+        String html = templateEngine.process("mail/login-reminder", ctx);
+        send(employee.getEmployeeMail(), "Du har " + unreadCount + " ulæste henvendelser - " + company.name(), html);
+    }
+
     private void send(String to, String subject, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();

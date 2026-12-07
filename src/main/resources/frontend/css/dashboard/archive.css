@@ -1,0 +1,28 @@
+/* ==========================================================================
+   SKJ renovering: dashboard/archive.css
+   Arkiv-siden (views/archive.js). Tabellen ligger i dashboard/table.css,
+   pop-uppen i dashboard/request-dialog.css og sidevælgeren i components/pager.css.
+   ========================================================================== */
+
+.archive-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.archive-head h1 {
+    margin: 0;
+}
+
+.archive-head__sub,
+.archive-head__total {
+    margin: 0;
+    color: var(--color-slate);
+}
+
+.archive-head__total {
+    font-variant-numeric: tabular-nums;
+}
