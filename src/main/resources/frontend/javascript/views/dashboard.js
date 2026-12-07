@@ -5,6 +5,7 @@ import { dashboardShell, setInboxBadge } from "../components/dashboard-rail.js";
 import { ICONS } from "../components/icons.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { CUSTOMER_FIELDS, FORM_MESSAGES, customerFieldsMarkup } from "../components/customer-fields.js";
+import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
 
 // Teksterne til rækkens fem celler, i samme rækkefølge som kolonnerne
 function rowValues(request) {
@@ -17,26 +18,58 @@ function rowValues(request) {
     ];
 }
 
+// Felterne søgningen matcher på, også beskeden der ikke vises i tabellen
+function searchValues(request) {
+    return [
+        request.requestId,
+        fullName(request),
+        request.customerEmail,
+        request.customerPhoneNumber,
+        request.requestBody
+    ];
+}
+
+// Værdien en kolonne sorteres efter. Rå værdier, ikke de viste tekster:
+// manglende telefon er null (kommer sidst), og datoen er et tidsstempel, så den sorteres efter tid.
+function sortValue(request, key) {
+    switch (key) {
+        case "id":
+            return request.requestId;
+        case "name":
+            return fullName(request);
+        case "email":
+            return request.customerEmail;
+        case "phone":
+            return request.customerPhoneNumber;
+        case "received":
+            return Date.parse(request.dateTimeReceived);
+        default:
+            return null;
+    }
+}
+
 // Bygger hele dashboard-viewet inde i det element routeren giver os
 export async function renderDashboard(app) {
     app.innerHTML = dashboardShell("inbox", `
         <h1>Efterspørgsler</h1>
         ${statusMarkup()}
+        <input type="search" class="table-search" aria-label="Søg i efterspørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
         <div class="table-scroll">
         <table class="request-table" hidden>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Navn</th>
-                    <th>Email</th>
-                    <th>Telefon</th>
-                    <th>Modtaget</th>
+                    <th><button type="button" class="sort-button" data-sort="id">ID</button></th>
+                    <th><button type="button" class="sort-button" data-sort="name">Navn</button></th>
+                    <th><button type="button" class="sort-button" data-sort="email">E-mail</button></th>
+                    <th><button type="button" class="sort-button" data-sort="phone">Telefon</button></th>
+                    <th><button type="button" class="sort-button" data-sort="received">Modtaget</button></th>
                     <th></th>
                 </tr>
             </thead>
             <tbody id="request-table-body"></tbody>
         </table>
         </div>
+        <p class="request-table__no-matches" role="status" hidden>Ingen efterspørgsler matcher søgningen.</p>
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
             <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Redigér</button>
@@ -85,8 +118,15 @@ export async function renderDashboard(app) {
 
     const table = app.querySelector(".request-table");
     const tableBody = app.querySelector("#request-table-body");
-    const status = statusMessage(app.querySelector("#status"), [table]);
+    const searchInput = app.querySelector(".table-search");
+    const noMatches = app.querySelector(".request-table__no-matches");
+    const status = statusMessage(app.querySelector("#status"), [searchInput, table]);
     const EMPTY_TEXT = "Ingen aktive efterspørgsler lige nu.";
+
+    // Alle rækker med deres forespørgsel, i serverens rækkefølge (nyeste først)
+    const entries = [];
+    // Det brugeren har valgt i søgefeltet og kolonneoverskrifterne
+    const controls = {query: "", sortKey: null, direction: "ascending"};
 
     // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
     const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
@@ -99,10 +139,17 @@ export async function renderDashboard(app) {
 
     // Fjerner en række fra tabellen og viser den tomme tilstand, hvis det var den sidste
     function removeRow(row) {
+        const index = entries.findIndex(entry => entry.row === row);
+        if (index !== -1) entries.splice(index, 1);
+
         row.remove();
         updateBadge();
-        if (tableBody.children.length === 0) {
+
+        if (entries.length === 0) {
+            noMatches.hidden = true;
             status.show(EMPTY_TEXT);
+        } else {
+            applyControls();
         }
     }
 
@@ -122,6 +169,28 @@ export async function renderDashboard(app) {
         rowValues(request).forEach((value, i) => {
             row.cells[i].textContent = value;
         });
+        applyControls();
+    }
+
+    // Viser kun de rækker, der matcher søgningen, i den valgte rækkefølge.
+    // Rækkerne genbruges (skjules og flyttes), så menuen og pop-upperne stadig peger på dem.
+    function applyControls() {
+        const visible = filterAndSort(entries, {
+            ...controls,
+            searchValues: entry => searchValues(entry.request),
+            sortValue: (entry, key) => sortValue(entry.request, key)
+        });
+
+        const visibleSet = new Set(visible);
+        for (const entry of entries) {
+            entry.row.hidden = !visibleSet.has(entry);
+        }
+
+        // append flytter de eksisterende rækker. De synlige ender sidst,
+        // så :last-child (ingen bundkant) rammer den nederste synlige række.
+        tableBody.append(...visible.map(entry => entry.row));
+
+        noMatches.hidden = visible.length > 0;
     }
 
     const rowMenu = setUpRowMenu(app.querySelector(".row-menu"), {
@@ -162,10 +231,22 @@ export async function renderDashboard(app) {
             row.appendChild(actionCell);
 
             tableBody.appendChild(row);
+            entries.push({request, row});
         }
 
         status.showContent();
         updateBadge();
+
+        setUpSearch(searchInput, query => {
+            controls.query = query;
+            applyControls();
+        });
+
+        setUpSortButtons(table.tHead, ({sortKey, direction}) => {
+            controls.sortKey = sortKey;
+            controls.direction = direction;
+            applyControls();
+        });
 
     } catch (error) {
         status.show("Kan ikke finde efterspørgsler. Prøv venligst igen.");

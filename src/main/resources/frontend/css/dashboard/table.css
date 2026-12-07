@@ -267,3 +267,8 @@ th[aria-sort="descending"] .sort-button::after {
     content: "↓" / "";
     opacity: 1;
 }
+
+.request-table__no-matches {
+    margin: 1rem 0 0;
+    color: var(--color-slate);
+}
