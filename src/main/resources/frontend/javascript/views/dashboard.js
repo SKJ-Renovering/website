@@ -51,9 +51,9 @@ function sortValue(request, key) {
 // Bygger hele dashboard-viewet inde i det element routeren giver os
 export async function renderDashboard(app) {
     app.innerHTML = dashboardShell("inbox", `
-        <h1>Efterspørgsler</h1>
+        <h1>Forespørgsler</h1>
         ${statusMarkup()}
-        <input type="search" class="table-search" aria-label="Søg i efterspørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
+        <input type="search" class="table-search" aria-label="Søg i forespørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
         <div class="table-scroll">
         <table class="request-table" hidden>
             <thead>
@@ -69,7 +69,7 @@ export async function renderDashboard(app) {
             <tbody id="request-table-body"></tbody>
         </table>
         </div>
-        <p class="request-table__no-matches" role="status" hidden>Ingen efterspørgsler matcher søgningen.</p>
+        <p class="request-table__no-matches" role="status" hidden>Ingen forespørgsler matcher søgningen.</p>
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
             <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Redigér</button>
@@ -79,7 +79,7 @@ export async function renderDashboard(app) {
         <dialog class="dialog request-dialog detail-dialog" aria-labelledby="request-dialog-title">
             ${dialogHeaderMarkup({
                 titleId: "request-dialog-title",
-                actions: `<button type="button" class="icon-button request-dialog__edit" data-action="edit" aria-label="Redigér efterspørgsel" title="Redigér">${ICONS.edit()}</button>`
+                actions: `<button type="button" class="icon-button request-dialog__edit" data-action="edit" aria-label="Redigér forespørgsel" title="Redigér">${ICONS.edit()}</button>`
             })}
             <ol class="archive-timeline archive-timeline--centered">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
@@ -102,7 +102,7 @@ export async function renderDashboard(app) {
         </dialog>
 
         <dialog class="dialog request-dialog edit-dialog" aria-labelledby="edit-dialog-title">
-            ${dialogHeaderMarkup({ titleId: "edit-dialog-title", title: "Rediger forespørgsel" })}
+            ${dialogHeaderMarkup({ titleId: "edit-dialog-title", title: "Redigér forespørgsel" })}
             <form class="form edit-dialog__form" autocomplete="off">
                 <div class="edit-dialog__fields">
                     ${customerFieldsMarkup({ descriptionLabel: "Beskrivelse" })}
@@ -121,7 +121,7 @@ export async function renderDashboard(app) {
     const searchInput = app.querySelector(".table-search");
     const noMatches = app.querySelector(".request-table__no-matches");
     const status = statusMessage(app.querySelector("#status"), [searchInput, table]);
-    const EMPTY_TEXT = "Ingen aktive efterspørgsler lige nu.";
+    const EMPTY_TEXT = "Ingen aktive forespørgsler lige nu.";
 
     // Alle rækker med deres forespørgsel, i serverens rækkefølge (nyeste først)
     const entries = [];
@@ -154,7 +154,7 @@ export async function renderDashboard(app) {
     }
 
     async function handleDelete(request, row) {
-        if (!confirm("Er du sikker på, at du vil slette denne efterspørgsel?")) {
+        if (!confirm("Er du sikker på, at du vil slette denne forespørgsel?")) {
             return;
         }
         try {
@@ -186,7 +186,7 @@ export async function renderDashboard(app) {
             entry.row.hidden = !visibleSet.has(entry);
         }
 
-        // append flytter de eksisterende rækker. De synlige ender sidst,
+        // `append` flytter de eksisterende rækker. De synlige ender sidst,
         // så :last-child (ingen bundkant) rammer den nederste synlige række.
         tableBody.append(...visible.map(entry => entry.row));
 
@@ -249,7 +249,7 @@ export async function renderDashboard(app) {
         });
 
     } catch (error) {
-        status.show("Kan ikke finde efterspørgsler. Prøv venligst igen.");
+        status.show("Kan ikke finde forespørgsler. Prøv venligst igen.");
         console.error(error);
     }
 }
