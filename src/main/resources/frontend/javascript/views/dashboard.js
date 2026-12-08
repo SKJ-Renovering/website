@@ -135,7 +135,7 @@ export async function renderDashboard(app) {
             <span class="request-empty__icon" aria-hidden="true">${ICONS.check()}</span>
             <p class="request-empty__title"></p>
             <p class="request-empty__text"></p>
-            <button type="button" class="request-empty__button" data-action="show-all">Vis alle</button>
+            <button type="button" class="dash-button dash-button--secondary request-empty__button" data-action="show-all">Vis alle</button>
         </div>
         <p class="request-table__no-matches" role="status" hidden><span class="request-table__no-matches-text"></span> <button type="button" class="request-table__show-all" data-action="show-all">Søg i alle</button></p>
         ${pagerMarkup({ id: "inbox", label: "Sider i indbakken", sizes: PAGE_SIZES })}
@@ -165,8 +165,8 @@ export async function renderDashboard(app) {
                 <p class="request-dialog__body"></p>
             </section>
             <div class="request-dialog__actions">
-                <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="unread">Markér som ulæst</button>
-                <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
+                <button type="button" class="dash-button dash-button--secondary" data-action="unread">Markér som ulæst</button>
+                <a class="dash-button dash-button--primary" data-action="reply">Svar via e-mail</a>
             </div>
         </dialog>
 
@@ -178,8 +178,8 @@ export async function renderDashboard(app) {
                     <p class="form-status" role="status"></p>
                 </div>
                 <div class="request-dialog__actions">
-                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="cancel">Annuller</button>
-                    <button type="submit" class="request-dialog__button request-dialog__button--primary">Gem</button>
+                    <button type="button" class="dash-button dash-button--secondary" data-action="cancel">Annuller</button>
+                    <button type="submit" class="dash-button dash-button--primary">Gem</button>
                 </div>
             </form>
         </dialog>

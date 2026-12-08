@@ -135,6 +135,47 @@
     border-radius: var(--radius-lg);
 }
 
+/* ---------- Knapper ---------- */
+/* Fælles knap i dashboardet: pop-upperne, arkivet og den tomme fane i indbakken.
+   Bruges på både <button> og <a> (Svar via e-mail), derfor text-decoration: none. */
+.dash-button {
+    min-height: 44px;
+    padding: 0 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    font: 500 0.95rem var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dash-button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.dash-button--secondary {
+    background: transparent;
+    border: 1px solid var(--color-stone);
+    color: var(--color-moss);
+}
+
+.dash-button--secondary:hover {
+    background: var(--color-mint);
+}
+
+.dash-button--primary {
+    background: var(--color-salt-orange);
+    border: 0;
+    color: var(--color-moss);
+    font-weight: 600;
+}
+
+.dash-button--primary:hover {
+    filter: brightness(0.95);
+}
+
 /* ---------- Mobil: skinnen bliver en bjælke i toppen ---------- */
 @media (max-width: 700px) {
     .dash-shell {
