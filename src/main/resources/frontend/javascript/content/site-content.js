@@ -2,7 +2,7 @@
 // Ret her, så ændres det på alle sider på én gang.
 
 export const COMPANY = {
-    name: "SKJ renovering",
+    name: "SKJ Renovering",
     phone: "+45 91 30 93 51",
     phoneHref: "tel:+4591309351",
     email: "nicholaiboggild@gmail.com",

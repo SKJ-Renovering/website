@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SKJ renovering: dashboard/table.css
+   SKJ Renovering: dashboard/table.css
    Tabellerne i indbakken og arkivet, tre-prikker-menuen og små markeringer
    i cellerne (svartid, medarbejder). Kræver theme.css.
    ========================================================================== */
@@ -191,4 +191,84 @@
     font-size: 0.68rem;
     font-weight: 700;
     vertical-align: middle;
+}
+
+/* ---------- Søgning og sortering (utils/table-controls.js) ---------- */
+.table-search {
+    width: min(320px, 100%);
+    min-height: 44px;
+    margin-bottom: 1rem;
+    padding: 0 0.85rem;
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-moss);
+    font: inherit;
+}
+
+.table-search::placeholder {
+    color: var(--color-slate);
+}
+
+.table-search:focus-visible {
+    border-color: var(--color-forest);
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Knappen ser ud som overskriften: arver Outfit, versaler og bogstavafstand fra th.
+   Negativ margin opvejer padding, så teksten flugter med cellerne nedenunder. */
+.sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    margin: -0.25rem -0.5rem;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+/* Hover og den sorterede kolonne får samme markering. Moss-tekst holder kontrasten i arkivet. */
+.sort-button:hover,
+th[aria-sort] .sort-button {
+    background: var(--color-light-green);
+    color: var(--color-moss);
+}
+
+.sort-button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Pilen: skjult ↕ som standard, svag ved hover, fuld ↑/↓ på den sorterede kolonne.
+   "/ """ giver pilen en tom alternativ tekst, så skærmlæsere kun læser aria-sort. */
+.sort-button::after {
+    content: "↕" / "";
+    width: 1ch;
+    opacity: 0;
+}
+
+.sort-button:hover::after {
+    opacity: 0.55;
+}
+
+th[aria-sort="ascending"] .sort-button::after {
+    content: "↑" / "";
+    opacity: 1;
+}
+
+th[aria-sort="descending"] .sort-button::after {
+    content: "↓" / "";
+    opacity: 1;
+}
+
+.request-table__no-matches {
+    margin: 1rem 0 0;
+    color: var(--color-slate);
 }

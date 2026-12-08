@@ -59,7 +59,7 @@ async function render() {
         return;
     }
 
-    document.title = route.path === "/" ? "SKJ renovering" : `SKJ Renovering – ${route.title}`;
+    document.title = route.path === "/" ? "SKJ Renovering" : `SKJ Renovering – ${route.title}`;
     destroySliders(); // stopper slideshow-timere fra forrige side
     await route.view(app);
 }

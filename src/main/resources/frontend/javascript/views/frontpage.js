@@ -1,4 +1,4 @@
-// Forsiden (forside-view) for SKJ renovering.
+// Forsiden (forside-view) for SKJ Renovering.
 // Kræver css/layout.css og css/pages/frontpage.css.
 //
 // Header og footer kommer fra components/layout.js (fælles for alle sider).

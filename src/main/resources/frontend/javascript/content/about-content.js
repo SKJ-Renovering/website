@@ -3,12 +3,12 @@
 export const ABOUT_INTRO = {
     eyebrow: "Om os",
     title: "Et lille hold med stor erfaring",
-    lead: "SKJ renovering er en familieejet tømrervirksomhed med over 30 års erfaring. Vi tager os af alt fra mindre reparationer til større renoveringer og entrepriser.",
+    lead: "SKJ Renovering er en familieejet tømrervirksomhed med over 30 års erfaring. Vi tager os af alt fra mindre reparationer til større renoveringer og entrepriser.",
 };
 
 export const ABOUT_STORY = {
     image: "/frontend/images/om-os.png",
-    imageAlt: "Holdet bag SKJ renovering på vej ud til en opgave med de to firbenede kolleger",
+    imageAlt: "Holdet bag SKJ Renovering på vej ud til en opgave med de to firbenede kolleger",
     title: "Hvem er vi?",
     paragraphs: [
         "Vi er et tæt hold, der arbejder sammen hver dag. Vi lægger vægt på godt håndværk, ærlig dialog og et arbejdsmiljø, hvor der er plads til et grin.",
