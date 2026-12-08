@@ -45,6 +45,16 @@
     border-radius: var(--radius-md);
 }
 
+/* Skraldespanden er rød ligesom "Slet" i rækkemenuen */
+.request-dialog__delete {
+    color: var(--color-danger);
+}
+
+.request-dialog__delete:hover,
+.request-dialog__delete:focus-visible {
+    background: var(--color-danger-bg);
+}
+
 /* ---------- Tidslinje: modtaget, læst, besvaret ---------- */
 .archive-timeline {
     position: relative;
@@ -287,4 +297,333 @@
     .archive-timeline li:has(+ li.archive-timeline__step--missing)::after {
         background: repeating-linear-gradient(to bottom, var(--color-stone) 0 6px, transparent 6px 11px);
     }
+}
+
+/* ---------- Faner: "Forespørgsel" og "Skriv svar" (views/dashboard.js) ---------- */
+.request-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0 1.75rem;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.request-tabs__tab {
+    min-height: 44px;
+    padding: 0 1rem;
+    margin-bottom: -1px; /* understregningen ligger oven på fanebjælkens streg */
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--color-slate);
+    font: 500 0.95rem var(--font-body);
+    cursor: pointer;
+}
+
+.request-tabs__tab:hover {
+    color: var(--color-moss);
+}
+
+.request-tabs__tab[aria-selected="true"] {
+    border-bottom-color: var(--color-forest);
+    color: var(--color-moss);
+    font-weight: 600;
+}
+
+.request-tabs__tab:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+}
+
+/* ---------- "Skriv svar" (components/reply-composer.js; felterne styles af form.css) ---------- */
+.reply-form__fields {
+    padding: 1rem 1.75rem;
+    display: grid;
+    gap: 0.9rem;
+}
+
+/* "Til kunde@mail.dk" på én linje, med adressen i en lille boks */
+.reply-form__to {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Sand: lysere end værktøjslinjen i editoren (Lys sten), så de ikke flyder sammen */
+.reply-form__to-address {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-sm);
+    background: var(--color-sand);
+    color: var(--color-moss);
+    font-weight: 400;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Tekst-editoren (components/rich-editor.js) ---------- */
+.rich-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Ser ud som de andre feltnavne i formularen (form.css) */
+.rich-editor__label {
+    width: fit-content;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: default;
+}
+
+.rich-editor__box {
+    border: 1px solid var(--color-stone);
+    background: var(--color-surface);
+}
+
+.rich-editor__box:focus-within {
+    border-color: var(--color-forest);
+}
+
+.rich-editor__toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px 6px;
+    background: var(--color-stone-light);
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.rich-editor__tool {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-moss);
+    font: 500 1rem var(--font-body);
+    cursor: pointer;
+}
+
+.rich-editor__tool:hover {
+    background: var(--color-surface);
+    border-color: var(--color-stone);
+}
+
+.rich-editor__tool[aria-pressed="true"] {
+    background: var(--color-mint);
+    border-color: var(--color-light-green);
+}
+
+.rich-editor__tool:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.rich-editor__separator {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--color-stone);
+}
+
+/* Feltet til link-adressen, under værktøjslinjen */
+.rich-editor__link {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-stone);
+    background: var(--color-sand);
+    font-size: 0.9rem;
+}
+
+.rich-editor__link[hidden] {
+    display: none;
+}
+
+.rich-editor__link label {
+    display: inline;
+    font-size: 0.9rem;
+}
+
+.rich-editor__link input {
+    flex: 1 1 220px;
+    width: auto;
+    padding: 8px 10px;
+}
+
+.rich-editor__link .request-dialog__button {
+    min-height: 38px;
+}
+
+.rich-editor__link-error {
+    flex-basis: 100%;
+    color: var(--color-danger);
+}
+
+.rich-editor__link-error:empty {
+    display: none;
+}
+
+.rich-editor__content {
+    min-height: 240px;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding: 12px 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.rich-editor__content:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+}
+
+/* Lister og links ser ud som i den sendte mail */
+.rich-editor__content ul,
+.rich-editor__content ol,
+.request-dialog__body--rich ul,
+.request-dialog__body--rich ol {
+    margin: 0.25rem 0;
+    padding-left: 1.5rem;
+}
+
+.rich-editor__content a,
+.request-dialog__body--rich a {
+    color: var(--color-forest);
+}
+
+/* Formateret svar i arkivet: linjerne er <div>'er, så linjeskift i HTML-koden skal ikke vises */
+.request-dialog__body--rich {
+    white-space: normal;
+}
+
+.reply-form__hint {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--color-slate);
+    font-size: 0.85rem;
+}
+
+.reply-form .form-status:empty,
+.reply-preview .form-status:empty {
+    display: none;
+}
+
+.reply-form .form-status,
+.reply-preview .form-status {
+    margin: 0;
+}
+
+.request-dialog__button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ---------- Forhåndsvisning af mailen ---------- */
+.reply-preview {
+    width: min(760px, calc(100% - 32px));
+}
+
+.reply-preview__envelope {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
+.reply-preview__body {
+    padding: 1rem 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+}
+
+/* Mailen vises i sin egen sandboxed iframe, med sin egen sandfarvede baggrund */
+.reply-preview__frame {
+    display: block;
+    width: 100%;
+    height: min(55vh, 560px);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    background: var(--color-sand);
+}
+
+@media (max-width: 700px) {
+    .reply-preview__envelope {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- Besked efter afsendelse ("Svar sendt ...") ---------- */
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10;
+    max-width: min(440px, calc(100% - 48px));
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-moss);
+    color: var(--color-text-on-dark);
+    box-shadow: var(--shadow-dialog);
+}
+
+/* display: flex ovenfor ville ellers vinde over hidden-attributten */
+.toast[hidden] {
+    display: none;
+}
+
+.toast__text {
+    flex: 1 1 220px;
+}
+
+.toast__link {
+    color: var(--color-light-green);
+    font-weight: 600;
+}
+
+.toast__close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.toast__link:focus-visible,
+.toast__close:focus-visible {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 2px;
+}
+
+/* ---------- Arkivet: svaret der blev sendt (views/archive.js) ---------- */
+.request-dialog__reply {
+    padding-top: 0;
+}
+
+.request-dialog__reply .request-dialog__body {
+    background: var(--color-surface);
+}
+
+.request-dialog__reply-subject {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
 }

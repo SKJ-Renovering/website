@@ -1,5 +1,7 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.ReplyDTO;
+import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
 import com.banditdev.website.config.EmployeeUserDetails;
@@ -54,6 +56,22 @@ public class EmployeeController {
     @PatchMapping("/requests/{id}/unread")
     public ResponseEntity<Void> markRequestAsUnread(@PathVariable Long id) {
         requestService.setReadStatus(id, false, null);
+        return ResponseEntity.noContent().build();
+    }
+
+    // Mailen som kunden vil få den, til "Forhåndsvis" i dashboardet. Sender og gemmer intet.
+    @PostMapping("/requests/{id}/reply/preview")
+    public ResponseEntity<ReplyPreviewDTO> previewReply(@PathVariable Long id, @RequestBody ReplyDTO dto) {
+        return ResponseEntity.ok(requestService.previewReply(id, dto));
+    }
+
+    // Sender svaret til kunden og flytter forespørgslen til arkivet.
+    // 502 hvis mailen ikke kunne sendes (så er intet arkiveret).
+    // TODO: employeeId skal komme fra den indloggede medarbejder, når Spring Security er med.
+    @PostMapping("/requests/{id}/reply")
+    public ResponseEntity<Void> replyToRequest(@PathVariable Long id, @RequestBody ReplyDTO dto,
+                                               @RequestParam(required = false) Long employeeId) {
+        requestService.replyToRequest(id, dto, employeeId);
         return ResponseEntity.noContent().build();
     }
 

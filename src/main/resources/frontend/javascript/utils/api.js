@@ -73,6 +73,19 @@ export function setReadStatus(id, isRead) {
     return apiFetch(`/api/employee/requests/${id}/${action}`, { method: "PATCH" });
 }
 
+// ---- Svar til kunden ----
+
+// Mailen som kunden vil få den ({ from, to, subject, html }). Sender og gemmer intet.
+export function previewReply(id, reply) {
+    return apiFetch(`/api/employee/requests/${id}/reply/preview`, { method: "POST", body: reply });
+}
+
+// Sender svaret og flytter forespørgslen til arkivet. Svarer 204.
+// error.status 502: mailen kunne ikke sendes, og intet er arkiveret.
+export function sendReply(id, reply) {
+    return apiFetch(`/api/employee/requests/${id}/reply`, { method: "POST", body: reply });
+}
+
 // ---- Arkiv ----
 
 // Hele arkivet, nyeste svar først

@@ -1,6 +1,9 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.ReplyDTO;
+import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
+import com.banditdev.website.exception.MailDeliveryException;
 import com.banditdev.website.DTO.RequestResponseDTO;
 import com.banditdev.website.exception.EmployeeNotFoundException;
 import com.banditdev.website.exception.InvalidRequestException;
@@ -279,5 +282,82 @@ class RequestServiceTest {
 
         assertThrows(InvalidRequestException.class, () -> requestService.updateRequest(1L, validDto()));
         verify(requestRepository, never()).findById(any());
+    }
+
+    // ---- Svar til kunden ----
+
+    @Test
+    void replyToRequest_archivesWithReplyAndSendsMail() {
+        Request r = request("Anna");
+        when(requestRepository.findById(5L)).thenReturn(Optional.of(r));
+
+        requestService.replyToRequest(5L, new ReplyDTO("  Vedr. terrasse  ",
+                "<div>Hej Anna,</div><div><b>Tak</b> for din henvendelse.</div><script>alert(1)</script>"), null);
+
+        // Det rensede svar er det, der både gemmes og sendes
+        ArgumentCaptor<ArchivedRequest> captor = ArgumentCaptor.forClass(ArchivedRequest.class);
+        verify(archivedRequestRepository).save(captor.capture());
+        String savedBody = captor.getValue().getReplyBody();
+        assertThat(captor.getValue().getReplySubject()).isEqualTo("Vedr. terrasse");
+        assertThat(savedBody).contains("Hej Anna,", "<b>Tak</b>").doesNotContain("script", "alert");
+        verify(mailService).sendReply(r, "Vedr. terrasse", savedBody);
+    }
+
+    @Test
+    void replyToRequest_onlyEmptyLines_throwsRequired() {
+        when(requestRepository.findById(5L)).thenReturn(Optional.of(request("Anna")));
+
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> requestService.replyToRequest(5L, new ReplyDTO("Emne", "<div><br></div><script>x</script>"), null));
+
+        assertThat(e.getErrors()).containsKey("body");
+        verifyNoInteractions(mailService);
+    }
+
+    @Test
+    void replyToRequest_mailFails_exceptionPropagatesSoTransactionRollsBack() {
+        Request r = request("Anna");
+        when(requestRepository.findById(5L)).thenReturn(Optional.of(r));
+        doThrow(new MailDeliveryException("nede", null)).when(mailService).sendReply(any(), any(), any());
+
+        assertThrows(MailDeliveryException.class,
+                () -> requestService.replyToRequest(5L, new ReplyDTO("Emne", "Tekst"), null));
+    }
+
+    @Test
+    void replyToRequest_blankSubjectAndBody_throwsAndSendsNothing() {
+        when(requestRepository.findById(5L)).thenReturn(Optional.of(request("Anna")));
+
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> requestService.replyToRequest(5L, new ReplyDTO(" ", "\n"), null));
+
+        assertThat(e.getErrors()).containsKeys("subject", "body");
+        verifyNoInteractions(mailService, archivedRequestRepository);
+    }
+
+    @Test
+    void replyToRequest_unknownId_throwsNotFound() {
+        when(requestRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RequestNotFoundException.class,
+                () -> requestService.replyToRequest(99L, new ReplyDTO("Emne", "Tekst"), null));
+        verifyNoInteractions(mailService);
+    }
+
+    @Test
+    void previewReply_rendersWithPreviewLogoAndSavesNothing() {
+        Request r = request("Anna");
+        when(requestRepository.findById(5L)).thenReturn(Optional.of(r));
+        when(mailService.fromLabel()).thenReturn("SKJ Renovering <noreply@example.com>");
+        when(mailService.renderReply(r, "Emne", "<div><b>Tekst</b></div>", MailService.LOGO_PREVIEW_URL))
+                .thenReturn("<html>mail</html>");
+
+        ReplyPreviewDTO preview = requestService.previewReply(5L,
+                new ReplyDTO("Emne", "<div onclick=\"x()\"><b>Tekst</b></div>"));
+
+        assertThat(preview.html()).isEqualTo("<html>mail</html>");
+        assertThat(preview.to()).isEqualTo("anna@mail.dk");
+        verify(mailService, never()).sendReply(any(), any(), any());
+        verifyNoInteractions(archivedRequestRepository);
     }
 }

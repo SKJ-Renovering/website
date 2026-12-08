@@ -34,6 +34,13 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+    // Mailserveren svarede ikke eller afviste mailen. Intet er arkiveret.
+    @ExceptionHandler(MailDeliveryException.class)
+    public ResponseEntity<ErrorResponse> handleMailDelivery(MailDeliveryException e) {
+        log.error("Mail could not be sent", e);
+        return build(HttpStatus.BAD_GATEWAY, "Mail could not be sent");
+    }
+
     // Ugyldig eller manglende JSON-body
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException e) {
