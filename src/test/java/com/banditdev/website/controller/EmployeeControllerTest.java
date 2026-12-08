@@ -1,6 +1,9 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.ReplyDTO;
+import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
+import com.banditdev.website.exception.MailDeliveryException;
 import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
@@ -9,7 +12,13 @@ import com.banditdev.website.service.ArchivedRequestService;
 import com.banditdev.website.service.RequestService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.banditdev.website.config.EmployeeUserDetails;
+import com.banditdev.website.config.SecurityConfig;
+import com.banditdev.website.service.EmployeeService;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +34,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -33,6 +43,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // Tester kun web-laget, og RequestService bliver mocket.
 @WebMvcTest(EmployeeController.class)
+@Import(SecurityConfig.class)
+@WithMockUser
 class EmployeeControllerTest {
 
     private static final String VALID_JSON = """
@@ -48,6 +60,10 @@ class EmployeeControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // SecurityConfig skal bruge EmployeeService (login)
+    @MockitoBean
+    private EmployeeService employeeService;
+
     @MockitoBean
     private RequestService requestService;
 
@@ -58,7 +74,8 @@ class EmployeeControllerTest {
     void getArchivedRequests_returnsJsonList() throws Exception {
         ArchivedRequestDTO dto = new ArchivedRequestDTO(141L, 87L, "Mette", "Lund", "mette@mail.dk", null,
                 "Tre vinduer", LocalDateTime.of(2026, 11, 18, 9, 12), LocalDateTime.of(2026, 11, 18, 10, 5),
-                LocalDateTime.of(2026, 11, 20, 14, 40), "Nicholai Bøggild");
+                LocalDateTime.of(2026, 11, 20, 14, 40), "Nicholai Bøggild",
+                "Vedr. din forespørgsel", "Hej Mette, ...");
         when(archivedRequestService.getArchivedRequests()).thenReturn(List.of(dto));
 
         mockMvc.perform(get("/api/employee/archived-requests"))
@@ -67,7 +84,8 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$[0].archivedRequestId").value(141))
                 .andExpect(jsonPath("$[0].employeeName").value("Nicholai Bøggild"))
                 .andExpect(jsonPath("$[0].dateTimeFirstRead").value("2026-11-18T10:05:00"))
-                .andExpect(jsonPath("$[0].dateTimeReplied").value("2026-11-20T14:40:00"));
+                .andExpect(jsonPath("$[0].dateTimeReplied").value("2026-11-20T14:40:00"))
+                .andExpect(jsonPath("$[0].replySubject").value("Vedr. din forespørgsel"));
     }
 
     @Test
@@ -136,19 +154,30 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void markAsRead_passesEmployeeId() throws Exception {
-        mockMvc.perform(patch("/api/employee/requests/1/read").param("employeeId", "3"))
+    @WithAnonymousUser
+    void notLoggedIn_redirectsToLogin() throws Exception {
+        mockMvc.perform(get("/api/employee/requests"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void markAsRead_usesLoggedInEmployeeId() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1/read")
+                        .with(user(new EmployeeUserDetails(3L, "david", "pw"))))
                 .andExpect(status().isNoContent());
 
         verify(requestService).setReadStatus(1L, true, 3L);
     }
 
+    // Man må ikke kunne udgive sig for en anden medarbejder ved at sende et id med
     @Test
-    void markAsRead_withoutEmployeeId_passesNull() throws Exception {
-        mockMvc.perform(patch("/api/employee/requests/1/read"))
+    void markAsRead_ignoresEmployeeIdParameter() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1/read").param("employeeId", "99")
+                        .with(user(new EmployeeUserDetails(3L, "david", "pw"))))
                 .andExpect(status().isNoContent());
 
-        verify(requestService).setReadStatus(1L, true, null);
+        verify(requestService).setReadStatus(1L, true, 3L);
     }
 
     @Test
@@ -201,5 +230,55 @@ class EmployeeControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(VALID_JSON))
                 .andExpect(status().isBadRequest());
+    }
+
+    // ---- Svar til kunden ----
+
+    private static final String REPLY_JSON = """
+        {"subject":"Vedr. din forespørgsel","body":"Hej Anna"}
+        """;
+
+    @Test
+    void replyToRequest_returns204() throws Exception {
+        mockMvc.perform(post("/api/employee/requests/1/reply")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REPLY_JSON))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).replyToRequest(1L, new ReplyDTO("Vedr. din forespørgsel", "Hej Anna"), null);
+    }
+
+    @Test
+    void replyToRequest_mailFails_returns502() throws Exception {
+        doThrow(new MailDeliveryException("nede", null)).when(requestService).replyToRequest(eq(1L), any(), any());
+
+        mockMvc.perform(post("/api/employee/requests/1/reply")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REPLY_JSON))
+                .andExpect(status().isBadGateway());
+    }
+
+    @Test
+    void replyToRequest_invalid_returns400WithFieldErrors() throws Exception {
+        doThrow(new InvalidRequestException(Map.of("body", "This field is required")))
+                .when(requestService).replyToRequest(eq(1L), any(), any());
+
+        mockMvc.perform(post("/api/employee/requests/1/reply")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REPLY_JSON))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void previewReply_returnsHtml() throws Exception {
+        when(requestService.previewReply(eq(1L), any()))
+                .thenReturn(new ReplyPreviewDTO("SKJ <noreply@x.dk>", "anna@mail.dk", "Emne", "<html>mail</html>"));
+
+        mockMvc.perform(post("/api/employee/requests/1/reply/preview")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REPLY_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.to").value("anna@mail.dk"))
+                .andExpect(jsonPath("$.html").value("<html>mail</html>"));
     }
 }

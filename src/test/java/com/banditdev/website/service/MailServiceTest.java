@@ -9,6 +9,7 @@ import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import com.banditdev.website.exception.MailDeliveryException;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -84,5 +85,49 @@ class MailServiceTest {
                 .containsExactly("anna@firma.dk");
         assertThat(message.getSubject()).contains("3 ulæste henvendelser");
         assertThat((String) message.getContent()).contains("Anna").contains("3");
+    }
+
+    @Test
+    void sendReply_sendsToCustomerWithReplyToCompanyAndInlineLogo() throws Exception {
+        mailService.sendReply(request("Terrasse"), "Vedr. din terrasse",
+                "<div>Hej Anna,</div><div><br></div><div>Vi kan komme på <b>tirsdag</b>.</div>");
+
+        MimeMessage message = sentMessage();
+        assertThat(message.getRecipients(Message.RecipientType.TO))
+                .extracting(a -> ((InternetAddress) a).getAddress())
+                .containsExactly("anna@mail.dk");
+        assertThat(((InternetAddress) message.getReplyTo()[0]).getAddress()).isEqualTo("firma@example.com");
+        assertThat(message.getSubject()).isEqualTo("Vedr. din terrasse");
+
+        message.saveChanges();
+        java.io.ByteArrayOutputStream raw = new java.io.ByteArrayOutputStream();
+        message.writeTo(raw);
+        String mime = raw.toString(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(mime).contains("cid:" + MailService.LOGO_CID).contains("Content-ID: <" + MailService.LOGO_CID + ">");
+    }
+
+    @Test
+    void sendReply_mailServerFails_throwsMailDeliveryException() {
+        doThrow(new MailSendException("nede")).when(mailSender).send(any(MimeMessage.class));
+
+        org.junit.jupiter.api.Assertions.assertThrows(MailDeliveryException.class,
+                () -> mailService.sendReply(request("x"), "Emne", "Tekst"));
+    }
+
+    @Test
+    void renderReply_insertsFormattedBodyAndShowsLogoAndFooter() {
+        String html = mailService.renderReply(request("x"), "Emne", "<div>Hej <b>Anna</b></div>",
+                "/frontend/images/mail-logo.png");
+
+        assertThat(html).contains("<div>Hej <b>Anna</b></div>")
+                .contains("src=\"/frontend/images/mail-logo.png\"")
+                .contains("CVR");
+    }
+
+    @Test
+    void sendRequestConfirmation_hasNoLogo() throws Exception {
+        mailService.sendRequestConfirmation(request("x"));
+
+        assertThat((String) sentMessage().getContent()).doesNotContain("<img");
     }
 }

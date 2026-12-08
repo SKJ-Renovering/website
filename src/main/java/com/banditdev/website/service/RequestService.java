@@ -1,7 +1,10 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.ReplyDTO;
+import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.RequestResponseDTO;
+import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Request;
@@ -13,8 +16,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.banditdev.website.exception.EmployeeNotFoundException;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -48,7 +53,7 @@ public class RequestService {
         return requestRepository.findById(id);
     }
 
-    // Læst: gemmer hvilken medarbejder der læste den (employeeId må være null, så længe der ikke er login),
+    // Læst: gemmer hvilken medarbejder der læste den (den indloggede, se EmployeeController),
     // og første gang også tidspunktet i dateTimeFirstRead.
     // Ulæst: fjerner medarbejderen og dateTimeFirstRead igen, og employeeId bliver ikke brugt.
     @Transactional
@@ -119,8 +124,76 @@ public class RequestService {
         return trimmed == null ? null : trimmed.toLowerCase(Locale.ROOT); // Locale.ROOT avoids locale-specific case rules (e.g. Turkish dotless i)
     }
 
+    // ---- Svar til kunden ----
+
+    static final int MAX_REPLY_SUBJECT_LENGTH = 200;
+    // Grænsen for den synlige tekst i svaret
+    static final int MAX_REPLY_BODY_LENGTH = 10_000;
+    // Grænsen for HTML'en inkl. tags, så den altid kan være i reply_body (TEXT, 65.535 bytes i MySQL)
+    static final int MAX_REPLY_HTML_LENGTH = 15_000;
+
+    // Viser mailen præcis som den bliver sendt (samme skabelon), uden at sende eller gemme noget
+    @Transactional(readOnly = true)
+    public ReplyPreviewDTO previewReply(Long id, ReplyDTO dto) {
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+        ReplyDTO reply = validateReply(dto);
+
+        String html = mailService.renderReply(request, reply.subject(), reply.body(), MailService.LOGO_PREVIEW_URL);
+        return new ReplyPreviewDTO(mailService.fromLabel(), request.getCustomerEmail(), reply.subject(), html);
+    }
+
+    // Arkiverer forespørgslen med svaret og sender mailen. Fejler afsendelsen, kastes MailDeliveryException,
+    // og transaktionen rulles tilbage, så forespørgslen bliver liggende i indbakken.
+    // TODO: employeeId skal komme fra den indloggede medarbejder, når Spring Security er med.
+    @Transactional
+    public void replyToRequest(Long id, ReplyDTO dto, Long employeeId) {
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+        ReplyDTO reply = validateReply(dto);
+
+        if (employeeId != null && !employeeRepository.existsById(employeeId)) {
+            throw new EmployeeNotFoundException(employeeId);
+        }
+
+        archiveRequest(request, employeeId, reply.subject(), reply.body());
+        mailService.sendReply(request, reply.subject(), reply.body()); // sidst, så en fejl ruller arkiveringen tilbage
+    }
+
+    // Returnerer emnet uden tomme kanter og svaret som renset HTML (se ReplyHtml).
+    // Det rensede svar er det, der vises, sendes og gemmes. Browserens HTML bruges aldrig direkte.
+    private ReplyDTO validateReply(ReplyDTO dto) {
+        if (dto == null) {
+            throw new InvalidRequestException(Map.of("request", "Request body is missing"));
+        }
+        String subject = trimOrNull(dto.subject());
+        String body = ReplyHtml.clean(dto.body());
+        String visibleText = ReplyHtml.visibleText(body);
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (subject == null) {
+            errors.put("subject", "This field is required");
+        } else if (subject.length() > MAX_REPLY_SUBJECT_LENGTH) {
+            errors.put("subject", "Must be at most " + MAX_REPLY_SUBJECT_LENGTH + " characters");
+        }
+        if (visibleText.isEmpty()) {
+            errors.put("body", "This field is required");
+        } else if (visibleText.length() > MAX_REPLY_BODY_LENGTH || body.length() > MAX_REPLY_HTML_LENGTH) {
+            errors.put("body", "Must be at most " + MAX_REPLY_BODY_LENGTH + " characters");
+        }
+        if (!errors.isEmpty()) {
+            throw new InvalidRequestException(errors);
+        }
+        return new ReplyDTO(subject, body);
+    }
+
     @Transactional
     public void archiveRequest(Request request, Long employeeId) {
+        archiveRequest(request, employeeId, null, null);
+    }
+
+    @Transactional
+    public void archiveRequest(Request request, Long employeeId, String replySubject, String replyBody) {
 
         ArchivedRequest archivedRequest = new ArchivedRequest (
                 employeeId,
@@ -134,6 +207,7 @@ public class RequestService {
                 request.getRequestId(),
                 request.getDateTimeFirstRead()
         );
+        archivedRequest.setReply(replySubject, replyBody);
 
         archivedRequestRepository.save(archivedRequest);
         requestRepository.deleteById(request.getRequestId());

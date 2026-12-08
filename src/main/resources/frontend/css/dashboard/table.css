@@ -274,14 +274,14 @@ th[aria-sort="descending"] .sort-button::after {
 }
 
 /* ---------- Faner i indbakken: Alle / Ulæste / Læste ---------- */
-.request-tabs {
+.inbox-tabs {
     display: flex;
     gap: 1.75rem;
     margin-bottom: 1rem;
     border-bottom: 1px solid var(--color-stone);
 }
 
-.request-tabs__tab {
+.inbox-tabs__tab {
     position: relative;
     min-height: 44px;
     padding: 0 0.25rem;
@@ -296,18 +296,18 @@ th[aria-sort="descending"] .sort-button::after {
     cursor: pointer;
 }
 
-.request-tabs__tab:hover {
+.inbox-tabs__tab:hover {
     color: var(--color-moss);
 }
 
 /* Valgt fane: mosgrøn, fed og en orange streg i bunden, samme markør som den aktive side i skinnen.
    Stregen ligger oven på gruppens bundkant (bottom: -1px). */
-.request-tabs__tab[aria-pressed="true"] {
+.inbox-tabs__tab[aria-pressed="true"] {
     color: var(--color-moss);
     font-weight: 600;
 }
 
-.request-tabs__tab[aria-pressed="true"]::after {
+.inbox-tabs__tab[aria-pressed="true"]::after {
     content: "";
     position: absolute;
     left: 0;
@@ -318,14 +318,14 @@ th[aria-sort="descending"] .sort-button::after {
     background: var(--color-salt-orange);
 }
 
-.request-tabs__tab:focus-visible {
+.inbox-tabs__tab:focus-visible {
     outline: var(--focus-ring);
     outline-offset: 2px;
     border-radius: var(--radius-sm);
 }
 
 /* Antal i fanen. Ulæste er saltorange med mosgrøn tekst, som tallet på Indbakke i skinnen. */
-.request-tabs__count {
+.inbox-tabs__count {
     min-width: 1.5rem;
     padding: 0 0.45rem;
     box-sizing: border-box;
@@ -339,7 +339,7 @@ th[aria-sort="descending"] .sort-button::after {
     font-variant-numeric: tabular-nums;
 }
 
-.request-tabs__count--unread {
+.inbox-tabs__count--unread {
     background: var(--color-salt-orange);
 }
 
@@ -413,7 +413,7 @@ th[aria-sort="descending"] .sort-button::after {
 
 /* ---------- Mobil: fanerne deler bredden, søgefeltet fylder hele linjen ---------- */
 @media (max-width: 700px) {
-    .request-tabs {
+    .inbox-tabs {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0;

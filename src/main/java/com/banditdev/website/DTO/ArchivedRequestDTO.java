@@ -17,7 +17,9 @@ public record ArchivedRequestDTO(
         LocalDateTime dateTimeReceived,
         LocalDateTime dateTimeFirstRead,
         LocalDateTime dateTimeReplied,
-        String employeeName
+        String employeeName,
+        String replySubject,
+        String replyBody
 ) {
 
     public static ArchivedRequestDTO from(ArchivedRequest archived, String employeeName) {
@@ -32,7 +34,9 @@ public record ArchivedRequestDTO(
                 archived.getDateTimeReceived(),
                 archived.getDateTimeFirstRead(),
                 archived.getDateTimeReplied(),
-                employeeName
+                employeeName,
+                archived.getReplySubject(),
+                archived.getReplyBody()
         );
     }
 }

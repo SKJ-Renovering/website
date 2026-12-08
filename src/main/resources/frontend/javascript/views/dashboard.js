@@ -53,55 +53,6 @@ function sortValue(request, key) {
     }
 }
 
-// Fanerne i indbakken. Den valgte står i adressen (?vis=ulaeste),
-// så links fra fx oversigten kan åbne en bestemt fane direkte.
-const VIEWS = ["alle", "ulaeste", "laeste"];
-const DEFAULT_VIEW = "alle";
-
-// Læser fanen fra adressen. En ukendt eller manglende værdi giver "alle".
-function viewFromUrl() {
-    const view = new URLSearchParams(window.location.search).get("vis");
-    return VIEWS.includes(view) ? view : DEFAULT_VIEW;
-}
-
-// Skriver fanen i adressen uden et nyt punkt i historikken, så tilbage-knappen forlader indbakken.
-// "alle" fjerner parameteren, så den almindelige adresse stadig er /dashboard.
-function saveViewInUrl(view) {
-    const url = new URL(window.location.href);
-    if (view === DEFAULT_VIEW) {
-        url.searchParams.delete("vis");
-    } else {
-        url.searchParams.set("vis", view);
-    }
-    history.replaceState(null, "", url);
-}
-
-// Om en forespørgsel hører til fanen. "alle" viser alt.
-function matchesView(request, view) {
-    switch (view) {
-        case "ulaeste":
-            return !request.isRead;
-        case "laeste":
-            return request.isRead;
-        default:
-            return true;
-    }
-}
-
-// Ordene for fanens forespørgsler i beskederne, fx "Ingen ulæste forespørgsler."
-const VIEW_NOUNS = {alle: "forespørgsler", ulaeste: "ulæste forespørgsler", laeste: "læste forespørgsler"};
-
-// Teksterne i boksen, når en fane er tom uden søgning. Alle-fanen kommer aldrig herhen:
-// er der ingen forespørgsler overhovedet, viser status-beskeden EMPTY_TEXT i stedet.
-function emptyTabTexts(view, total) {
-    const subject = total === 1 ? "Den eneste aktive forespørgsel" : `Alle ${total} aktive forespørgsler`;
-    const state = view === "ulaeste" ? "læst" : (total === 1 ? "ulæst" : "ulæste");
-    return {
-        title: `Ingen ${VIEW_NOUNS[view]}.`,
-        text: `${subject} er ${state}.`
-    };
-}
-
 // Bygger hele dashboard-viewet inde i det element routeren giver os
 export async function renderDashboard(app) {
     app.innerHTML = dashboardShell("inbox", `
@@ -111,11 +62,6 @@ export async function renderDashboard(app) {
         </div>
         ${statusMarkup()}
         <input type="search" class="table-search" aria-label="Søg i forespørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
-        <div class="request-tabs" role="group" aria-label="Vis forespørgsler" hidden>
-            <button type="button" class="request-tabs__tab" data-view="alle" aria-pressed="false">Alle <span class="request-tabs__count" data-count="alle"></span></button>
-            <button type="button" class="request-tabs__tab" data-view="ulaeste" aria-pressed="false">Ulæste <span class="request-tabs__count" data-count="ulaeste"></span></button>
-            <button type="button" class="request-tabs__tab" data-view="laeste" aria-pressed="false">Læste <span class="request-tabs__count" data-count="laeste"></span></button>
-        </div>
         <div class="table-scroll">
         <table class="request-table" hidden>
             <thead>
@@ -131,13 +77,7 @@ export async function renderDashboard(app) {
             <tbody id="request-table-body"></tbody>
         </table>
         </div>
-        <div class="request-empty" role="status" hidden>
-            <span class="request-empty__icon" aria-hidden="true">${ICONS.check()}</span>
-            <p class="request-empty__title"></p>
-            <p class="request-empty__text"></p>
-            <button type="button" class="dash-button dash-button--secondary request-empty__button" data-action="show-all">Vis alle</button>
-        </div>
-        <p class="request-table__no-matches" role="status" hidden><span class="request-table__no-matches-text"></span> <button type="button" class="request-table__show-all" data-action="show-all">Søg i alle</button></p>
+        <p class="request-table__no-matches" role="status" hidden>Ingen forespørgsler matcher søgningen.</p>
         ${pagerMarkup({ id: "inbox", label: "Sider i indbakken", sizes: PAGE_SIZES })}
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
@@ -165,8 +105,8 @@ export async function renderDashboard(app) {
                 <p class="request-dialog__body"></p>
             </section>
             <div class="request-dialog__actions">
-                <button type="button" class="dash-button dash-button--secondary" data-action="unread">Markér som ulæst</button>
-                <a class="dash-button dash-button--primary" data-action="reply">Svar via e-mail</a>
+                <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="unread">Markér som ulæst</button>
+                <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
             </div>
         </dialog>
 
@@ -178,8 +118,8 @@ export async function renderDashboard(app) {
                     <p class="form-status" role="status"></p>
                 </div>
                 <div class="request-dialog__actions">
-                    <button type="button" class="dash-button dash-button--secondary" data-action="cancel">Annuller</button>
-                    <button type="submit" class="dash-button dash-button--primary">Gem</button>
+                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="cancel">Annuller</button>
+                    <button type="submit" class="request-dialog__button request-dialog__button--primary">Gem</button>
                 </div>
             </form>
         </dialog>
@@ -191,38 +131,17 @@ export async function renderDashboard(app) {
     const noMatches = app.querySelector(".request-table__no-matches");
     const total = app.querySelector(".archive-head__total");
     const pagerNav = app.querySelector(".pager");
-    const viewTabs = app.querySelector(".request-tabs");
-    const emptyTab = app.querySelector(".request-empty");
-    const noMatchesText = noMatches.querySelector(".request-table__no-matches-text");
-    const searchAllButton = noMatches.querySelector('[data-action="show-all"]');
-    const status = statusMessage(app.querySelector("#status"), [searchInput, viewTabs, table, pagerNav, total]);
+    const status = statusMessage(app.querySelector("#status"), [searchInput, table, pagerNav, total]);
     const EMPTY_TEXT = "Ingen aktive forespørgsler lige nu.";
 
     // Alle rækker med deres forespørgsel, i serverens rækkefølge (nyeste først)
     const entries = [];
-    // Det brugeren har valgt i søgefeltet, kolonneoverskrifterne og fanerne
-    const controls = {query: "", sortKey: null, direction: "ascending", view: viewFromUrl()};
+    // Det brugeren har valgt i søgefeltet og kolonneoverskrifterne
+    const controls = {query: "", sortKey: null, direction: "ascending"};
 
-    // Retter adressen, hvis ?vis= var ugyldig, så den passer med den fane der vises
-    saveViewInUrl(controls.view);
-
-    // Tallene på fanerne og på Indbakke i skinnen. Tælles fra entries, ikke fra DOM'en,
-    // så rækker der er skjult (anden fane eller side) også tæller med.
-    function updateCounts() {
-        const unread = entries.filter(entry => !entry.request.isRead).length;
-        const counts = {alle: entries.length, ulaeste: unread, laeste: entries.length - unread};
-
-        for (const span of viewTabs.querySelectorAll("[data-count]")) {
-            span.textContent = counts[span.dataset.count];
-        }
-        viewTabs.querySelector('[data-count="ulaeste"]').classList.toggle("request-tabs__count--unread", unread > 0);
-        setInboxBadge(app, unread);
-    }
-
-    // Når en forespørgsel bliver læst eller ulæst, opdateres kun tallene. applyControls() kaldes
-    // bevidst ikke, så rækken bliver i fanen, indtil man skifter fane. Ellers ville den forsvinde,
-    // så snart man lukker pop-uppen. Redigering og sletning kalder applyControls() og filtrerer igen.
-    const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateCounts, editRequest);
+    // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
+    const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
+    const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateBadge, editRequest);
     const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
     function editRequest(request, row) {
@@ -235,12 +154,11 @@ export async function renderDashboard(app) {
         if (index !== -1) entries.splice(index, 1);
 
         row.remove();
-        updateCounts();
+        updateBadge();
         updateTotal();
 
         if (entries.length === 0) {
             noMatches.hidden = true;
-            emptyTab.hidden = true;
             status.show(EMPTY_TEXT);
         } else {
             applyControls({keepPage: true});
@@ -294,61 +212,24 @@ export async function renderDashboard(app) {
         onPage: renderPage
     });
 
-    // Filtrerer på fane og søgning, sorterer, og viser så side 1 (ny fane/søgning/sortering)
+    // Filtrerer og sorterer, og viser så side 1 (ny søgning/sortering)
     // eller bliver på samme side (keepPage, efter redigering eller sletning).
     function applyControls({keepPage = false} = {}) {
-        const inView = entries.filter(entry => matchesView(entry.request, controls.view));
-        matching = filterAndSort(inView, {
+        matching = filterAndSort(entries, {
             ...controls,
             searchValues: entry => searchValues(entry.request),
             sortValue: (entry, key) => sortValue(entry.request, key)
         });
 
         const hasMatches = matching.length > 0;
+        noMatches.hidden = hasMatches;
         pagerNav.hidden = !hasMatches;
-        updateEmptyState();
 
         if (hasMatches) {
             pager.setTotal(matching.length, {keepPage});
         } else {
             renderPage(0, 0);
         }
-    }
-
-    // Når tabellen er tom, vises enten boksen (fanen er tom) eller en linje (søgningen giver intet).
-    // Søgeteksten er brugerens input, så den sættes med textContent og aldrig innerHTML.
-    function updateEmptyState() {
-        const isEmpty = matching.length === 0;
-        const query = controls.query.trim();
-        const tabIsEmpty = isEmpty && query === "";
-
-        emptyTab.hidden = !tabIsEmpty;
-        table.hidden = isEmpty;
-        noMatches.hidden = !(isEmpty && query !== "");
-
-        if (tabIsEmpty) {
-            const {title, text} = emptyTabTexts(controls.view, entries.length);
-            emptyTab.querySelector(".request-empty__title").textContent = title;
-            emptyTab.querySelector(".request-empty__text").textContent = text;
-        } else if (isEmpty) {
-            noMatchesText.textContent = `Ingen ${VIEW_NOUNS[controls.view]} matcher »${query}«.`;
-            searchAllButton.hidden = controls.view === DEFAULT_VIEW;
-        }
-    }
-
-    // Markerer den valgte fane. aria-pressed bruges både af skærmlæsere og af CSS'en.
-    function updateViewTabs() {
-        for (const button of viewTabs.querySelectorAll("[data-view]")) {
-            button.setAttribute("aria-pressed", String(button.dataset.view === controls.view));
-        }
-    }
-
-    // Skifter fane: husker valget i adressen og viser side 1 af den nye fane
-    function setView(view) {
-        controls.view = view;
-        saveViewInUrl(view);
-        updateViewTabs();
-        applyControls();
     }
 
     const rowMenu = setUpRowMenu(app.querySelector(".row-menu"), {
@@ -393,8 +274,7 @@ export async function renderDashboard(app) {
         }
 
         status.showContent();
-        updateViewTabs();
-        updateCounts();
+        updateBadge();
         updateTotal();
         applyControls();
 
@@ -408,22 +288,6 @@ export async function renderDashboard(app) {
             controls.direction = direction;
             applyControls();
         });
-
-        // Én lytter på hele gruppen i stedet for én pr. knap, ligesom sorteringsknapperne
-        viewTabs.addEventListener("click", event => {
-            const button = event.target.closest("button[data-view]");
-            if (!button || button.dataset.view === controls.view) return;
-            setView(button.dataset.view);
-        });
-
-        // "Vis alle" og "Søg i alle" skifter begge til Alle, og søgeteksten bliver stående.
-        // Knappen forsvinder bagefter, så fokus flyttes til Alle-fanen i stedet for at gå tabt.
-        for (const button of app.querySelectorAll('[data-action="show-all"]')) {
-            button.addEventListener("click", () => {
-                setView(DEFAULT_VIEW);
-                viewTabs.querySelector(`[data-view="${DEFAULT_VIEW}"]`).focus();
-            });
-        }
 
     } catch (error) {
         status.show("Kan ikke finde forespørgsler. Prøv venligst igen.");

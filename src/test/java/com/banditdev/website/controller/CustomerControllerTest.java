@@ -6,7 +6,10 @@ import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.service.RequestService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.banditdev.website.config.SecurityConfig;
+import com.banditdev.website.service.EmployeeService;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CustomerController.class)
+@Import(SecurityConfig.class)
 class CustomerControllerTest {
 
     private static final String VALID_JSON = """
@@ -36,6 +40,10 @@ class CustomerControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    // SecurityConfig skal bruge EmployeeService (login)
+    @MockitoBean
+    private EmployeeService employeeService;
 
     @MockitoBean
     private RequestService requestService;

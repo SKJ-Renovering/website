@@ -38,6 +38,12 @@ public class ArchivedRequest {
 
     private Long employeeId;
 
+    // Svaret der blev sendt til kunden fra indbakken. Tomt for forespørgsler arkiveret før svar-funktionen fandtes.
+    private String replySubject;
+
+    @Column(columnDefinition = "TEXT")
+    private String replyBody;
+
 
     public ArchivedRequest() {
     }
@@ -141,6 +147,20 @@ public class ArchivedRequest {
 
     public void setOldRequestId(Long oldRequestId) {
         this.oldRequestId = oldRequestId;
+    }
+
+    public String getReplySubject() {
+        return replySubject;
+    }
+
+    public String getReplyBody() {
+        return replyBody;
+    }
+
+    // Emne og tekst sættes sammen, da de hører til samme sendte mail
+    public void setReply(String replySubject, String replyBody) {
+        this.replySubject = replySubject;
+        this.replyBody = replyBody;
     }
 
     @Override

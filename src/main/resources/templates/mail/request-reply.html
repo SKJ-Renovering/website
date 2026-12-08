@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${subject}">Svar</title>
+</head>
+<!--/* Svar til kunden, skrevet af en medarbejder i indbakken (MailService.sendReply).
+     Samme skabelon bruges til forhåndsvisningen i dashboardet, kun logoSrc er forskellig.
+     Farver fra frontend/css/theme.css. Inline CSS fordi mailklienter ignorerer <style>.
+     Kommentarer med /* */ fjernes af Thymeleaf, så de ikke kommer med i kundens mail. */-->
+<body style="margin:0;padding:0;background:#FAF7F0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F0;padding:32px 12px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0"
+                   style="max-width:600px;width:100%;background:#ffffff;border:1px solid #DCD6C8;border-radius:12px;overflow:hidden;">
+                <!-- Header -->
+                <tr>
+                    <td style="background:#1E3D2F;padding:24px 32px;border-bottom:4px solid #FF7A1F;">
+                        <span style="font-family:Outfit,Arial,sans-serif;font-size:22px;font-weight:bold;color:#ffffff;letter-spacing:0.5px;"
+                              th:text="${company.name}">SKJ Renovering</span>
+                    </td>
+                </tr>
+                <!--/* Medarbejderens tekst som HTML (fed, kursiv, lister, links). body er ALTID renset af
+                     ReplyHtml.clean() i RequestService, før den kommer hertil - derfor er th:utext sikker her. */-->
+                <tr>
+                    <td style="padding:32px;font-family:Inter,Arial,sans-serif;color:#1E3D2F;font-size:15px;line-height:1.6;">
+                        <div th:utext="${body}">Hej ...</div>
+
+                        <div th:replace="~{mail/fragments/company-footer :: footer}"></div>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

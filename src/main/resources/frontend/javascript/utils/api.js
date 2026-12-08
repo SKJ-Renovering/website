@@ -18,6 +18,16 @@ export async function apiFetch(url, { method = "GET", body } = {}) {
     }
 
     const response = await fetch(url, options);
+
+    // Login er udløbet: Spring Security har sendt kaldet videre til login-siden (HTML i stedet for JSON).
+    // Send brugeren til login-siden i stedet for at vise en fejl.
+    if (response.redirected && new URL(response.url).pathname === "/login") {
+        window.location.href = "/login";
+        const error = new Error("Ikke logget ind");
+        error.status = 401;
+        throw error;
+    }
+
     if (!response.ok) {
         const error = new Error("HTTP " + response.status);
         error.status = response.status;
@@ -61,6 +71,19 @@ export function deleteRequest(id) {
 export function setReadStatus(id, isRead) {
     const action = isRead ? "read" : "unread";
     return apiFetch(`/api/employee/requests/${id}/${action}`, { method: "PATCH" });
+}
+
+// ---- Svar til kunden ----
+
+// Mailen som kunden vil få den ({ from, to, subject, html }). Sender og gemmer intet.
+export function previewReply(id, reply) {
+    return apiFetch(`/api/employee/requests/${id}/reply/preview`, { method: "POST", body: reply });
+}
+
+// Sender svaret og flytter forespørgslen til arkivet. Svarer 204.
+// error.status 502: mailen kunne ikke sendes, og intet er arkiveret.
+export function sendReply(id, reply) {
+    return apiFetch(`/api/employee/requests/${id}/reply`, { method: "POST", body: reply });
 }
 
 // ---- Arkiv ----
