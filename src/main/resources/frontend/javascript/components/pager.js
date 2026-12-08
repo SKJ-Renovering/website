@@ -53,6 +53,7 @@ export function createPager(nav, { sizes, storageKey = null, scrollTarget = null
     const pageButtons = nav.querySelector(".pager__pages");
 
     let total = 0;
+    let currentPage = 0;
     const saved = storageKey ? Number(loadSetting(storageKey)) : null;
     let size = sizes.includes(saved) ? saved : sizes[0];
     sizeSelect.value = String(size);
@@ -94,6 +95,7 @@ export function createPager(nav, { sizes, storageKey = null, scrollTarget = null
         const safePage = Math.min(Math.max(page, 0), totalPages - 1);
         const start = safePage * size;
         const end = Math.min(start + size, total);
+        currentPage = safePage;
 
         onPage(start, end);
         range.textContent = `${start + 1}–${end} af ${total}`;
@@ -113,10 +115,12 @@ export function createPager(nav, { sizes, storageKey = null, scrollTarget = null
     });
 
     return {
-        // Nyt antal elementer i listen: vis side 1
-        setTotal(count) {
+        // Nyt antal elementer i listen: vis side 1.
+        // keepPage: true bliver på den nuværende side (fx efter en række er redigeret eller slettet).
+        // Hvis siden ikke findes længere, vises den sidste side.
+        setTotal(count, {keepPage = false} = {}) {
             total = count;
-            showPage(0);
+            showPage(keepPage ? currentPage : 0);
         },
         showPage
     };

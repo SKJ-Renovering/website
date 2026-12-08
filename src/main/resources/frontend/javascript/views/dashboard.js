@@ -6,6 +6,11 @@ import { ICONS } from "../components/icons.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { CUSTOMER_FIELDS, FORM_MESSAGES, customerFieldsMarkup } from "../components/customer-fields.js";
 import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
+import { pagerMarkup, createPager } from "../components/pager.js";
+
+// Samme valgmuligheder som i arkivet, men indbakken husker sit eget valg
+const PAGE_SIZES = [15, 25, 50];
+const PAGE_SIZE_KEY = "skj.inbox.pageSize";
 
 // Teksterne til rækkens fem celler, i samme rækkefølge som kolonnerne
 function rowValues(request) {
@@ -51,7 +56,10 @@ function sortValue(request, key) {
 // Bygger hele dashboard-viewet inde i det element routeren giver os
 export async function renderDashboard(app) {
     app.innerHTML = dashboardShell("inbox", `
-        <h1>Forespørgsler</h1>
+        <div class="archive-head">
+            <h1>Forespørgsler</h1>
+            <p class="archive-head__total" hidden></p>
+        </div>
         ${statusMarkup()}
         <input type="search" class="table-search" aria-label="Søg i forespørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
         <div class="table-scroll">
@@ -70,6 +78,7 @@ export async function renderDashboard(app) {
         </table>
         </div>
         <p class="request-table__no-matches" role="status" hidden>Ingen forespørgsler matcher søgningen.</p>
+        ${pagerMarkup({ id: "inbox", label: "Sider i indbakken", sizes: PAGE_SIZES })}
 
         <div class="row-menu" role="menu" aria-label="Handlinger" hidden>
             <button type="button" class="row-menu__item" role="menuitem" data-action="edit">Redigér</button>
@@ -120,7 +129,9 @@ export async function renderDashboard(app) {
     const tableBody = app.querySelector("#request-table-body");
     const searchInput = app.querySelector(".table-search");
     const noMatches = app.querySelector(".request-table__no-matches");
-    const status = statusMessage(app.querySelector("#status"), [searchInput, table]);
+    const total = app.querySelector(".archive-head__total");
+    const pagerNav = app.querySelector(".pager");
+    const status = statusMessage(app.querySelector("#status"), [searchInput, table, pagerNav, total]);
     const EMPTY_TEXT = "Ingen aktive forespørgsler lige nu.";
 
     // Alle rækker med deres forespørgsel, i serverens rækkefølge (nyeste først)
@@ -144,13 +155,18 @@ export async function renderDashboard(app) {
 
         row.remove();
         updateBadge();
+        updateTotal();
 
         if (entries.length === 0) {
             noMatches.hidden = true;
             status.show(EMPTY_TEXT);
         } else {
-            applyControls();
+            applyControls({keepPage: true});
         }
+    }
+
+    function updateTotal() {
+        total.textContent = `${entries.length} i alt`;
     }
 
     async function handleDelete(request, row) {
@@ -169,28 +185,51 @@ export async function renderDashboard(app) {
         rowValues(request).forEach((value, i) => {
             row.cells[i].textContent = value;
         });
-        applyControls();
+        applyControls({keepPage: true});
     }
 
-    // Viser kun de rækker, der matcher søgningen, i den valgte rækkefølge.
+    // De rækker der matcher søgningen, i den valgte rækkefølge. Pageren viser et udsnit af dem.
+    let matching = [];
+
+    // Viser kun rækkerne på den aktuelle side.
     // Rækkerne genbruges (skjules og flyttes), så menuen og pop-upperne stadig peger på dem.
-    function applyControls() {
-        const visible = filterAndSort(entries, {
+    function renderPage(start, end) {
+        const pageEntries = matching.slice(start, end);
+        const pageSet = new Set(pageEntries);
+        for (const entry of entries) {
+            entry.row.hidden = !pageSet.has(entry);
+        }
+
+        // `append` flytter de eksisterende rækker. De synlige ender sidst,
+        // så :last-child (ingen bundkant) rammer den nederste synlige række.
+        tableBody.append(...pageEntries.map(entry => entry.row));
+    }
+
+    const pager = createPager(pagerNav, {
+        sizes: PAGE_SIZES,
+        storageKey: PAGE_SIZE_KEY,
+        scrollTarget: app.querySelector(".dash-main"),
+        onPage: renderPage
+    });
+
+    // Filtrerer og sorterer, og viser så side 1 (ny søgning/sortering)
+    // eller bliver på samme side (keepPage, efter redigering eller sletning).
+    function applyControls({keepPage = false} = {}) {
+        matching = filterAndSort(entries, {
             ...controls,
             searchValues: entry => searchValues(entry.request),
             sortValue: (entry, key) => sortValue(entry.request, key)
         });
 
-        const visibleSet = new Set(visible);
-        for (const entry of entries) {
-            entry.row.hidden = !visibleSet.has(entry);
+        const hasMatches = matching.length > 0;
+        noMatches.hidden = hasMatches;
+        pagerNav.hidden = !hasMatches;
+
+        if (hasMatches) {
+            pager.setTotal(matching.length, {keepPage});
+        } else {
+            renderPage(0, 0);
         }
-
-        // `append` flytter de eksisterende rækker. De synlige ender sidst,
-        // så :last-child (ingen bundkant) rammer den nederste synlige række.
-        tableBody.append(...visible.map(entry => entry.row));
-
-        noMatches.hidden = visible.length > 0;
     }
 
     const rowMenu = setUpRowMenu(app.querySelector(".row-menu"), {
@@ -236,6 +275,8 @@ export async function renderDashboard(app) {
 
         status.showContent();
         updateBadge();
+        updateTotal();
+        applyControls();
 
         setUpSearch(searchInput, query => {
             controls.query = query;
