@@ -53,6 +53,41 @@ function sortValue(request, key) {
     }
 }
 
+// Fanerne i indbakken. Den valgte står i adressen (?vis=ulaeste),
+// så links fra fx oversigten kan åbne en bestemt fane direkte.
+const VIEWS = ["alle", "ulaeste", "laeste"];
+const DEFAULT_VIEW = "alle";
+
+// Læser fanen fra adressen. En ukendt eller manglende værdi giver "alle".
+function viewFromUrl() {
+    const view = new URLSearchParams(window.location.search).get("vis");
+    return VIEWS.includes(view) ? view : DEFAULT_VIEW;
+}
+
+// Skriver fanen i adressen uden et nyt punkt i historikken, så tilbage-knappen forlader indbakken.
+// "alle" fjerner parameteren, så den almindelige adresse stadig er /dashboard.
+function saveViewInUrl(view) {
+    const url = new URL(window.location.href);
+    if (view === DEFAULT_VIEW) {
+        url.searchParams.delete("vis");
+    } else {
+        url.searchParams.set("vis", view);
+    }
+    history.replaceState(null, "", url);
+}
+
+// Om en forespørgsel hører til fanen. "alle" viser alt.
+function matchesView(request, view) {
+    switch (view) {
+        case "ulaeste":
+            return !request.isRead;
+        case "laeste":
+            return request.isRead;
+        default:
+            return true;
+    }
+}
+
 // Bygger hele dashboard-viewet inde i det element routeren giver os
 export async function renderDashboard(app) {
     app.innerHTML = dashboardShell("inbox", `
@@ -62,6 +97,11 @@ export async function renderDashboard(app) {
         </div>
         ${statusMarkup()}
         <input type="search" class="table-search" aria-label="Søg i forespørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
+        <div class="request-tabs" role="group" aria-label="Vis forespørgsler" hidden>
+            <button type="button" class="request-tabs__tab" data-view="alle" aria-pressed="false">Alle <span class="request-tabs__count" data-count="alle"></span></button>
+            <button type="button" class="request-tabs__tab" data-view="ulaeste" aria-pressed="false">Ulæste <span class="request-tabs__count request-tabs__count--unread" data-count="ulaeste"></span></button>
+            <button type="button" class="request-tabs__tab" data-view="laeste" aria-pressed="false">Læste <span class="request-tabs__count" data-count="laeste"></span></button>
+        </div>
         <div class="table-scroll">
         <table class="request-table" hidden>
             <thead>
@@ -131,13 +171,14 @@ export async function renderDashboard(app) {
     const noMatches = app.querySelector(".request-table__no-matches");
     const total = app.querySelector(".archive-head__total");
     const pagerNav = app.querySelector(".pager");
-    const status = statusMessage(app.querySelector("#status"), [searchInput, table, pagerNav, total]);
+    const viewTabs = app.querySelector(".request-tabs");
+    const status = statusMessage(app.querySelector("#status"), [searchInput, viewTabs, table, pagerNav, total]);
     const EMPTY_TEXT = "Ingen aktive forespørgsler lige nu.";
 
     // Alle rækker med deres forespørgsel, i serverens rækkefølge (nyeste først)
     const entries = [];
     // Det brugeren har valgt i søgefeltet og kolonneoverskrifterne
-    const controls = {query: "", sortKey: null, direction: "ascending"};
+    const controls = {query: "", sortKey: null, direction: "ascending", view: viewFromUrl()};
 
     // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
     const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
@@ -212,10 +253,11 @@ export async function renderDashboard(app) {
         onPage: renderPage
     });
 
-    // Filtrerer og sorterer, og viser så side 1 (ny søgning/sortering)
+    // Filtrerer på fane og søgning, sorterer, og viser så side 1 (ny fane/søgning/sortering)
     // eller bliver på samme side (keepPage, efter redigering eller sletning).
     function applyControls({keepPage = false} = {}) {
-        matching = filterAndSort(entries, {
+        const inView = entries.filter(entry => matchesView(entry.request, controls.view));
+        matching = filterAndSort(inView, {
             ...controls,
             searchValues: entry => searchValues(entry.request),
             sortValue: (entry, key) => sortValue(entry.request, key)
@@ -230,6 +272,21 @@ export async function renderDashboard(app) {
         } else {
             renderPage(0, 0);
         }
+    }
+
+    // Markerer den valgte fane. aria-pressed bruges både af skærmlæsere og af CSS'en.
+    function updateViewTabs() {
+        for (const button of viewTabs.querySelectorAll("[data-view]")) {
+            button.setAttribute("aria-pressed", String(button.dataset.view === controls.view));
+        }
+    }
+
+    // Skifter fane: husker valget i adressen og viser side 1 af den nye fane
+    function setView(view) {
+        controls.view = view;
+        saveViewInUrl(view);
+        updateViewTabs();
+        applyControls();
     }
 
     const rowMenu = setUpRowMenu(app.querySelector(".row-menu"), {
@@ -274,6 +331,7 @@ export async function renderDashboard(app) {
         }
 
         status.showContent();
+        updateViewTabs();
         updateBadge();
         updateTotal();
         applyControls();
@@ -287,6 +345,13 @@ export async function renderDashboard(app) {
             controls.sortKey = sortKey;
             controls.direction = direction;
             applyControls();
+        });
+
+        // Én lytter på hele gruppen i stedet for én pr. knap, ligesom sorteringsknapperne
+        viewTabs.addEventListener("click", event => {
+            const button = event.target.closest("button[data-view]");
+            if (!button || button.dataset.view === controls.view) return;
+            setView(button.dataset.view);
         });
 
     } catch (error) {
