@@ -48,7 +48,7 @@ public class RequestService {
         return requestRepository.findById(id);
     }
 
-    // Læst: gemmer hvilken medarbejder der læste den (employeeId må være null, så længe der ikke er login),
+    // Læst: gemmer hvilken medarbejder der læste den (den indloggede, se EmployeeController),
     // og første gang også tidspunktet i dateTimeFirstRead.
     // Ulæst: fjerner medarbejderen og dateTimeFirstRead igen, og employeeId bliver ikke brugt.
     @Transactional

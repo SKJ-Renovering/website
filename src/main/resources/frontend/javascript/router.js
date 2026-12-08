@@ -22,7 +22,7 @@ const routes = [
 ];
 
 // Sti der bruges når ingen rute matcher - forsiden.
-//TODO Skal evt. ændres til login, når Spring security er med. evt aftalt noget andet?
+// (Login styres af serveren: /dashboard uden login sendes videre til /login af Spring Security.)
 const defaultPath = "/";
 
 export function navigateTo(path) {
