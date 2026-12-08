@@ -2,10 +2,12 @@ package com.banditdev.website.controller;
 
 import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
+import com.banditdev.website.config.EmployeeUserDetails;
 import com.banditdev.website.model.Request;
 import com.banditdev.website.service.ArchivedRequestService;
 import com.banditdev.website.service.RequestService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,12 +41,12 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
-    // TODO: employeeId skal komme fra den indloggede medarbejder, når Spring Security er med.
-    // Indtil da kan den sendes med som ?employeeId=, og uden den gemmes null.
+    // Gemmer den indloggede medarbejder som den, der har læst forespørgslen.
+    // Id kommer fra login-sessionen, så man ikke kan sende en anden medarbejders id med.
     @PatchMapping("/requests/{id}/read")
     public ResponseEntity<Void> markRequestAsRead(@PathVariable Long id,
-                                                  @RequestParam(required = false) Long employeeId) {
-        requestService.setReadStatus(id, true, employeeId);
+                                                  @AuthenticationPrincipal EmployeeUserDetails employee) {
+        requestService.setReadStatus(id, true, employee.getEmployeeId());
         return ResponseEntity.noContent().build();
     }
 

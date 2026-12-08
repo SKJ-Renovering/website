@@ -4,7 +4,11 @@ import com.banditdev.website.DTO.OverviewDTO;
 import com.banditdev.website.service.OverviewService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.banditdev.website.config.SecurityConfig;
+import com.banditdev.website.service.EmployeeService;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import com.banditdev.website.exception.InvalidPeriodException;
@@ -18,10 +22,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 // Tester kun web-laget, OverviewService er mocket
 @WebMvcTest(OverviewController.class)
+@Import(SecurityConfig.class)
+@WithMockUser
 class OverviewControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    // SecurityConfig skal bruge EmployeeService (login)
+    @MockitoBean
+    private EmployeeService employeeService;
 
     @MockitoBean
     private OverviewService overviewService;

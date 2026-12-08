@@ -18,6 +18,16 @@ export async function apiFetch(url, { method = "GET", body } = {}) {
     }
 
     const response = await fetch(url, options);
+
+    // Login er udløbet: Spring Security har sendt kaldet videre til login-siden (HTML i stedet for JSON).
+    // Send brugeren til login-siden i stedet for at vise en fejl.
+    if (response.redirected && new URL(response.url).pathname === "/login") {
+        window.location.href = "/login";
+        const error = new Error("Ikke logget ind");
+        error.status = 401;
+        throw error;
+    }
+
     if (!response.ok) {
         const error = new Error("HTTP " + response.status);
         error.status = response.status;

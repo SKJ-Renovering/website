@@ -17,7 +17,11 @@ CREATE TABLE employees (
                            employee_first_name VARCHAR(255) NOT NULL,
                            employee_last_name VARCHAR(255) NOT NULL,
                            employee_phone VARCHAR(255) NOT NULL,
-                           employee_mail VARCHAR(255) NOT NULL UNIQUE
+                           employee_mail VARCHAR(255) NOT NULL UNIQUE,
+                           -- Sættes ved login. NULL = har aldrig logget ind (får ingen påmindelsesmail)
+                           last_login_at DATETIME,
+                           -- Sættes når påmindelsesmailen er sendt, nulstilles ved næste login
+                           last_reminder_sent_at DATETIME
 );
 
 -- Model: Request
@@ -60,10 +64,10 @@ CREATE TABLE archived_requests (
 INSERT INTO employees
 (employee_username, employee_password, employee_first_name, employee_last_name, employee_phone, employee_mail)
 VALUES
-    ('test', '123', 'Test', 'Employee', '12345678', 'test.employee@example.com'),
-    ('alexander', '123', 'Alexander', 'Jensen', '22334455', 'alexander@example.com'),
-    ('david', '123', 'David', 'Nielsen', '33445566', 'david@example.com'),
-    ('tobias', '123', 'Tobias', 'Hansen', '44556677', 'tobias@example.com');
+    ('test', '{noop}123', 'Test', 'Employee', '12345678', 'test.employee@example.com'),
+    ('alexander', '{noop}123', 'Alexander', 'Jensen', '22334455', 'alexander@example.com'),
+    ('david', '{noop}123', 'David', 'Nielsen', '33445566', 'david@example.com'),
+    ('tobias', '{noop}123', 'Tobias', 'Hansen', '44556677', 'tobias@example.com');
 
 -- Aktive forespørgsler (ikke besvaret endnu).
 -- Ulæste: is_read FALSE, last_read_by_employee_id og date_time_first_read er NULL.
