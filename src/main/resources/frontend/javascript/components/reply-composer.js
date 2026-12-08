@@ -13,36 +13,28 @@ import { previewReply, sendReply } from "../utils/api.js";
 import { setupDialogClose, setStatus } from "../utils/dom.js";
 import { loadSetting, saveSetting } from "../utils/storage.js";
 import { dialogHeaderMarkup } from "./request-details.js";
+import { richEditorMarkup, setUpRichEditor } from "./rich-editor.js";
+import { looksLikeHtml, textToHtml } from "../utils/rich-text.js";
 
-// Samme grænser som på serveren (RequestService)
+// Samme grænse som på serveren (RequestService). Beskedens længde tjekkes af serveren.
 const MAX_SUBJECT_LENGTH = 200;
-const MAX_BODY_LENGTH = 10000;
 const DEFAULT_SUBJECT = "Vedr. din forespørgsel til SKJ Renovering";
 const DRAFT_KEY_PREFIX = "skj.replyDraft.";
 
+// Udkastet som HTML til editoren (én <div> pr. linje). Kundens navn indsættes som tekst, ikke HTML.
 function defaultBody(request) {
-    return `Hej ${request.customerFirstName},\n\nTak for din henvendelse.\n\n\n\nMed venlig hilsen\n\nSKJ Renovering`;
+    return textToHtml(`Hej ${request.customerFirstName},\n\nTak for din henvendelse.\n\n\n\nMed venlig hilsen\n\nSKJ Renovering`);
 }
 
 export function replyPanelMarkup() {
     return `
         <form class="form reply-form" autocomplete="off" novalidate>
             <div class="reply-form__fields">
-                <details class="reply-form__original">
-                    <summary>Vis kundens besked</summary>
-                    <p class="request-dialog__body" data-field="original"></p>
-                </details>
-                <div class="form__row">
-                    <label>Til
-                        <input type="email" data-field="to" readonly>
-                    </label>
-                    <label>Emne
-                        <input type="text" name="subject" required maxlength="${MAX_SUBJECT_LENGTH}">
-                    </label>
-                </div>
-                <label>Besked
-                    <textarea name="body" required maxlength="${MAX_BODY_LENGTH}" rows="11"></textarea>
+                <p class="reply-form__to">Til <span class="reply-form__to-address" data-field="to"></span></p>
+                <label>Emne
+                    <input type="text" name="subject" required maxlength="${MAX_SUBJECT_LENGTH}">
                 </label>
+                ${richEditorMarkup({ id: "reply-body", label: "Besked" })}
                 <p class="reply-form__hint">
                     <span>Logo og firmaoplysninger kommer automatisk nederst i mailen.</span>
                     <span data-field="draft-status" aria-live="polite"></span>
@@ -79,7 +71,7 @@ export function replyPreviewMarkup() {
 // Tekst til medarbejderen, når serveren afviser
 function errorText(error) {
     switch (error.status) {
-        case 400: return "Emne og besked skal udfyldes (emnet må højst være 200 tegn).";
+        case 400: return "Emne og besked skal udfyldes. Emnet må højst være 200 tegn og beskeden 10.000 tegn.";
         case 404: return "Forespørgslen findes ikke længere. Luk pop-uppen og genindlæs siden.";
         case 502: return "Svaret blev ikke sendt, fordi mailserveren ikke svarede. Din tekst er gemt, så du kan prøve igen.";
         default: return "Noget gik galt. Din tekst er gemt, så du kan prøve igen.";
@@ -88,12 +80,11 @@ function errorText(error) {
 
 export function setUpReplyComposer(panel, previewDialog, { onSent }) {
     const form = panel.querySelector(".reply-form");
-    const original = form.querySelector('[data-field="original"]');
-    const originalDetails = form.querySelector(".reply-form__original");
     const to = form.querySelector('[data-field="to"]');
     const draftStatus = form.querySelector('[data-field="draft-status"]');
     const formStatus = form.querySelector(".form-status");
-    const formButtons = form.querySelectorAll("button");
+    const formButtons = form.querySelectorAll(".request-dialog__actions button");
+    const editor = setUpRichEditor(form.querySelector(".rich-editor"));
 
     const preview = setUpPreview(previewDialog);
     let current = null; // {request, row}
@@ -104,7 +95,7 @@ export function setUpReplyComposer(panel, previewDialog, { onSent }) {
     }
 
     function readForm() {
-        return { subject: form.elements.subject.value, body: form.elements.body.value };
+        return { subject: form.elements.subject.value, body: editor.getHtml() };
     }
 
     // Kladden gemmes i browseren pr. forespørgsel, så teksten ikke forsvinder, hvis pop-uppen lukkes
@@ -146,6 +137,11 @@ export function setUpReplyComposer(panel, previewDialog, { onSent }) {
     // Både "Forhåndsvis" og "Send svar" viser mailen først. Den sendes først fra forhåndsvisningen.
     async function showPreview() {
         if (!form.reportValidity()) return;
+        if (editor.isEmpty()) {
+            setStatus(formStatus, "Skriv en besked til kunden, før du sender.", "error");
+            editor.focus();
+            return;
+        }
         const reply = readForm();
         saveDraft();
         setBusy(true);
@@ -181,17 +177,17 @@ export function setUpReplyComposer(panel, previewDialog, { onSent }) {
             current = { request, row };
             clearTimeout(draftTimer);
             setStatus(formStatus);
-            originalDetails.open = false;
-            original.textContent = request.requestBody;
-            to.value = request.customerEmail;
+            to.textContent = request.customerEmail;
 
             const draft = loadDraft(request);
             form.elements.subject.value = draft?.subject ?? DEFAULT_SUBJECT;
-            form.elements.body.value = draft?.body ?? defaultBody(request);
+            // Kladder fra før editoren havde formatering er almindelig tekst
+            const draftBody = draft && !looksLikeHtml(draft.body) ? textToHtml(draft.body) : draft?.body;
+            editor.setHtml(draftBody ?? defaultBody(request));
             draftStatus.textContent = draft ? "· Kladde hentet" : "";
         },
         focus() {
-            form.elements.body.focus();
+            editor.focus();
         }
     };
 }

@@ -291,13 +291,27 @@ class RequestServiceTest {
         Request r = request("Anna");
         when(requestRepository.findById(5L)).thenReturn(Optional.of(r));
 
-        requestService.replyToRequest(5L, new ReplyDTO("  Vedr. terrasse  ", "Hej Anna,\n\nTak for din henvendelse.\n"), null);
+        requestService.replyToRequest(5L, new ReplyDTO("  Vedr. terrasse  ",
+                "<div>Hej Anna,</div><div><b>Tak</b> for din henvendelse.</div><script>alert(1)</script>"), null);
 
+        // Det rensede svar er det, der både gemmes og sendes
         ArgumentCaptor<ArchivedRequest> captor = ArgumentCaptor.forClass(ArchivedRequest.class);
         verify(archivedRequestRepository).save(captor.capture());
+        String savedBody = captor.getValue().getReplyBody();
         assertThat(captor.getValue().getReplySubject()).isEqualTo("Vedr. terrasse");
-        assertThat(captor.getValue().getReplyBody()).isEqualTo("Hej Anna,\n\nTak for din henvendelse.");
-        verify(mailService).sendReply(r, "Vedr. terrasse", "Hej Anna,\n\nTak for din henvendelse.");
+        assertThat(savedBody).contains("Hej Anna,", "<b>Tak</b>").doesNotContain("script", "alert");
+        verify(mailService).sendReply(r, "Vedr. terrasse", savedBody);
+    }
+
+    @Test
+    void replyToRequest_onlyEmptyLines_throwsRequired() {
+        when(requestRepository.findById(5L)).thenReturn(Optional.of(request("Anna")));
+
+        InvalidRequestException e = assertThrows(InvalidRequestException.class,
+                () -> requestService.replyToRequest(5L, new ReplyDTO("Emne", "<div><br></div><script>x</script>"), null));
+
+        assertThat(e.getErrors()).containsKey("body");
+        verifyNoInteractions(mailService);
     }
 
     @Test
@@ -335,9 +349,11 @@ class RequestServiceTest {
         Request r = request("Anna");
         when(requestRepository.findById(5L)).thenReturn(Optional.of(r));
         when(mailService.fromLabel()).thenReturn("SKJ Renovering <noreply@example.com>");
-        when(mailService.renderReply(r, "Emne", "Tekst", MailService.LOGO_PREVIEW_URL)).thenReturn("<html>mail</html>");
+        when(mailService.renderReply(r, "Emne", "<div><b>Tekst</b></div>", MailService.LOGO_PREVIEW_URL))
+                .thenReturn("<html>mail</html>");
 
-        ReplyPreviewDTO preview = requestService.previewReply(5L, new ReplyDTO("Emne", "Tekst"));
+        ReplyPreviewDTO preview = requestService.previewReply(5L,
+                new ReplyDTO("Emne", "<div onclick=\"x()\"><b>Tekst</b></div>"));
 
         assertThat(preview.html()).isEqualTo("<html>mail</html>");
         assertThat(preview.to()).isEqualTo("anna@mail.dk");

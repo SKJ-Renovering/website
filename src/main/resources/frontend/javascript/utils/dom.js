@@ -11,9 +11,16 @@ export function setupDialogClose(dialog, { closeSelector = null, canClose = () =
         dialog.querySelectorAll(closeSelector).forEach((button) => button.addEventListener("click", close));
     }
 
-    // Klik på den mørke baggrund uden for pop-uppen
+    // Klik på den mørke baggrund uden for pop-uppen. Både tryk og slip skal ske på baggrunden:
+    // trykker man inde i pop-uppen (fx for at markere tekst) og slipper udenfor, lukker den ikke.
+    let pressedOnBackdrop = false;
+    dialog.addEventListener("pointerdown", (event) => {
+        pressedOnBackdrop = event.target === dialog;
+    });
     dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) close();
+        const releasedOnBackdrop = event.target === dialog;
+        if (pressedOnBackdrop && releasedOnBackdrop) close();
+        pressedOnBackdrop = false;
     });
 
     // Esc

@@ -89,7 +89,8 @@ class MailServiceTest {
 
     @Test
     void sendReply_sendsToCustomerWithReplyToCompanyAndInlineLogo() throws Exception {
-        mailService.sendReply(request("Terrasse"), "Vedr. din terrasse", "Hej Anna,\n\nVi kan komme på tirsdag.");
+        mailService.sendReply(request("Terrasse"), "Vedr. din terrasse",
+                "<div>Hej Anna,</div><div><br></div><div>Vi kan komme på <b>tirsdag</b>.</div>");
 
         MimeMessage message = sentMessage();
         assertThat(message.getRecipients(Message.RecipientType.TO))
@@ -114,10 +115,11 @@ class MailServiceTest {
     }
 
     @Test
-    void renderReply_escapesHtmlAndShowsLogoAndFooter() {
-        String html = mailService.renderReply(request("x"), "Emne", "Hej <b>Anna</b>", "/frontend/images/mail-logo.png");
+    void renderReply_insertsFormattedBodyAndShowsLogoAndFooter() {
+        String html = mailService.renderReply(request("x"), "Emne", "<div>Hej <b>Anna</b></div>",
+                "/frontend/images/mail-logo.png");
 
-        assertThat(html).contains("Hej &lt;b&gt;Anna&lt;/b&gt;")
+        assertThat(html).contains("<div>Hej <b>Anna</b></div>")
                 .contains("src=\"/frontend/images/mail-logo.png\"")
                 .contains("CVR");
     }

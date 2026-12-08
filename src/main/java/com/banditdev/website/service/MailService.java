@@ -74,11 +74,12 @@ public class MailService {
 
     // Bygger svar-mailen som HTML. logoSrc er "cid:..." i den rigtige mail og en almindelig URL i forhåndsvisningen,
     // så forhåndsvisningen viser præcis den samme skabelon som kunden får.
-    public String renderReply(Request request, String subject, String body, String logoSrc) {
+    // bodyHtml skal være renset med ReplyHtml.clean() (det gør RequestService), da skabelonen indsætter den som HTML.
+    public String renderReply(Request request, String subject, String bodyHtml, String logoSrc) {
         Context ctx = new Context();
         ctx.setVariable("request", request);
         ctx.setVariable("subject", subject);
-        ctx.setVariable("body", body);
+        ctx.setVariable("body", bodyHtml);
         ctx.setVariable("company", company);
         ctx.setVariable("logoSrc", logoSrc);
         return templateEngine.process("mail/request-reply", ctx);
@@ -86,8 +87,8 @@ public class MailService {
 
     // Sender svaret med det samme (ikke @Async), så en fejl kan vises for medarbejderen.
     // Kundens svar på mailen går til firmaets mail (Reply-To), ikke til noreply-kontoen.
-    public void sendReply(Request request, String subject, String body) {
-        String html = renderReply(request, subject, body, "cid:" + LOGO_CID);
+    public void sendReply(Request request, String subject, String bodyHtml) {
+        String html = renderReply(request, subject, bodyHtml, "cid:" + LOGO_CID);
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
@@ -97,7 +98,7 @@ public class MailService {
                 helper.setReplyTo(company.email());
             }
             helper.setSubject(subject);
-            helper.setText(plainTextReply(body), html); // tekstudgave til mailprogrammer uden HTML
+            helper.setText(plainTextReply(bodyHtml), html); // tekstudgave til mailprogrammer uden HTML
             helper.addInline(LOGO_CID, new ClassPathResource(LOGO_CLASSPATH), "image/png"); // skal komme efter setText
             mailSender.send(message);
         } catch (MessagingException | MailException | java.io.UnsupportedEncodingException e) {
@@ -105,8 +106,8 @@ public class MailService {
         }
     }
 
-    private String plainTextReply(String body) {
-        return body + "\n\n--\n" + company.name() + "\n" + company.address()
+    private String plainTextReply(String bodyHtml) {
+        return ReplyHtml.toPlainText(bodyHtml) + "\n\n--\n" + company.name() + "\n" + company.address()
                 + "\nTlf: " + company.phone() + " · " + company.email()
                 + "\nCVR: " + company.cvr();
     }

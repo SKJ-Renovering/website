@@ -22,10 +22,11 @@
                               th:text="${company.name}">SKJ Renovering</span>
                     </td>
                 </tr>
-                <!--/* Medarbejderens tekst. th:text escaper HTML, og pre-wrap bevarer linjeskift. */-->
+                <!--/* Medarbejderens tekst som HTML (fed, kursiv, lister, links). body er ALTID renset af
+                     ReplyHtml.clean() i RequestService, før den kommer hertil - derfor er th:utext sikker her. */-->
                 <tr>
                     <td style="padding:32px;font-family:Inter,Arial,sans-serif;color:#1E3D2F;font-size:15px;line-height:1.6;">
-                        <div style="white-space:pre-wrap;" th:text="${body}">Hej ...</div>
+                        <div th:utext="${body}">Hej ...</div>
 
                         <div th:replace="~{mail/fragments/company-footer :: footer}"></div>
                     </td>

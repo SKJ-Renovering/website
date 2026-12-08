@@ -127,7 +127,10 @@ public class RequestService {
     // ---- Svar til kunden ----
 
     static final int MAX_REPLY_SUBJECT_LENGTH = 200;
+    // Grænsen for den synlige tekst i svaret
     static final int MAX_REPLY_BODY_LENGTH = 10_000;
+    // Grænsen for HTML'en inkl. tags, så den altid kan være i reply_body (TEXT, 65.535 bytes i MySQL)
+    static final int MAX_REPLY_HTML_LENGTH = 15_000;
 
     // Viser mailen præcis som den bliver sendt (samme skabelon), uden at sende eller gemme noget
     @Transactional(readOnly = true)
@@ -157,13 +160,15 @@ public class RequestService {
         mailService.sendReply(request, reply.subject(), reply.body()); // sidst, så en fejl ruller arkiveringen tilbage
     }
 
-    // Returnerer emne og tekst renset for tomme kanter. Linjeskift inde i teksten bevares.
+    // Returnerer emnet uden tomme kanter og svaret som renset HTML (se ReplyHtml).
+    // Det rensede svar er det, der vises, sendes og gemmes. Browserens HTML bruges aldrig direkte.
     private ReplyDTO validateReply(ReplyDTO dto) {
         if (dto == null) {
             throw new InvalidRequestException(Map.of("request", "Request body is missing"));
         }
         String subject = trimOrNull(dto.subject());
-        String body = dto.body() == null || dto.body().isBlank() ? null : dto.body().strip();
+        String body = ReplyHtml.clean(dto.body());
+        String visibleText = ReplyHtml.visibleText(body);
 
         Map<String, String> errors = new LinkedHashMap<>();
         if (subject == null) {
@@ -171,9 +176,9 @@ public class RequestService {
         } else if (subject.length() > MAX_REPLY_SUBJECT_LENGTH) {
             errors.put("subject", "Must be at most " + MAX_REPLY_SUBJECT_LENGTH + " characters");
         }
-        if (body == null) {
+        if (visibleText.isEmpty()) {
             errors.put("body", "This field is required");
-        } else if (body.length() > MAX_REPLY_BODY_LENGTH) {
+        } else if (visibleText.length() > MAX_REPLY_BODY_LENGTH || body.length() > MAX_REPLY_HTML_LENGTH) {
             errors.put("body", "Must be at most " + MAX_REPLY_BODY_LENGTH + " characters");
         }
         if (!errors.isEmpty()) {

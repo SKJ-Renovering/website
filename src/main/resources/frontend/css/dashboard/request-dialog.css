@@ -341,32 +341,171 @@
     gap: 0.9rem;
 }
 
-.reply-form input[readonly] {
-    background: var(--color-stone-light);
-    color: var(--color-slate);
-}
-
-.reply-form textarea {
-    min-height: 240px;
-    line-height: 1.6;
-}
-
-.reply-form__original summary {
-    width: fit-content;
-    color: var(--color-forest);
+/* "Til kunde@mail.dk" på én linje, med adressen i en lille boks */
+.reply-form__to {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 15px;
     font-weight: 500;
+}
+
+/* Sand: lysere end værktøjslinjen i editoren (Lys sten), så de ikke flyder sammen */
+.reply-form__to-address {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-sm);
+    background: var(--color-sand);
+    color: var(--color-moss);
+    font-weight: 400;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Tekst-editoren (components/rich-editor.js) ---------- */
+.rich-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Ser ud som de andre feltnavne i formularen (form.css) */
+.rich-editor__label {
+    width: fit-content;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: default;
+}
+
+.rich-editor__box {
+    border: 1px solid var(--color-stone);
+    background: var(--color-surface);
+}
+
+.rich-editor__box:focus-within {
+    border-color: var(--color-forest);
+}
+
+.rich-editor__toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 4px 6px;
+    background: var(--color-stone-light);
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.rich-editor__tool {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-moss);
+    font: 500 1rem var(--font-body);
     cursor: pointer;
 }
 
-.reply-form__original summary:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: 2px;
+.rich-editor__tool:hover {
+    background: var(--color-surface);
+    border-color: var(--color-stone);
 }
 
-.reply-form__original .request-dialog__body {
-    margin-top: 0.6rem;
-    max-height: 200px;
-    overflow: auto;
+.rich-editor__tool[aria-pressed="true"] {
+    background: var(--color-mint);
+    border-color: var(--color-light-green);
+}
+
+.rich-editor__tool:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.rich-editor__separator {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--color-stone);
+}
+
+/* Feltet til link-adressen, under værktøjslinjen */
+.rich-editor__link {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-stone);
+    background: var(--color-sand);
+    font-size: 0.9rem;
+}
+
+.rich-editor__link[hidden] {
+    display: none;
+}
+
+.rich-editor__link label {
+    display: inline;
+    font-size: 0.9rem;
+}
+
+.rich-editor__link input {
+    flex: 1 1 220px;
+    width: auto;
+    padding: 8px 10px;
+}
+
+.rich-editor__link .request-dialog__button {
+    min-height: 38px;
+}
+
+.rich-editor__link-error {
+    flex-basis: 100%;
+    color: var(--color-danger);
+}
+
+.rich-editor__link-error:empty {
+    display: none;
+}
+
+.rich-editor__content {
+    min-height: 240px;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding: 12px 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.rich-editor__content:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+}
+
+/* Lister og links ser ud som i den sendte mail */
+.rich-editor__content ul,
+.rich-editor__content ol,
+.request-dialog__body--rich ul,
+.request-dialog__body--rich ol {
+    margin: 0.25rem 0;
+    padding-left: 1.5rem;
+}
+
+.rich-editor__content a,
+.request-dialog__body--rich a {
+    color: var(--color-forest);
+}
+
+/* Formateret svar i arkivet: linjerne er <div>'er, så linjeskift i HTML-koden skal ikke vises */
+.request-dialog__body--rich {
+    white-space: normal;
 }
 
 .reply-form__hint {

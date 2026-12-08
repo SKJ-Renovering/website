@@ -9,6 +9,7 @@ import { dashboardShell, setInboxBadge } from "../components/dashboard-rail.js";
 import { ICONS } from "../components/icons.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
+import { looksLikeHtml, sanitizeRichText } from "../utils/rich-text.js";
 
 const PAGE_SIZES = [15, 25, 50];
 const PAGE_SIZE_KEY = "skj.archive.pageSize";
@@ -233,7 +234,14 @@ function setUpArchiveDialog(dialog) {
             // Svaret der blev sendt fra indbakken. Ældre arkiverede forespørgsler har intet gemt svar.
             replySection.hidden = !archived.replyBody;
             replySubject.textContent = archived.replySubject ?? "";
-            replyBody.textContent = archived.replyBody ?? "";
+            // Svar med formatering er HTML (renset på serveren og igen her). Ældre svar er almindelig tekst.
+            const isHtml = looksLikeHtml(archived.replyBody);
+            replyBody.classList.toggle("request-dialog__body--rich", isHtml);
+            if (isHtml) {
+                replyBody.innerHTML = sanitizeRichText(archived.replyBody);
+            } else {
+                replyBody.textContent = archived.replyBody ?? "";
+            }
 
             dialog.showModal();
         }
