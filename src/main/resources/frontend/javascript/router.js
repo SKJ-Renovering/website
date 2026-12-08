@@ -6,6 +6,7 @@ import { renderOverview } from "./views/overview.js";
 import { renderFaq } from "./views/faq.js";
 import { renderAbout } from "./views/about.js";
 import { renderProjects } from "./views/projects.js";
+import { renderLogin } from "./views/login.js";
 import { destroySliders } from "./components/slider.js";
 
 // Alle sider skal have en rute her
@@ -16,13 +17,15 @@ const routes = [
     { path: "/projekter", view: renderProjects, title: "Projekter" },
     { path: "/faq", view: renderFaq, title: "FAQ" },
     { path: "/kontakt", view: renderContact, title: "Kontakt" },
+    { path: "/login", view: renderLogin, title: "Log ind" },
     { path: "/dashboard", view: renderDashboard, title: "Dashboard" },
     { path: "/dashboard/oversigt", view: renderOverview, title: "Oversigt" },
     { path: "/dashboard/arkiv", view: renderArchive, title: "Arkiv" },
 ];
 
 // Sti der bruges når ingen rute matcher - forsiden.
-// (Login styres af serveren: /dashboard uden login sendes videre til /login af Spring Security.)
+// (Login styres af serveren: /dashboard uden login sendes videre til /login af Spring Security,
+// som viser vores egen login-side, views/login.js.)
 const defaultPath = "/";
 
 export function navigateTo(path) {
