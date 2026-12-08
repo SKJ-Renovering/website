@@ -45,6 +45,16 @@
     border-radius: var(--radius-md);
 }
 
+/* Skraldespanden er rød ligesom "Slet" i rækkemenuen */
+.request-dialog__delete {
+    color: var(--color-danger);
+}
+
+.request-dialog__delete:hover,
+.request-dialog__delete:focus-visible {
+    background: var(--color-danger-bg);
+}
+
 /* ---------- Tidslinje: modtaget, læst, besvaret ---------- */
 .archive-timeline {
     position: relative;

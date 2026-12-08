@@ -89,6 +89,7 @@ export async function renderDashboard(app) {
             ${dialogHeaderMarkup({
                 titleId: "request-dialog-title",
                 actions: `<button type="button" class="icon-button request-dialog__edit" data-action="edit" aria-label="Redigér forespørgsel" title="Redigér">${ICONS.edit()}</button>`
+                    + `<button type="button" class="icon-button request-dialog__delete" data-action="delete" aria-label="Slet forespørgsel" title="Slet">${ICONS.trash()}</button>`
             })}
             <ol class="archive-timeline archive-timeline--centered">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
@@ -141,7 +142,7 @@ export async function renderDashboard(app) {
 
     // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
     const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
-    const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateBadge, editRequest);
+    const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateBadge, editRequest, handleDelete);
     const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
     function editRequest(request, row) {
@@ -169,15 +170,18 @@ export async function renderDashboard(app) {
         total.textContent = `${entries.length} i alt`;
     }
 
+    // Returnerer true, hvis forespørgslen blev slettet (så pop-uppen ved, om den skal lukke)
     async function handleDelete(request, row) {
         if (!confirm("Er du sikker på, at du vil slette denne forespørgsel?")) {
-            return;
+            return false;
         }
         try {
             await deleteRequest(request.requestId);
             removeRow(row);
+            return true;
         } catch (error) {
             console.error(error);
+            return false;
         }
     }
 
@@ -372,7 +376,7 @@ function setUpRowMenu(menu, {onEdit, onDelete}) {
 }
 
 // Pop-up der viser én request. Åbning markerer den som læst.
-function setUpDetailDialog(dialog, onReadStatusChange, onEdit) {
+function setUpDetailDialog(dialog, onReadStatusChange, onEdit, onDelete) {
     const title = dialog.querySelector("#request-dialog-title");
     const meta = dialog.querySelector(".request-dialog__meta");
     const emailLink = dialog.querySelector('[data-field="email"]');
@@ -419,6 +423,14 @@ function setUpDetailDialog(dialog, onReadStatusChange, onEdit) {
         const {request, row} = current;
         dialog.close();
         onEdit(request, row);
+    });
+
+    // Pop-uppen bliver åben, hvis man fortryder eller sletningen fejler
+    dialog.querySelector('[data-action="delete"]').addEventListener("click", async () => {
+        const {request, row} = current;
+        if (await onDelete(request, row)) {
+            dialog.close();
+        }
     });
 
     setupDialogClose(dialog, { closeSelector: ".request-dialog__close" });
