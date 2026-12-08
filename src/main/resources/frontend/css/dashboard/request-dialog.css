@@ -271,14 +271,14 @@
 }
 
 /* ---------- Faner: "Forespørgsel" og "Skriv svar" (views/dashboard.js) ---------- */
-.inbox-tabs {
+.request-tabs {
     display: flex;
     gap: 0.25rem;
     padding: 0 1.75rem;
     border-bottom: 1px solid var(--color-stone);
 }
 
-.inbox-tabs__tab {
+.request-tabs__tab {
     min-height: 44px;
     padding: 0 1rem;
     margin-bottom: -1px; /* understregningen ligger oven på fanebjælkens streg */
@@ -290,17 +290,17 @@
     cursor: pointer;
 }
 
-.inbox-tabs__tab:hover {
+.request-tabs__tab:hover {
     color: var(--color-moss);
 }
 
-.inbox-tabs__tab[aria-selected="true"] {
+.request-tabs__tab[aria-selected="true"] {
     border-bottom-color: var(--color-forest);
     color: var(--color-moss);
     font-weight: 600;
 }
 
-.inbox-tabs__tab:focus-visible {
+.request-tabs__tab:focus-visible {
     outline: var(--focus-ring);
     outline-offset: -2px;
 }
