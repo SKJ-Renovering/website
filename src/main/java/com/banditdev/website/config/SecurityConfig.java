@@ -21,9 +21,11 @@ public class SecurityConfig {
                         .anyRequest().permitAll())
                 // Login slår medarbejderen op via EmployeeService.loadUserByUsername
                 .userDetailsService(employeeService)
-                // Bruger Springs indbyggede login-side på /login, indtil vi har vores egen.
-                // TODO: .loginPage("/login") når login-viewet i frontend er lavet.
+                // Vores egen login-side (frontend/javascript/views/login.js) på GET /login.
+                // Formularen POST'er til /login, som Spring Security selv håndterer.
+                // Forkert login sendes til /login?error.
                 .formLogin(form -> form
+                        .loginPage("/login")
                         // Efter login: gem tidspunktet (til påmindelsesmailen) og send videre til dashboardet
                         .successHandler((request, response, authentication) -> {
                             EmployeeUserDetails employee = (EmployeeUserDetails) authentication.getPrincipal();
