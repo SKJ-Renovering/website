@@ -113,7 +113,7 @@ export async function renderDashboard(app) {
         <input type="search" class="table-search" aria-label="Søg i forespørgsler" placeholder="Søg på navn, e-mail, telefon ..." hidden>
         <div class="request-tabs" role="group" aria-label="Vis forespørgsler" hidden>
             <button type="button" class="request-tabs__tab" data-view="alle" aria-pressed="false">Alle <span class="request-tabs__count" data-count="alle"></span></button>
-            <button type="button" class="request-tabs__tab" data-view="ulaeste" aria-pressed="false">Ulæste <span class="request-tabs__count request-tabs__count--unread" data-count="ulaeste"></span></button>
+            <button type="button" class="request-tabs__tab" data-view="ulaeste" aria-pressed="false">Ulæste <span class="request-tabs__count" data-count="ulaeste"></span></button>
             <button type="button" class="request-tabs__tab" data-view="laeste" aria-pressed="false">Læste <span class="request-tabs__count" data-count="laeste"></span></button>
         </div>
         <div class="table-scroll">
@@ -215,6 +215,7 @@ export async function renderDashboard(app) {
         for (const span of viewTabs.querySelectorAll("[data-count]")) {
             span.textContent = counts[span.dataset.count];
         }
+        viewTabs.querySelector('[data-count="ulaeste"]').classList.toggle("request-tabs__count--unread", unread > 0);
         setInboxBadge(app, unread);
     }
 
@@ -322,7 +323,7 @@ export async function renderDashboard(app) {
         const tabIsEmpty = isEmpty && query === "";
 
         emptyTab.hidden = !tabIsEmpty;
-        table.hidden = tabIsEmpty;
+        table.hidden = isEmpty;
         noMatches.hidden = !(isEmpty && query !== "");
 
         if (tabIsEmpty) {
