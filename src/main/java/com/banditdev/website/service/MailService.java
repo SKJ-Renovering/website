@@ -1,12 +1,14 @@
 package com.banditdev.website.service;
 
 import com.banditdev.website.config.CompanyProperties;
+import com.banditdev.website.exception.MailDeliveryException;
 import com.banditdev.website.model.Request;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -56,6 +58,57 @@ public class MailService {
 
         String html = templateEngine.process("mail/login-reminder", ctx);
         send(employee.getEmployeeMail(), "Du har " + unreadCount + " ulæste henvendelser - " + company.name(), html);
+    }
+
+    // ---- Svar til kunden fra indbakken ----
+
+    // Logoet i bunden af svar-mails. Samme fil bruges i mailen (vedhæftet inline) og i forhåndsvisningen.
+    static final String LOGO_CID = "skj-logo";
+    private static final String LOGO_CLASSPATH = "frontend/images/mail-logo.png";
+    public static final String LOGO_PREVIEW_URL = "/frontend/images/mail-logo.png";
+
+    // Afsenderen som den står i mailen, fx "SKJ Renovering <noreply@...>"
+    public String fromLabel() {
+        return company.name() + " <" + fromAddress + ">";
+    }
+
+    // Bygger svar-mailen som HTML. logoSrc er "cid:..." i den rigtige mail og en almindelig URL i forhåndsvisningen,
+    // så forhåndsvisningen viser præcis den samme skabelon som kunden får.
+    public String renderReply(Request request, String subject, String body, String logoSrc) {
+        Context ctx = new Context();
+        ctx.setVariable("request", request);
+        ctx.setVariable("subject", subject);
+        ctx.setVariable("body", body);
+        ctx.setVariable("company", company);
+        ctx.setVariable("logoSrc", logoSrc);
+        return templateEngine.process("mail/request-reply", ctx);
+    }
+
+    // Sender svaret med det samme (ikke @Async), så en fejl kan vises for medarbejderen.
+    // Kundens svar på mailen går til firmaets mail (Reply-To), ikke til noreply-kontoen.
+    public void sendReply(Request request, String subject, String body) {
+        String html = renderReply(request, subject, body, "cid:" + LOGO_CID);
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            helper.setFrom(fromAddress, company.name());
+            helper.setTo(request.getCustomerEmail());
+            if (company.email() != null && !company.email().isBlank()) {
+                helper.setReplyTo(company.email());
+            }
+            helper.setSubject(subject);
+            helper.setText(plainTextReply(body), html); // tekstudgave til mailprogrammer uden HTML
+            helper.addInline(LOGO_CID, new ClassPathResource(LOGO_CLASSPATH), "image/png"); // skal komme efter setText
+            mailSender.send(message);
+        } catch (MessagingException | MailException | java.io.UnsupportedEncodingException e) {
+            throw new MailDeliveryException("Kunne ikke sende svar på forespørgsel #" + request.getRequestId(), e);
+        }
+    }
+
+    private String plainTextReply(String body) {
+        return body + "\n\n--\n" + company.name() + "\n" + company.address()
+                + "\nTlf: " + company.phone() + " · " + company.email()
+                + "\nCVR: " + company.cvr();
     }
 
     private void send(String to, String subject, String html) {

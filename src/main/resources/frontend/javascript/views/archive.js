@@ -76,7 +76,7 @@ export async function renderArchive(app) {
 
         <dialog class="dialog request-dialog request-dialog--archive" aria-labelledby="archive-dialog-title">
             ${dialogHeaderMarkup({ titleId: "archive-dialog-title" })}
-            <ol class="archive-timeline">
+            <ol class="archive-timeline archive-timeline--centered">
                 <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
                 <li data-step="first-read"><span class="archive-timeline__label">Læst første gang</span><span data-field="first-read"></span></li>
                 <li><span class="archive-timeline__label">Besvaret og arkiveret</span><span data-field="replied"></span></li>
@@ -89,7 +89,12 @@ export async function renderArchive(app) {
             </dl>
             <section class="request-dialog__message" aria-labelledby="archive-dialog-message-title">
                 <h3 id="archive-dialog-message-title">Besked fra kunden</h3>
-                <p class="request-dialog__body"></p>
+                <p class="request-dialog__body" data-field="body"></p>
+            </section>
+            <section class="request-dialog__message request-dialog__reply" aria-labelledby="archive-dialog-reply-title" hidden>
+                <h3 id="archive-dialog-reply-title">Vores svar</h3>
+                <p class="request-dialog__reply-subject" data-field="reply-subject"></p>
+                <p class="request-dialog__body" data-field="reply-body"></p>
             </section>
             <div class="request-dialog__actions request-dialog__actions--archive">
                 <span class="read-only-note">${ICONS.lock()}Arkiverede forespørgsler kan ikke redigeres.</span>
@@ -177,7 +182,10 @@ function setUpArchiveDialog(dialog) {
     const phone = dialog.querySelector('[data-field="phone"]');
     const replyTime = dialog.querySelector('[data-field="reply-time"]');
     const employee = dialog.querySelector('[data-field="employee"]');
-    const body = dialog.querySelector(".request-dialog__body");
+    const body = dialog.querySelector('[data-field="body"]');
+    const replySection = dialog.querySelector(".request-dialog__reply");
+    const replySubject = dialog.querySelector('[data-field="reply-subject"]');
+    const replyBody = dialog.querySelector('[data-field="reply-body"]');
     const copyButton = dialog.querySelector('[data-action="copy"]');
 
     let current = null;
@@ -221,6 +229,11 @@ function setUpArchiveDialog(dialog) {
             replyTime.textContent = replyDaysText(replyDays(archived.dateTimeReceived, archived.dateTimeReplied));
             employee.textContent = archived.employeeName ?? "Ukendt";
             body.textContent = archived.requestBody;
+
+            // Svaret der blev sendt fra indbakken. Ældre arkiverede forespørgsler har intet gemt svar.
+            replySection.hidden = !archived.replyBody;
+            replySubject.textContent = archived.replySubject ?? "";
+            replyBody.textContent = archived.replyBody ?? "";
 
             dialog.showModal();
         }

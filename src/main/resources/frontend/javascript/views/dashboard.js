@@ -6,6 +6,7 @@ import { ICONS } from "../components/icons.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { CUSTOMER_FIELDS, FORM_MESSAGES, customerFieldsMarkup } from "../components/customer-fields.js";
 import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
+import { replyPanelMarkup, replyPreviewMarkup, setUpReplyComposer } from "../components/reply-composer.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
 
 // Samme valgmuligheder som i arkivet, men indbakken husker sit eget valg
@@ -91,25 +92,42 @@ export async function renderDashboard(app) {
                 actions: `<button type="button" class="icon-button request-dialog__edit" data-action="edit" aria-label="Redigér forespørgsel" title="Redigér">${ICONS.edit()}</button>`
                     + `<button type="button" class="icon-button request-dialog__delete" data-action="delete" aria-label="Slet forespørgsel" title="Slet">${ICONS.trash()}</button>`
             })}
-            <ol class="archive-timeline archive-timeline--centered">
-                <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
-                <li data-step="first-read"><span class="archive-timeline__label">Læst første gang</span><span data-field="first-read"></span></li>
-                <li class="archive-timeline__step--missing"><span class="archive-timeline__label">Besvaret</span><span>Ikke besvaret endnu</span></li>
-            </ol>
-            <dl class="request-dialog__details">
-                <div><dt>E-mail</dt><dd><a data-field="email"></a></dd></div>
-                <div><dt>Telefon</dt><dd data-field="phone"></dd></div>
-                <div><dt>Forespørgsels-ID</dt><dd data-field="id"></dd></div>
-            </dl>
-            <section class="request-dialog__message" aria-labelledby="request-dialog-message-title">
-                <h3 id="request-dialog-message-title">Besked fra kunden</h3>
-                <p class="request-dialog__body"></p>
-            </section>
-            <div class="request-dialog__actions">
-                <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="unread">Markér som ulæst</button>
-                <a class="request-dialog__button request-dialog__button--primary" data-action="reply">Svar via e-mail</a>
+            <div class="request-tabs" role="tablist" aria-label="Visning">
+                <button type="button" class="request-tabs__tab" role="tab" id="request-tab-details" aria-controls="request-panel-details" aria-selected="true" data-tab="details">Forespørgsel</button>
+                <button type="button" class="request-tabs__tab" role="tab" id="request-tab-reply" aria-controls="request-panel-reply" aria-selected="false" tabindex="-1" data-tab="reply">Skriv svar</button>
+            </div>
+            <div class="request-tabs__panel" role="tabpanel" id="request-panel-details" aria-labelledby="request-tab-details">
+                <ol class="archive-timeline archive-timeline--centered">
+                    <li><span class="archive-timeline__label">Modtaget</span><span data-field="received"></span></li>
+                    <li data-step="first-read"><span class="archive-timeline__label">Læst første gang</span><span data-field="first-read"></span></li>
+                    <li class="archive-timeline__step--missing"><span class="archive-timeline__label">Besvaret</span><span>Ikke besvaret endnu</span></li>
+                </ol>
+                <dl class="request-dialog__details">
+                    <div><dt>E-mail</dt><dd><a data-field="email"></a></dd></div>
+                    <div><dt>Telefon</dt><dd data-field="phone"></dd></div>
+                    <div><dt>Forespørgsels-ID</dt><dd data-field="id"></dd></div>
+                </dl>
+                <section class="request-dialog__message" aria-labelledby="request-dialog-message-title">
+                    <h3 id="request-dialog-message-title">Besked fra kunden</h3>
+                    <p class="request-dialog__body"></p>
+                </section>
+                <div class="request-dialog__actions">
+                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="unread">Markér som ulæst</button>
+                    <button type="button" class="request-dialog__button request-dialog__button--primary" data-action="reply">Skriv svar</button>
+                </div>
+            </div>
+            <div class="request-tabs__panel" role="tabpanel" id="request-panel-reply" aria-labelledby="request-tab-reply" hidden>
+                ${replyPanelMarkup()}
             </div>
         </dialog>
+
+        ${replyPreviewMarkup()}
+
+        <div class="toast" role="status" hidden>
+            <span class="toast__text"></span>
+            <a href="/dashboard/arkiv" data-link class="toast__link">Se i arkivet</a>
+            <button type="button" class="toast__close" aria-label="Luk besked">${ICONS.close(16)}</button>
+        </div>
 
         <dialog class="dialog request-dialog edit-dialog" aria-labelledby="edit-dialog-title">
             ${dialogHeaderMarkup({ titleId: "edit-dialog-title", title: "Redigér forespørgsel" })}
@@ -142,7 +160,18 @@ export async function renderDashboard(app) {
 
     // Tallet på Indbakke i skinnen følger de ulæste rækker i tabellen
     const updateBadge = () => setInboxBadge(app, tableBody.querySelectorAll("tr.unread").length);
-    const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), updateBadge, editRequest, handleDelete);
+    const toast = setUpToast(app.querySelector(".toast"));
+    const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), {
+        onReadStatusChange: updateBadge,
+        onEdit: editRequest,
+        onDelete: handleDelete,
+        previewDialog: app.querySelector(".reply-preview"),
+        // Svaret er sendt og forespørgslen arkiveret på serveren: fjern rækken og sig det
+        onReplySent(request, row) {
+            removeRow(row);
+            toast.show(`Svar sendt til ${fullName(request)}. Forespørgslen er flyttet til Arkiv.`);
+        }
+    });
     const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
     function editRequest(request, row) {
@@ -375,21 +404,34 @@ function setUpRowMenu(menu, {onEdit, onDelete}) {
     };
 }
 
-// Pop-up der viser én request. Åbning markerer den som læst.
-function setUpDetailDialog(dialog, onReadStatusChange, onEdit, onDelete) {
+// Pop-up der viser én request, med fanerne "Forespørgsel" og "Skriv svar". Åbning markerer den som læst.
+function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previewDialog, onReplySent}) {
+    const details = dialog.querySelector("#request-panel-details");
     const title = dialog.querySelector("#request-dialog-title");
     const meta = dialog.querySelector(".request-dialog__meta");
-    const emailLink = dialog.querySelector('[data-field="email"]');
-    const phone = dialog.querySelector('[data-field="phone"]');
-    const received = dialog.querySelector('[data-field="received"]');
-    const firstRead = dialog.querySelector('[data-field="first-read"]');
-    const firstReadStep = dialog.querySelector('[data-step="first-read"]');
-    const id = dialog.querySelector('[data-field="id"]');
-    const body = dialog.querySelector(".request-dialog__body");
-    const replyLink = dialog.querySelector('[data-action="reply"]');
-    const unreadButton = dialog.querySelector('[data-action="unread"]');
+    const emailLink = details.querySelector('[data-field="email"]');
+    const phone = details.querySelector('[data-field="phone"]');
+    const received = details.querySelector('[data-field="received"]');
+    const firstRead = details.querySelector('[data-field="first-read"]');
+    const firstReadStep = details.querySelector('[data-step="first-read"]');
+    const id = details.querySelector('[data-field="id"]');
+    const body = details.querySelector(".request-dialog__body");
+    const unreadButton = details.querySelector('[data-action="unread"]');
 
     let current = null;
+
+    const tabs = setUpTabs(dialog.querySelector(".request-tabs"));
+    const composer = setUpReplyComposer(dialog.querySelector("#request-panel-reply"), previewDialog, {
+        onSent(request, row) {
+            dialog.close();
+            onReplySent(request, row);
+        }
+    });
+
+    details.querySelector('[data-action="reply"]').addEventListener("click", () => {
+        tabs.select("reply");
+        composer.focus();
+    });
 
     function updateMeta() {
         const readText = current.request.isRead ? "Læst" : "Ulæst";
@@ -458,8 +500,8 @@ function setUpDetailDialog(dialog, onReadStatusChange, onEdit, onDelete) {
             id.textContent = "#" + request.requestId;
             body.textContent = request.requestBody;
 
-            const subject = encodeURIComponent("Vedr. din forespørgsel til SKJ Renovering");
-            replyLink.href = `mailto:${encodeURIComponent(request.customerEmail)}?subject=${subject}`;
+            composer.load(request, row);
+            tabs.select("details"); // starter altid på selve forespørgslen
 
             dialog.showModal();
             dialog.focus();
@@ -553,6 +595,60 @@ function setUpEditDialog(dialog, onSaved, onGone) {
 
             dialog.showModal();
             dialog.focus();
+        }
+    };
+}
+
+// Fanerne i pop-uppen. Klik eller piletaster skifter fane; kun den valgte fane kan nås med Tab.
+function setUpTabs(tablist) {
+    const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+
+    function select(name) {
+        for (const tab of tabs) {
+            const selected = tab.dataset.tab === name;
+            tab.setAttribute("aria-selected", String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+        }
+    }
+
+    tablist.addEventListener("click", (event) => {
+        const tab = event.target.closest('[role="tab"]');
+        if (tab) select(tab.dataset.tab);
+    });
+
+    tablist.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const index = tabs.indexOf(document.activeElement);
+        const step = event.key === "ArrowRight" ? 1 : -1;
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        select(next.dataset.tab);
+        next.focus();
+    });
+
+    return { select };
+}
+
+// Kort besked nederst til højre, fx "Svar sendt". Forsvinder af sig selv efter nogle sekunder.
+function setUpToast(toast) {
+    const text = toast.querySelector(".toast__text");
+    let timer = null;
+
+    const hide = () => {
+        clearTimeout(timer);
+        toast.hidden = true;
+    };
+
+    toast.querySelector(".toast__close").addEventListener("click", hide);
+    toast.querySelector(".toast__link").addEventListener("click", hide);
+
+    return {
+        show(message) {
+            text.textContent = message;
+            toast.hidden = false;
+            clearTimeout(timer);
+            timer = setTimeout(hide, 8000);
         }
     };
 }

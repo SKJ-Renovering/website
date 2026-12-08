@@ -298,3 +298,193 @@
         background: repeating-linear-gradient(to bottom, var(--color-stone) 0 6px, transparent 6px 11px);
     }
 }
+
+/* ---------- Faner: "Forespørgsel" og "Skriv svar" (views/dashboard.js) ---------- */
+.request-tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0 1.75rem;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.request-tabs__tab {
+    min-height: 44px;
+    padding: 0 1rem;
+    margin-bottom: -1px; /* understregningen ligger oven på fanebjælkens streg */
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--color-slate);
+    font: 500 0.95rem var(--font-body);
+    cursor: pointer;
+}
+
+.request-tabs__tab:hover {
+    color: var(--color-moss);
+}
+
+.request-tabs__tab[aria-selected="true"] {
+    border-bottom-color: var(--color-forest);
+    color: var(--color-moss);
+    font-weight: 600;
+}
+
+.request-tabs__tab:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+}
+
+/* ---------- "Skriv svar" (components/reply-composer.js; felterne styles af form.css) ---------- */
+.reply-form__fields {
+    padding: 1rem 1.75rem;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.reply-form input[readonly] {
+    background: var(--color-stone-light);
+    color: var(--color-slate);
+}
+
+.reply-form textarea {
+    min-height: 240px;
+    line-height: 1.6;
+}
+
+.reply-form__original summary {
+    width: fit-content;
+    color: var(--color-forest);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.reply-form__original summary:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.reply-form__original .request-dialog__body {
+    margin-top: 0.6rem;
+    max-height: 200px;
+    overflow: auto;
+}
+
+.reply-form__hint {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    color: var(--color-slate);
+    font-size: 0.85rem;
+}
+
+.reply-form .form-status:empty,
+.reply-preview .form-status:empty {
+    display: none;
+}
+
+.reply-form .form-status,
+.reply-preview .form-status {
+    margin: 0;
+}
+
+.request-dialog__button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ---------- Forhåndsvisning af mailen ---------- */
+.reply-preview {
+    width: min(760px, calc(100% - 32px));
+}
+
+.reply-preview__envelope {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
+.reply-preview__body {
+    padding: 1rem 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+}
+
+/* Mailen vises i sin egen sandboxed iframe, med sin egen sandfarvede baggrund */
+.reply-preview__frame {
+    display: block;
+    width: 100%;
+    height: min(55vh, 560px);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md);
+    background: var(--color-sand);
+}
+
+@media (max-width: 700px) {
+    .reply-preview__envelope {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- Besked efter afsendelse ("Svar sendt ...") ---------- */
+.toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10;
+    max-width: min(440px, calc(100% - 48px));
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-moss);
+    color: var(--color-text-on-dark);
+    box-shadow: var(--shadow-dialog);
+}
+
+/* display: flex ovenfor ville ellers vinde over hidden-attributten */
+.toast[hidden] {
+    display: none;
+}
+
+.toast__text {
+    flex: 1 1 220px;
+}
+
+.toast__link {
+    color: var(--color-light-green);
+    font-weight: 600;
+}
+
+.toast__close {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.toast__link:focus-visible,
+.toast__close:focus-visible {
+    outline: var(--focus-ring-on-dark);
+    outline-offset: 2px;
+}
+
+/* ---------- Arkivet: svaret der blev sendt (views/archive.js) ---------- */
+.request-dialog__reply {
+    padding-top: 0;
+}
+
+.request-dialog__reply .request-dialog__body {
+    background: var(--color-surface);
+}
+
+.request-dialog__reply-subject {
+    margin: 0 0 0.5rem;
+    font-weight: 600;
+}

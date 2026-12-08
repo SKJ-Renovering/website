@@ -49,6 +49,8 @@ CREATE TABLE archived_requests (
                                    date_time_first_read DATETIME,
                                    date_time_replied DATETIME,
                                    employee_id BIGINT,
+                                   reply_subject VARCHAR(255),
+                                   reply_body TEXT,
                                    FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
 );
 
