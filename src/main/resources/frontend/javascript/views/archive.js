@@ -111,6 +111,7 @@ export async function renderArchive(app) {
                 <tbody id="archive-table-body"></tbody>
             </table>
         </div>
+        <p class="request-table__no-matches" role="status" hidden></p>
         ${pagerMarkup({ id: "archive", label: "Sider i arkivet", sizes: PAGE_SIZES })}
 
         <dialog class="dialog request-dialog request-dialog--archive" aria-labelledby="archive-dialog-title">
