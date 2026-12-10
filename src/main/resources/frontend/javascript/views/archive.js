@@ -45,6 +45,41 @@ function replyTimeCell(archived) {
     return cell;
 }
 
+// Felterne søgningen matcher på. Beskeden og medarbejderen vises ikke som tekst i rækken, men kan søges på.
+function searchValues(archived) {
+    return [
+        archived.archivedRequestId,
+        fullName(archived),
+        archived.customerEmail,
+        archived.customerPhoneNumber,
+        archived.requestBody,
+        archived.employeeName
+    ];
+}
+
+// Værdien en kolonne sorteres efter. Rå værdier, ikke de viste tekster:
+// datoer som tidsstempler, svartid som antal dage, og manglende værdier som null/NaN, så de kommer sidst.
+function sortValue(archived, key) {
+    switch (key) {
+        case "id":
+            return archived.archivedRequestId;
+        case "name":
+            return fullName(archived);
+        case "email":
+            return archived.customerEmail;
+        case "received":
+            return Date.parse(archived.dateTimeReceived);
+        case "replied":
+            return Date.parse(archived.dateTimeReplied);
+        case "replyTime":
+            return replyDays(archived.dateTimeReceived, archived.dateTimeReplied);
+        case "employee":
+            return archived.employeeName;
+        default:
+            return null;
+    }
+}
+
 // Bygger hele arkiv-viewet inde i det element routeren giver os
 export async function renderArchive(app) {
     app.innerHTML = dashboardShell("archive", `
@@ -56,23 +91,25 @@ export async function renderArchive(app) {
             <p class="archive-head__total" hidden></p>
         </div>
         ${statusMarkup()}
+        <input type="search" class="table-search" aria-label="Søg i arkivet" placeholder="Søg på navn, e-mail, medarbejder ..." hidden>
         <div class="archive-table-wrap" hidden>
             <table class="request-table request-table--archive">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Navn</th>
-                        <th>E-mail</th>
-                        <th>Modtaget</th>
-                        <th>Besvaret</th>
-                        <th>Svartid</th>
-                        <th>Besvaret af</th>
+                        <th><button type="button" class="sort-button" data-sort="id">ID</button></th>
+                        <th><button type="button" class="sort-button" data-sort="name">Navn</button></th>
+                        <th><button type="button" class="sort-button" data-sort="email">E-mail</button></th>
+                        <th><button type="button" class="sort-button" data-sort="received">Modtaget</button></th>
+                        <th><button type="button" class="sort-button" data-sort="replied">Besvaret</button></th>
+                        <th><button type="button" class="sort-button" data-sort="replyTime">Svartid</button></th>
+                        <th><button type="button" class="sort-button" data-sort="employee">Besvaret af</button></th>
                         <th><span class="sr-only">Åbn</span></th>
                     </tr>
                 </thead>
                 <tbody id="archive-table-body"></tbody>
             </table>
         </div>
+        <p class="request-table__no-matches" role="status" hidden></p>
         ${pagerMarkup({ id: "archive", label: "Sider i arkivet", sizes: PAGE_SIZES })}
 
         <dialog class="dialog request-dialog request-dialog--archive" aria-labelledby="archive-dialog-title">
@@ -112,10 +149,13 @@ export async function renderArchive(app) {
         .catch(error => console.error(error));
 
     const total = app.querySelector(".archive-head__total");
+    const searchInput = app.querySelector(".table-search");
     const tableWrap = app.querySelector(".archive-table-wrap");
+    const table = tableWrap.querySelector(".request-table");
     const tableBody = app.querySelector("#archive-table-body");
+    const noMatches = app.querySelector(".request-table__no-matches");
     const pagerNav = app.querySelector(".pager");
-    const status = statusMessage(app.querySelector("#status"), [tableWrap, pagerNav, total]);
+    const status = statusMessage(app.querySelector("#status"), [searchInput, tableWrap, pagerNav, total]);
     const dialog = setUpArchiveDialog(app.querySelector(".request-dialog--archive"));
 
     // Hele arkivet (fyldes når det er hentet)
