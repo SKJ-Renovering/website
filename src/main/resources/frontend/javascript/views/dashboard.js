@@ -257,8 +257,12 @@ export async function renderDashboard(app) {
 
     const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
-    function editRequest(request, row) {
-        editDialog.open(request, row);
+    // Åbnes redigeringen fra pop-uppen med forespørgslen (fromDetail), kommer man tilbage til den
+    // bagefter, både efter Gem og Annuller. Fra tre-prikker-menuen lander man i listen som før.
+    function editRequest(request, row, {fromDetail = false} = {}) {
+        editDialog.open(request, row, {
+            onClosed: fromDetail ? () => detailDialog.open(request, row) : null
+        });
     }
 
     // Fjerner en række fra tabellen og viser den tomme tilstand, hvis det var den sidste
@@ -602,7 +606,7 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
     dialog.querySelector('[data-action="edit"]').addEventListener("click", () => {
         const {request, row} = current;
         dialog.close();
-        onEdit(request, row);
+        onEdit(request, row, {fromDetail: true});
     });
 
     // Pop-uppen bliver åben, hvis man fortryder eller sletningen fejler
@@ -662,11 +666,16 @@ function setUpEditDialog(dialog, onSaved, onGone) {
     const saveButton = form.querySelector('button[type="submit"]');
 
     let current = null;
+    // Kaldes når pop-uppen lukker, fx for at vise forespørgslen igen (se editRequest)
+    let onClosed = null;
 
-    // Kører uanset hvordan pop-uppen lukkes (knap, baggrund eller Esc)
+    // Kører uanset hvordan pop-uppen lukkes (Gem, Annuller, ✕, baggrund eller Esc)
     dialog.addEventListener("close", () => {
         setStatus(status);
         current = null;
+        const callback = onClosed;
+        onClosed = null;
+        if (callback) callback();
     });
 
     // ✕, Annuller, Esc og klik på den mørke baggrund lukker pop-uppen, men ikke mens der gemmes.
@@ -708,6 +717,7 @@ function setUpEditDialog(dialog, onSaved, onGone) {
             } else if (error.status === 404) {
                 setStatus(status, "Forespørgslen findes ikke længere og er fjernet fra listen.", "error");
                 saveButton.hidden = true;
+                onClosed = null; // forespørgslen er væk, så der er intet at vende tilbage til
                 onGone(row);
             } else {
                 setStatus(status, FORM_MESSAGES.failed, "error");
@@ -719,8 +729,9 @@ function setUpEditDialog(dialog, onSaved, onGone) {
     });
 
     return {
-        open(request, row) {
+        open(request, row, {onClosed: callback = null} = {}) {
             current = {request, row};
+            onClosed = callback;
 
             setStatus(status);
             saveButton.hidden = false;
