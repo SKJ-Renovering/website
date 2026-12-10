@@ -23,6 +23,15 @@ function railLink({key, path, label, icon}, activeKey) {
     return `<a class="dash-rail__item" href="${path}" data-link data-key="${key}"${current}>${ICONS[icon]()}<span>${label}</span>${badge}</a>`;
 }
 
+// Log ud. En almindelig POST til /logout (ikke fetch og ikke data-link), så Spring Security
+// selv afslutter sessionen og sender videre til /login?logout (se SecurityConfig).
+function logoutButton() {
+    return `
+            <form class="dash-rail__logout" method="post" action="/logout">
+                <button type="submit" class="dash-rail__item">${ICONS.logout()}<span>Log ud</span></button>
+            </form>`;
+}
+
 // Bygger hele dashboard-layoutet: skinnen til venstre og sidens indhold til højre
 export function dashboardShell(activeKey, contentHtml) {
     return `
@@ -32,6 +41,7 @@ export function dashboardShell(activeKey, contentHtml) {
             ${PAGES.map(page => railLink(page, activeKey)).join("")}
             <span class="dash-rail__spacer"></span>
             <a class="dash-rail__item" href="/" data-link>${ICONS.home()}<span>Forside</span></a>
+            ${logoutButton()}
         </nav>
         <div class="dash-main">${contentHtml}</div>
     </div>`;
