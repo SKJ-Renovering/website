@@ -6,7 +6,7 @@ import { COMPANY } from "./site-content.js";
 
 export const HERO = {
     eyebrow: `Familieejet · Over 30 års erfaring · ${COMPANY.city}`,
-    title: "Tømrerarbejde med omtanke og kvalitet.",
+    title: "Godt håndværk fra start til slut.",
     lead: `Vi udfører tømrer- og snedkerarbejde, nybyg og renovering samt totalentrepriser i ${COMPANY.areas}.`,
     buttonLabel: "Få et uforpligtende tilbud",
     linkLabel: "Vores tilgang til materialer",
