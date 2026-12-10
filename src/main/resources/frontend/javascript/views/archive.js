@@ -100,8 +100,8 @@ export async function renderArchive(app) {
             <div class="request-dialog__actions request-dialog__actions--archive">
                 <span class="read-only-note">${ICONS.lock()}Arkiverede forespørgsler kan ikke redigeres.</span>
                 <div class="request-dialog__buttons">
-                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="copy">Kopiér e-mail</button>
-                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="close">Luk</button>
+                    <button type="button" class="dash-button dash-button--secondary" data-action="copy">Kopiér e-mail</button>
+                    <button type="button" class="dash-button dash-button--secondary" data-action="close">Luk</button>
                 </div>
             </div>
         </dialog>

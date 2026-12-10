@@ -34,7 +34,7 @@ export function replyPanelMarkup() {
                 <label>Emne
                     <input type="text" name="subject" required maxlength="${MAX_SUBJECT_LENGTH}">
                 </label>
-                ${richEditorMarkup({ id: "reply-body", label: "Besked" })}
+                ${richEditorMarkup({id: "reply-body", label: "Besked"})}
                 <p class="reply-form__hint">
                     <span>Logo og firmaoplysninger kommer automatisk nederst i mailen.</span>
                     <span data-field="draft-status" aria-live="polite"></span>
@@ -42,8 +42,8 @@ export function replyPanelMarkup() {
                 <p class="form-status" role="status"></p>
             </div>
             <div class="request-dialog__actions">
-                <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="preview">Forhåndsvis</button>
-                <button type="submit" class="request-dialog__button request-dialog__button--primary">Send svar</button>
+                <button type="button" class="dash-button dash-button--secondary" data-action="preview">Forhåndsvis</button>
+                <button type="submit" class="dash-button dash-button--primary">Send svar</button>
             </div>
         </form>`;
 }
@@ -51,7 +51,7 @@ export function replyPanelMarkup() {
 export function replyPreviewMarkup() {
     return `
         <dialog class="dialog request-dialog reply-preview" aria-labelledby="reply-preview-title">
-            ${dialogHeaderMarkup({ titleId: "reply-preview-title" })}
+            ${dialogHeaderMarkup({titleId: "reply-preview-title"})}
             <dl class="request-dialog__details reply-preview__envelope">
                 <div><dt>Fra</dt><dd data-field="from"></dd></div>
                 <div><dt>Til</dt><dd data-field="to"></dd></div>
@@ -62,8 +62,8 @@ export function replyPreviewMarkup() {
                 <p class="form-status" role="status"></p>
             </div>
             <div class="request-dialog__actions">
-                <button type="button" class="request-dialog__button request-dialog__button--secondary" data-action="back">Tilbage til redigering</button>
-                <button type="button" class="request-dialog__button request-dialog__button--primary" data-action="send">Send nu</button>
+                <button type="button" class="dash-button dash-button--secondary" data-action="back">Tilbage til redigering</button>
+                <button type="button" class="dash-button dash-button--primary" data-action="send">Send nu</button>
             </div>
         </dialog>`;
 }

@@ -39,8 +39,8 @@ export function richEditorMarkup({ id, label }) {
                 <div class="rich-editor__link" hidden>
                     <label for="${id}-link">Link-adresse</label>
                     <input type="text" id="${id}-link" inputmode="url" placeholder="https://www.eksempel.dk eller navn@mail.dk">
-                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-link-action="insert">Indsæt</button>
-                    <button type="button" class="request-dialog__button request-dialog__button--secondary" data-link-action="cancel">Annuller</button>
+                    <button type="button" class="dash-button dash-button--secondary" data-link-action="insert">Indsæt</button>
+                    <button type="button" class="dash-button dash-button--secondary" data-link-action="cancel">Annuller</button>
                     <span class="rich-editor__link-error" role="alert"></span>
                 </div>
                 <div class="rich-editor__content" id="${id}" contenteditable="true" role="textbox"

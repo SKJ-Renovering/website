@@ -29,8 +29,13 @@ const routes = [
 const defaultPath = "/";
 
 export function navigateTo(path) {
-    if (path !== window.location.pathname) {
-        window.history.pushState(null, "", path);
+    const target = new URL(path, window.location.origin);
+    const samePage = target.pathname === window.location.pathname;
+    const sameAddress = samePage && target.search === window.location.search;
+
+    if (!sameAddress) {
+        // samme side med andre parametre er en tilstand, ikke en ny side: erstat i stedet for at tilføje
+        window.history[samePage ? "replaceState" : "pushState"](null, "", path);
         window.scrollTo(0, 0); // ny side starter i toppen, ligesom ved en almindelig sideskift
     }
     render();

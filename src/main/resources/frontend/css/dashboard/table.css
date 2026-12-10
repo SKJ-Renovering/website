@@ -272,3 +272,154 @@ th[aria-sort="descending"] .sort-button::after {
     margin: 1rem 0 0;
     color: var(--color-slate);
 }
+
+/* ---------- Faner i indbakken: Alle / Ulæste / Læste ---------- */
+.inbox-tabs {
+    display: flex;
+    gap: 1.75rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--color-stone);
+}
+
+.inbox-tabs__tab {
+    position: relative;
+    min-height: 44px;
+    padding: 0 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: none;
+    border: 0;
+    font: 500 0.95rem var(--font-body);
+    color: var(--color-slate);
+    cursor: pointer;
+}
+
+.inbox-tabs__tab:hover {
+    color: var(--color-moss);
+}
+
+/* Valgt fane: mosgrøn, fed og en orange streg i bunden, samme markør som den aktive side i skinnen.
+   Stregen ligger oven på gruppens bundkant (bottom: -1px). */
+.inbox-tabs__tab[aria-pressed="true"] {
+    color: var(--color-moss);
+    font-weight: 600;
+}
+
+.inbox-tabs__tab[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-salt-orange);
+}
+
+.inbox-tabs__tab:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* Antal i fanen. Ulæste er saltorange med mosgrøn tekst, som tallet på Indbakke i skinnen. */
+.inbox-tabs__count {
+    min-width: 1.5rem;
+    padding: 0 0.45rem;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--color-stone-light);
+    color: var(--color-moss);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.inbox-tabs__count--unread {
+    background: var(--color-salt-orange);
+}
+
+/* ---------- Tom fane ---------- */
+.request-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 2.25rem 1.5rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-lg);
+    text-align: center;
+}
+
+.request-empty__icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-mint);
+    color: var(--color-forest);
+}
+
+/* ICONS.check() har ingen størrelse, så den sættes her */
+.request-empty__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.request-empty__title {
+    margin: 0;
+    font: 600 1.15rem var(--font-heading);
+}
+
+.request-empty__text {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 0.9rem;
+}
+
+/* Udseendet kommer fra .dash-button; her står kun placeringen i boksen */
+.request-empty__button {
+    margin-top: 0.4rem;
+}
+
+/* "Søg i alle" står inde i teksten og ser ud som et link */
+.request-table__show-all {
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-weight: 500;
+    color: var(--color-forest);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.request-table__show-all:hover {
+    color: var(--color-moss);
+}
+
+.request-table__show-all:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- Mobil: fanerne deler bredden, søgefeltet fylder hele linjen ---------- */
+@media (max-width: 700px) {
+    .inbox-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+    }
+
+    .table-search {
+        width: 100%;
+    }
+}
