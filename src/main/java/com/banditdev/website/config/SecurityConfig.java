@@ -33,7 +33,14 @@ public class SecurityConfig {
                             response.sendRedirect("/dashboard");
                         })
                         .permitAll())
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
+                // Log ud ("Log ud" i dashboard-skinnen POST'er til /logout): sessionen smides væk på serveren,
+                // login glemmes og session-cookien slettes i browseren. Bagefter kræver dashboardet login igen.
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessUrl("/login?logout"))
                 // CSRF-beskyttelse er slået fra for at holde det simpelt (skoleprojekt),
                 // så frontend'en ikke skal sende et CSRF-token med på POST/PATCH/DELETE.
                 .csrf(csrf -> csrf.disable());

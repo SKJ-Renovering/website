@@ -239,13 +239,26 @@ class EmployeeControllerTest {
         """;
 
     @Test
-    void replyToRequest_returns204() throws Exception {
+    void replyToRequest_usesLoggedInEmployeeId() throws Exception {
         mockMvc.perform(post("/api/employee/requests/1/reply")
+                        .with(user(new EmployeeUserDetails(3L, "david", "pw")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REPLY_JSON))
                 .andExpect(status().isNoContent());
 
-        verify(requestService).replyToRequest(1L, new ReplyDTO("Vedr. din forespørgsel", "Hej Anna"), null);
+        verify(requestService).replyToRequest(1L, new ReplyDTO("Vedr. din forespørgsel", "Hej Anna"), 3L);
+    }
+
+    // Man må ikke kunne udgive sig for en anden medarbejder ved at sende et id med
+    @Test
+    void replyToRequest_ignoresEmployeeIdParameter() throws Exception {
+        mockMvc.perform(post("/api/employee/requests/1/reply").param("employeeId", "99")
+                        .with(user(new EmployeeUserDetails(3L, "david", "pw")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(REPLY_JSON))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).replyToRequest(1L, new ReplyDTO("Vedr. din forespørgsel", "Hej Anna"), 3L);
     }
 
     @Test
@@ -253,6 +266,7 @@ class EmployeeControllerTest {
         doThrow(new MailDeliveryException("nede", null)).when(requestService).replyToRequest(eq(1L), any(), any());
 
         mockMvc.perform(post("/api/employee/requests/1/reply")
+                        .with(user(new EmployeeUserDetails(3L, "david", "pw")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REPLY_JSON))
                 .andExpect(status().isBadGateway());
@@ -264,6 +278,7 @@ class EmployeeControllerTest {
                 .when(requestService).replyToRequest(eq(1L), any(), any());
 
         mockMvc.perform(post("/api/employee/requests/1/reply")
+                        .with(user(new EmployeeUserDetails(3L, "david", "pw")))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(REPLY_JSON))
                 .andExpect(status().isBadRequest());
