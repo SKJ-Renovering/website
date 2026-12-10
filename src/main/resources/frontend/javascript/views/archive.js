@@ -10,6 +10,7 @@ import { ICONS } from "../components/icons.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { looksLikeHtml, sanitizeRichText } from "../utils/rich-text.js";
+import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
 
 const PAGE_SIZES = [15, 25, 50];
 const PAGE_SIZE_KEY = "skj.archive.pageSize";
@@ -48,7 +49,7 @@ function replyTimeCell(archived) {
 // Felterne søgningen matcher på. Beskeden og medarbejderen vises ikke som tekst i rækken, men kan søges på.
 function searchValues(archived) {
     return [
-        archived.archivedRequestId,
+        "#" + archived.archivedRequestId,
         fullName(archived),
         archived.customerEmail,
         archived.customerPhoneNumber,
@@ -160,6 +161,10 @@ export async function renderArchive(app) {
 
     // Hele arkivet (fyldes når det er hentet)
     let archive = [];
+    // De forespørgsler der matcher søgningen, i den valgte rækkefølge. Pageren viser et udsnit af dem.
+    let matching = [];
+    // Det brugeren har valgt i søgefeltet og kolonneoverskrifterne
+    const controls = {query: "", sortKey: null, direction: "ascending"};
 
     function renderRows(archivedRequests) {
         tableBody.replaceChildren();
@@ -189,8 +194,26 @@ export async function renderArchive(app) {
         sizes: PAGE_SIZES,
         storageKey: PAGE_SIZE_KEY,
         scrollTarget: app.querySelector(".dash-main"),
-        onPage: (start, end) => renderRows(archive.slice(start, end))
+        onPage: (start, end) => renderRows(matching.slice(start, end))
     });
+
+    // Søger og sorterer i hele arkivet og viser side 1 af resultatet.
+    // Uden resultater skjules tabel og sidevælger, og linjen med søgeteksten vises i stedet.
+    function applyControls() {
+        matching = filterAndSort(archive, {...controls, searchValues, sortValue});
+
+        const hasMatches = matching.length > 0;
+        tableWrap.hidden = !hasMatches;
+        pagerNav.hidden = !hasMatches;
+        noMatches.hidden = hasMatches;
+
+        if (hasMatches) {
+            pager.setTotal(matching.length);
+        } else {
+            // Søgeteksten er brugerens input, så den sættes med textContent og aldrig innerHTML
+            noMatches.textContent = `Ingen arkiverede forespørgsler matcher »${controls.query.trim()}«.`;
+        }
+    }
 
     // Hele arkivet hentes én gang. Siderne laves ud fra listen her i browseren.
     try {
@@ -208,7 +231,18 @@ export async function renderArchive(app) {
 
     total.textContent = `${archive.length} i alt`;
     status.showContent();
-    pager.setTotal(archive.length);
+    applyControls();
+
+    setUpSearch(searchInput, query => {
+        controls.query = query;
+        applyControls();
+    });
+
+    setUpSortButtons(table.tHead, ({sortKey, direction}) => {
+        controls.sortKey = sortKey;
+        controls.direction = direction;
+        applyControls();
+    });
 }
 
 // Pop-up der viser én arkiveret forespørgsel. Der er ingen knapper der ændrer noget.
