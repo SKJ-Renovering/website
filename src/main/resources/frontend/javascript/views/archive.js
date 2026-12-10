@@ -10,6 +10,7 @@ import { ICONS } from "../components/icons.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { looksLikeHtml, sanitizeRichText } from "../utils/rich-text.js";
+import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
 import { noteToggleMarkup, noteCardMarkup, setUpNotePanel } from "../components/note-panel.js";
 
 const PAGE_SIZES = [15, 25, 50];
@@ -46,6 +47,41 @@ function replyTimeCell(archived) {
     return cell;
 }
 
+// Felterne søgningen matcher på. Beskeden og medarbejderen vises ikke som tekst i rækken, men kan søges på.
+function searchValues(archived) {
+    return [
+        "#" + archived.archivedRequestId,
+        fullName(archived),
+        archived.customerEmail,
+        archived.customerPhoneNumber,
+        archived.requestBody,
+        archived.employeeName
+    ];
+}
+
+// Værdien en kolonne sorteres efter. Rå værdier, ikke de viste tekster:
+// datoer som tidsstempler, svartid som antal dage, og manglende værdier som null/NaN, så de kommer sidst.
+function sortValue(archived, key) {
+    switch (key) {
+        case "id":
+            return archived.archivedRequestId;
+        case "name":
+            return fullName(archived);
+        case "email":
+            return archived.customerEmail;
+        case "received":
+            return Date.parse(archived.dateTimeReceived);
+        case "replied":
+            return Date.parse(archived.dateTimeReplied);
+        case "replyTime":
+            return replyDays(archived.dateTimeReceived, archived.dateTimeReplied);
+        case "employee":
+            return archived.employeeName;
+        default:
+            return null;
+    }
+}
+
 // Bygger hele arkiv-viewet inde i det element routeren giver os
 export async function renderArchive(app) {
     app.innerHTML = dashboardShell("archive", `
@@ -57,17 +93,18 @@ export async function renderArchive(app) {
             <p class="archive-head__total" hidden></p>
         </div>
         ${statusMarkup()}
+        <input type="search" class="table-search" aria-label="Søg i arkivet" placeholder="Søg på navn, e-mail, medarbejder ..." hidden>
         <div class="archive-table-wrap" hidden>
             <table class="request-table request-table--archive">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Navn</th>
-                        <th>E-mail</th>
-                        <th>Modtaget</th>
-                        <th>Besvaret</th>
-                        <th>Svartid</th>
-                        <th>Besvaret af</th>
+                        <th><button type="button" class="sort-button" data-sort="id">ID</button></th>
+                        <th><button type="button" class="sort-button" data-sort="name">Navn</button></th>
+                        <th><button type="button" class="sort-button" data-sort="email">E-mail</button></th>
+                        <th><button type="button" class="sort-button" data-sort="received">Modtaget</button></th>
+                        <th><button type="button" class="sort-button" data-sort="replied">Besvaret</button></th>
+                        <th><button type="button" class="sort-button" data-sort="replyTime">Svartid</button></th>
+                        <th><button type="button" class="sort-button" data-sort="employee">Besvaret af</button></th>
                         <th><span class="sr-only">Åbn</span></th>
                     </tr>
                 </thead>
@@ -115,14 +152,21 @@ export async function renderArchive(app) {
         .catch(error => console.error(error));
 
     const total = app.querySelector(".archive-head__total");
+    const searchInput = app.querySelector(".table-search");
     const tableWrap = app.querySelector(".archive-table-wrap");
+    const table = tableWrap.querySelector(".request-table");
     const tableBody = app.querySelector("#archive-table-body");
+    const noMatches = app.querySelector(".request-table__no-matches");
     const pagerNav = app.querySelector(".pager");
-    const status = statusMessage(app.querySelector("#status"), [tableWrap, pagerNav, total]);
+    const status = statusMessage(app.querySelector("#status"), [searchInput, tableWrap, pagerNav, total]);
     const dialog = setUpArchiveDialog(app.querySelector(".request-dialog--archive"));
 
     // Hele arkivet (fyldes når det er hentet)
     let archive = [];
+    // De forespørgsler der matcher søgningen, i den valgte rækkefølge. Pageren viser et udsnit af dem.
+    let matching = [];
+    // Det brugeren har valgt i søgefeltet og kolonneoverskrifterne
+    const controls = {query: "", sortKey: null, direction: "ascending"};
 
     function renderRows(archivedRequests) {
         tableBody.replaceChildren();
@@ -152,8 +196,26 @@ export async function renderArchive(app) {
         sizes: PAGE_SIZES,
         storageKey: PAGE_SIZE_KEY,
         scrollTarget: app.querySelector(".dash-main"),
-        onPage: (start, end) => renderRows(archive.slice(start, end))
+        onPage: (start, end) => renderRows(matching.slice(start, end))
     });
+
+    // Søger og sorterer i hele arkivet og viser side 1 af resultatet.
+    // Uden resultater skjules tabel og sidevælger, og linjen med søgeteksten vises i stedet.
+    function applyControls() {
+        matching = filterAndSort(archive, {...controls, searchValues, sortValue});
+
+        const hasMatches = matching.length > 0;
+        tableWrap.hidden = !hasMatches;
+        pagerNav.hidden = !hasMatches;
+        noMatches.hidden = hasMatches;
+
+        if (hasMatches) {
+            pager.setTotal(matching.length);
+        } else {
+            // Søgeteksten er brugerens input, så den sættes med textContent og aldrig innerHTML
+            noMatches.textContent = `Ingen arkiverede forespørgsler matcher »${controls.query.trim()}«.`;
+        }
+    }
 
     // Hele arkivet hentes én gang. Siderne laves ud fra listen her i browseren.
     try {
@@ -171,7 +233,18 @@ export async function renderArchive(app) {
 
     total.textContent = `${archive.length} i alt`;
     status.showContent();
-    pager.setTotal(archive.length);
+    applyControls();
+
+    setUpSearch(searchInput, query => {
+        controls.query = query;
+        applyControls();
+    });
+
+    setUpSortButtons(table.tHead, ({sortKey, direction}) => {
+        controls.sortKey = sortKey;
+        controls.direction = direction;
+        applyControls();
+    });
 }
 
 // Pop-up der viser én arkiveret forespørgsel. Der er ingen knapper der ændrer noget.

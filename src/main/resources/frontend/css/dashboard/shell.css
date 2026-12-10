@@ -116,6 +116,19 @@
     flex: 1;
 }
 
+/* Log ud er en <button> i en <form>. Formen fylder ikke selv noget i skinnen,
+   og knappen nulstilles, så den ligner de andre punkter. */
+.dash-rail__logout {
+    display: contents;
+}
+
+button.dash-rail__item {
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+}
+
 /* ---------- Indholdet ---------- */
 /* Centreres i pladsen til højre for skinnen, med luft ind til skinnen */
 .dash-main {

@@ -70,10 +70,10 @@ CREATE TABLE archived_requests (
 INSERT INTO employees
 (employee_username, employee_password, employee_first_name, employee_last_name, employee_phone, employee_mail)
 VALUES
-    ('test', '{noop}123', 'Test', 'Employee', '12345678', 'test.employee@example.com'),
-    ('alexander', '{noop}123', 'Alexander', 'Jensen', '22334455', 'alexander@example.com'),
-    ('david', '{noop}123', 'David', 'Nielsen', '33445566', 'david@example.com'),
-    ('tobias', '{noop}123', 'Tobias', 'Hansen', '44556677', 'tobias@example.com');
+    ('test', '{bcrypt}$2a$10$LgOJY7Wb7.JVx6kOoWeEguSwjH7mERVmlq4oniFrrBRyTmtTSTP6m', 'Test', 'Employee', '12345678', 'test.employee@example.com'),
+    ('alexander', '{bcrypt}$2a$10$LgOJY7Wb7.JVx6kOoWeEguSwjH7mERVmlq4oniFrrBRyTmtTSTP6m', 'Alexander', 'Jensen', '22334455', 'alexander@example.com'),
+    ('david', '{bcrypt}$2a$10$LgOJY7Wb7.JVx6kOoWeEguSwjH7mERVmlq4oniFrrBRyTmtTSTP6m', 'David', 'Nielsen', '33445566', 'david@example.com'),
+    ('tobias', '{bcrypt}$2a$10$LgOJY7Wb7.JVx6kOoWeEguSwjH7mERVmlq4oniFrrBRyTmtTSTP6m', 'Tobias', 'Hansen', '44556677', 'tobias@example.com');
 
 -- Aktive forespørgsler (ikke besvaret endnu).
 -- Ulæste: is_read FALSE, last_read_by_employee_id og date_time_first_read er NULL.
