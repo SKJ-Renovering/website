@@ -234,8 +234,197 @@
     font-size: 0.88rem;
 }
 
+/* ---------- Intern note (components/note-panel.js) ---------- */
+/* "Besked fra kunden" med note-knappen til højre på samme linje. Åbnes noten, bliver knappen til
+   en seddel, der starter på knappens linje og folder sig nedad ved siden af beskeden.
+   Så rører den aldrig tidslinjen eller kundens oplysninger. */
+.request-dialog__message--with-note {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* Er sedlen højere end beskeden, går den ekstra højde til beskedens række, ikke overskriftens */
+    grid-template-rows: auto 1fr;
+    column-gap: 1.25rem;
+    row-gap: 0.6rem;
+    align-items: start;
+}
+
+.request-dialog__message--with-note > h3 {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+}
+
+.request-dialog__message--with-note > .note-toggle {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Lukket: beskeden bruger hele bredden */
+.request-dialog__message--with-note > .request-dialog__body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+/* Åben: beskeden til venstre, sedlen til højre fra knappens linje og nedad */
+.request-dialog__message--note-open > .request-dialog__body {
+    grid-column: 1;
+}
+
+.request-dialog__message--with-note > .note-card-col {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+}
+
+/* Lille knap ved beskeden */
+.note-toggle {
+    position: relative;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--color-stone);
+    border-radius: 999px;
+    background: var(--color-stone-light);
+    color: var(--color-moss);
+    font: 500 0.88rem var(--font-body);
+    cursor: pointer;
+}
+
+.note-toggle:hover {
+    background: var(--color-stone);
+}
+
+.note-toggle:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.note-toggle__icon {
+    display: inline-flex;
+}
+
+/* Orange prik: der findes en note */
+.note-toggle__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-salt-orange);
+}
+
+/* Ingen note endnu: nedtonet, men stadig klikbar */
+.note-toggle--empty {
+    background: transparent;
+    border-style: dashed;
+    color: var(--color-slate);
+}
+
+.note-toggle--empty:hover {
+    background: var(--color-stone-light);
+    color: var(--color-moss);
+}
+
+/* Sedlen */
+.note-card-col {
+    width: 300px;
+    display: flex;
+}
+
+.note-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 1.1rem;
+    background: var(--color-stone-light);
+    border: 1px solid var(--color-stone);
+    border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 24px;
+    box-shadow: 0 6px 16px rgba(30, 61, 47, 0.10);
+}
+
+.note-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.note-card__title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-moss);
+}
+
+.request-dialog .note-card__close {
+    width: 36px;
+    height: 36px;
+}
+
+/* Man skriver direkte på sedlen: intet felt-look, kun en stiplet streg under overskriften */
+.note-card__field {
+    flex: 1;
+    min-height: 180px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0;
+    border: 0;
+    border-top: 1px dashed var(--color-stone);
+    background: transparent;
+    color: var(--color-moss);
+    font: 400 15px/1.6 var(--font-body);
+    resize: none;
+}
+
+.note-card__field:focus {
+    outline: none;
+}
+
+/* Fokus vises på hele sedlen i stedet for i feltet */
+.note-card:focus-within {
+    border-color: var(--color-forest);
+}
+
+.note-card__status,
+.note-card__hint {
+    margin: 0;
+    color: var(--color-slate);
+    font-size: 0.8rem;
+}
+
+/* Statuslinjen har altid plads til én linje, også når den er tom. Ellers bliver sedlen højere,
+   når "Gemmer …" dukker op, og pop-uppen (som står midt på skærmen) hopper et par pixels. */
+.note-card__status {
+    min-height: 1.5em;
+    line-height: 1.5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.note-card__status[data-state="error"] {
+    color: var(--color-danger);
+}
+
 /* ---------- Mobil ---------- */
 @media (max-width: 700px) {
+    /* Sedlen lægger sig under beskeden i fuld bredde */
+    .request-dialog__message--note-open > .request-dialog__body {
+        grid-column: 1 / -1;
+    }
+
+    .request-dialog__message--with-note > .note-card-col {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: auto;
+    }
+
     .request-dialog__details {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }

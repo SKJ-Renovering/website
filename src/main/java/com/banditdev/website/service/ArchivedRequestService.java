@@ -1,6 +1,8 @@
 package com.banditdev.website.service;
 
 import com.banditdev.website.DTO.ArchivedRequestDTO;
+import com.banditdev.website.DTO.NoteDTO;
+import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.model.ArchivedRequest;
 import com.banditdev.website.model.Employee;
 import com.banditdev.website.repository.ArchivedRequestRepository;
@@ -14,7 +16,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// Læser arkiverede forespørgsler. Arkivet kan kun læses, så der er ingen metoder der ændrer data her.
+// Arkiverede forespørgsler. Selve forespørgslen og svaret kan kun læses; kun den interne note kan ændres.
 @Service
 public class ArchivedRequestService {
 
@@ -44,6 +46,15 @@ public class ArchivedRequestService {
         return archived.stream()
                 .map(a -> ArchivedRequestDTO.from(a, namesById.get(a.getEmployeeId())))
                 .toList();
+    }
+
+    // Gemmer den interne note på en arkiveret forespørgsel. Samme regler som i indbakken (RequestService.cleanNote).
+    @Transactional
+    public void updateNote(Long archivedRequestId, NoteDTO dto) {
+        String note = RequestService.cleanNote(dto);
+        ArchivedRequest archived = archivedRequestRepository.findById(archivedRequestId)
+                .orElseThrow(() -> new RequestNotFoundException(archivedRequestId));
+        archived.setNote(note);
     }
 
     private static String fullName(Employee employee) {

@@ -1,5 +1,6 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
@@ -75,7 +76,7 @@ class EmployeeControllerTest {
         ArchivedRequestDTO dto = new ArchivedRequestDTO(141L, 87L, "Mette", "Lund", "mette@mail.dk", null,
                 "Tre vinduer", LocalDateTime.of(2026, 11, 18, 9, 12), LocalDateTime.of(2026, 11, 18, 10, 5),
                 LocalDateTime.of(2026, 11, 20, 14, 40), "Nicholai Bøggild",
-                "Vedr. din forespørgsel", "Hej Mette, ...");
+                "Vedr. din forespørgsel", "Hej Mette, ...", "Ring før kl. 16");
         when(archivedRequestService.getArchivedRequests()).thenReturn(List.of(dto));
 
         mockMvc.perform(get("/api/employee/archived-requests"))
@@ -85,7 +86,8 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$[0].employeeName").value("Nicholai Bøggild"))
                 .andExpect(jsonPath("$[0].dateTimeFirstRead").value("2026-11-18T10:05:00"))
                 .andExpect(jsonPath("$[0].dateTimeReplied").value("2026-11-20T14:40:00"))
-                .andExpect(jsonPath("$[0].replySubject").value("Vedr. din forespørgsel"));
+                .andExpect(jsonPath("$[0].replySubject").value("Vedr. din forespørgsel"))
+                .andExpect(jsonPath("$[0].note").value("Ring før kl. 16"));
     }
 
     @Test
@@ -295,5 +297,60 @@ class EmployeeControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.to").value("anna@mail.dk"))
                 .andExpect(jsonPath("$.html").value("<html>mail</html>"));
+    }
+
+    // ---- Intern note ----
+
+    @Test
+    void updateNote_returns204() throws Exception {
+        mockMvc.perform(patch("/api/employee/requests/1/note")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"note":"Ring før kl. 16"}
+                                """))
+                .andExpect(status().isNoContent());
+
+        verify(requestService).updateNote(1L, new NoteDTO("Ring før kl. 16"));
+    }
+
+    @Test
+    void updateNote_unknownId_returns404() throws Exception {
+        doThrow(new RequestNotFoundException(99L)).when(requestService).updateNote(eq(99L), any());
+
+        mockMvc.perform(patch("/api/employee/requests/99/note")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"note\":\"x\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateArchivedNote_returns204() throws Exception {
+        mockMvc.perform(patch("/api/employee/archived-requests/141/note")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"note\":\"Kunden har betalt\"}"))
+                .andExpect(status().isNoContent());
+
+        verify(archivedRequestService).updateNote(141L, new NoteDTO("Kunden har betalt"));
+    }
+
+    @Test
+    void updateArchivedNote_unknownId_returns404() throws Exception {
+        doThrow(new RequestNotFoundException(999L)).when(archivedRequestService).updateNote(eq(999L), any());
+
+        mockMvc.perform(patch("/api/employee/archived-requests/999/note")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"note\":\"x\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void updateNote_tooLong_returns400() throws Exception {
+        doThrow(new InvalidRequestException(Map.of("note", "Must be at most 5000 characters")))
+                .when(requestService).updateNote(eq(1L), any());
+
+        mockMvc.perform(patch("/api/employee/requests/1/note")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"note\":\"x\"}"))
+                .andExpect(status().isBadRequest());
     }
 }

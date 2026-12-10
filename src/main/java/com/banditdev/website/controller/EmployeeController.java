@@ -1,5 +1,6 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
@@ -59,6 +60,14 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
+    // Gemmer den interne note. Kaldes automatisk fra note-feltet, mens medarbejderen skriver.
+    // En tom note sletter den. 400 hvis den er for lang.
+    @PatchMapping("/requests/{id}/note")
+    public ResponseEntity<Void> updateNote(@PathVariable Long id, @RequestBody NoteDTO dto) {
+        requestService.updateNote(id, dto);
+        return ResponseEntity.noContent().build();
+    }
+
     // Mailen som kunden vil få den, til "Forhåndsvis" i dashboardet. Sender og gemmer intet.
     @PostMapping("/requests/{id}/reply/preview")
     public ResponseEntity<ReplyPreviewDTO> previewReply(@PathVariable Long id, @RequestBody ReplyDTO dto) {
@@ -80,5 +89,12 @@ public class EmployeeController {
     @GetMapping("/archived-requests")
     public ResponseEntity<List<ArchivedRequestDTO>> getArchivedRequests() {
         return ResponseEntity.ok(archivedRequestService.getArchivedRequests());
+    }
+
+    // Gemmer den interne note på en arkiveret forespørgsel. Resten af arkivet kan kun læses.
+    @PatchMapping("/archived-requests/{id}/note")
+    public ResponseEntity<Void> updateArchivedNote(@PathVariable Long id, @RequestBody NoteDTO dto) {
+        archivedRequestService.updateNote(id, dto);
+        return ResponseEntity.noContent().build();
     }
 }

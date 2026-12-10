@@ -46,6 +46,10 @@ public class Request {
     @Column(nullable = false, updatable = false)
     private LocalDateTime dateTimeReceived;
 
+    // Intern note til medarbejderne (se note-panel.js). null = ingen note. Sendes aldrig til kunden.
+    @Column(columnDefinition = "TEXT")
+    private String note;
+
     public Request() {
     }
 
@@ -154,6 +158,14 @@ public class Request {
 
     public void setDateTimeReceived(LocalDateTime dateTimeReceived) {
         this.dateTimeReceived = dateTimeReceived;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     // Leaves out customer personal data (name, email, phone, message) so it never ends up in logs.
