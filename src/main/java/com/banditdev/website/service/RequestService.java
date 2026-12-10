@@ -145,7 +145,7 @@ public class RequestService {
 
     // Arkiverer forespørgslen med svaret og sender mailen. Fejler afsendelsen, kastes MailDeliveryException,
     // og transaktionen rulles tilbage, så forespørgslen bliver liggende i indbakken.
-    // TODO: employeeId skal komme fra den indloggede medarbejder, når Spring Security er med.
+    // employeeId er den indloggede medarbejder (se EmployeeController) og gemmes som "Besvaret af".
     @Transactional
     public void replyToRequest(Long id, ReplyDTO dto, Long employeeId) {
         Request request = requestRepository.findById(id)

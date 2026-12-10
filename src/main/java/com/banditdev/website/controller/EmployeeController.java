@@ -66,12 +66,13 @@ public class EmployeeController {
     }
 
     // Sender svaret til kunden og flytter forespørgslen til arkivet.
+    // Den indloggede medarbejder gemmes som "Besvaret af". Id kommer fra login-sessionen,
+    // så man ikke kan sende en anden medarbejders id med.
     // 502 hvis mailen ikke kunne sendes (så er intet arkiveret).
-    // TODO: employeeId skal komme fra den indloggede medarbejder, når Spring Security er med.
     @PostMapping("/requests/{id}/reply")
     public ResponseEntity<Void> replyToRequest(@PathVariable Long id, @RequestBody ReplyDTO dto,
-                                               @RequestParam(required = false) Long employeeId) {
-        requestService.replyToRequest(id, dto, employeeId);
+                                               @AuthenticationPrincipal EmployeeUserDetails employee) {
+        requestService.replyToRequest(id, dto, employee.getEmployeeId());
         return ResponseEntity.noContent().build();
     }
 
