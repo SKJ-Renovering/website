@@ -1,5 +1,6 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
@@ -132,11 +133,13 @@ class RequestServiceTest {
         when(r.getCustomerEmail()).thenReturn("anna@mail.dk");
         LocalDateTime firstRead = LocalDateTime.of(2026, 11, 20, 9, 30);
         when(r.getDateTimeFirstRead()).thenReturn(firstRead);
+        when(r.getNote()).thenReturn("Ring før kl. 16");
 
         requestService.archiveRequest(r, 3L);
 
         ArgumentCaptor<ArchivedRequest> captor = ArgumentCaptor.forClass(ArchivedRequest.class);
         verify(archivedRequestRepository).save(captor.capture());
+        assertThat(captor.getValue().getNote()).isEqualTo("Ring før kl. 16");
         assertThat(captor.getValue().getOldRequestId()).isEqualTo(7L);
         assertThat(captor.getValue().getEmployeeId()).isEqualTo(3L);
         assertThat(captor.getValue().getCustomerEmail()).isEqualTo("anna@mail.dk");
@@ -359,5 +362,46 @@ class RequestServiceTest {
         assertThat(preview.to()).isEqualTo("anna@mail.dk");
         verify(mailService, never()).sendReply(any(), any(), any());
         verifyNoInteractions(archivedRequestRepository);
+    }
+
+    // ---- Intern note ----
+
+    @Test
+    void updateNote_savesNoteAsTyped() {
+        Request r = request("Anna");
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+
+        requestService.updateNote(1L, new NoteDTO("  Ring før kl. 16\nHar hund  "));
+
+        assertThat(r.getNote()).isEqualTo("  Ring før kl. 16\nHar hund  ");
+    }
+
+    @Test
+    void updateNote_blank_removesNote() {
+        Request r = request("Anna");
+        r.setNote("Gammel note");
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+
+        requestService.updateNote(1L, new NoteDTO(" \n "));
+
+        assertThat(r.getNote()).isNull();
+    }
+
+    @Test
+    void updateNote_tooLong_throwsAndKeepsOldNote() {
+        Request r = request("Anna");
+        r.setNote("Gammel note");
+        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
+        String tooLong = "x".repeat(RequestService.MAX_NOTE_LENGTH + 1);
+
+        assertThrows(InvalidRequestException.class, () -> requestService.updateNote(1L, new NoteDTO(tooLong)));
+        assertThat(r.getNote()).isEqualTo("Gammel note");
+    }
+
+    @Test
+    void updateNote_unknownId_throwsNotFound() {
+        when(requestRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RequestNotFoundException.class, () -> requestService.updateNote(99L, new NoteDTO("x")));
     }
 }

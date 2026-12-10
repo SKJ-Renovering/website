@@ -73,6 +73,11 @@ export function setReadStatus(id, isRead) {
     return apiFetch(`/api/employee/requests/${id}/${action}`, { method: "PATCH" });
 }
 
+// Gemmer den interne note. Tom tekst sletter noten. Svarer 204.
+export function saveNote(id, note) {
+    return apiFetch(`/api/employee/requests/${id}/note`, { method: "PATCH", body: { note } });
+}
+
 // ---- Svar til kunden ----
 
 // Mailen som kunden vil få den ({ from, to, subject, html }). Sender og gemmer intet.
@@ -91,6 +96,11 @@ export function sendReply(id, reply) {
 // Hele arkivet, nyeste svar først
 export function fetchArchive() {
     return apiFetch("/api/employee/archived-requests");
+}
+
+// Gemmer den interne note på en arkiveret forespørgsel. Tom tekst sletter noten. Svarer 204.
+export function saveArchivedNote(id, note) {
+    return apiFetch(`/api/employee/archived-requests/${id}/note`, { method: "PATCH", body: { note } });
 }
 
 // ---- Oversigt ----

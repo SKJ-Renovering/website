@@ -1,5 +1,6 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
@@ -124,6 +125,32 @@ public class RequestService {
         return trimmed == null ? null : trimmed.toLowerCase(Locale.ROOT); // Locale.ROOT avoids locale-specific case rules (e.g. Turkish dotless i)
     }
 
+    // ---- Intern note ----
+
+    static final int MAX_NOTE_LENGTH = 5_000;
+
+    // Gemmer noten, som den står i feltet (gemmes automatisk fra dashboardet, mens man skriver).
+    @Transactional
+    public void updateNote(Long id, NoteDTO dto) {
+        String note = cleanNote(dto);
+        Request request = requestRepository.findById(id)
+                .orElseThrow(() -> new RequestNotFoundException(id));
+        request.setNote(note);
+    }
+
+    // Fælles regler for noten i indbakken og i arkivet (se ArchivedRequestService.updateNote).
+    // Kun mellemrum og linjeskift tæller som tom, og en tom note bliver null (= ingen note).
+    static String cleanNote(NoteDTO dto) {
+        if (dto == null) {
+            throw new InvalidRequestException(Map.of("request", "Request body is missing"));
+        }
+        String note = dto.note();
+        if (note != null && note.length() > MAX_NOTE_LENGTH) {
+            throw new InvalidRequestException(Map.of("note", "Must be at most " + MAX_NOTE_LENGTH + " characters"));
+        }
+        return note == null || note.isBlank() ? null : note;
+    }
+
     // ---- Svar til kunden ----
 
     static final int MAX_REPLY_SUBJECT_LENGTH = 200;
@@ -208,6 +235,7 @@ public class RequestService {
                 request.getDateTimeFirstRead()
         );
         archivedRequest.setReply(replySubject, replyBody);
+        archivedRequest.setNote(request.getNote()); // noten følger med i arkivet
 
         archivedRequestRepository.save(archivedRequest);
         requestRepository.deleteById(request.getRequestId());

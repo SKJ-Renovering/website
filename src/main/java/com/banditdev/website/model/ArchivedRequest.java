@@ -44,6 +44,10 @@ public class ArchivedRequest {
     @Column(columnDefinition = "TEXT")
     private String replyBody;
 
+    // Den interne note fra forespørgslen, som den så ud da den blev arkiveret. Kan kun læses i arkivet.
+    @Column(columnDefinition = "TEXT")
+    private String note;
+
 
     public ArchivedRequest() {
     }
@@ -161,6 +165,14 @@ public class ArchivedRequest {
     public void setReply(String replySubject, String replyBody) {
         this.replySubject = replySubject;
         this.replyBody = replyBody;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     @Override

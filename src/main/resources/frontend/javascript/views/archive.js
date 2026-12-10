@@ -3,13 +3,14 @@
 // Kræver css/dashboard/ (table, request-dialog, archive) og css/components/pager.css.
 
 import { formatDate, formatDay, fullName, replyDays, replyDaysText } from "../utils/format.js";
-import { fetchArchive, fetchUnreadCount } from "../utils/api.js";
+import { fetchArchive, fetchUnreadCount, saveArchivedNote } from "../utils/api.js";
 import { setupDialogClose, makeRowActivatable, textCell, statusMessage, statusMarkup } from "../utils/dom.js";
 import { dashboardShell, setInboxBadge } from "../components/dashboard-rail.js";
 import { ICONS } from "../components/icons.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { looksLikeHtml, sanitizeRichText } from "../utils/rich-text.js";
+import { noteToggleMarkup, noteCardMarkup, setUpNotePanel } from "../components/note-panel.js";
 
 const PAGE_SIZES = [15, 25, 50];
 const PAGE_SIZE_KEY = "skj.archive.pageSize";
@@ -88,9 +89,11 @@ export async function renderArchive(app) {
                 <div><dt>Svartid</dt><dd data-field="reply-time"></dd></div>
                 <div><dt>Besvaret af</dt><dd data-field="employee"></dd></div>
             </dl>
-            <section class="request-dialog__message" aria-labelledby="archive-dialog-message-title">
+            <section class="request-dialog__message request-dialog__message--with-note" aria-labelledby="archive-dialog-message-title">
                 <h3 id="archive-dialog-message-title">Besked fra kunden</h3>
+                ${noteToggleMarkup({ id: "archive-note" })}
                 <p class="request-dialog__body" data-field="body"></p>
+                ${noteCardMarkup({ id: "archive-note" })}
             </section>
             <section class="request-dialog__message request-dialog__reply" aria-labelledby="archive-dialog-reply-title" hidden>
                 <h3 id="archive-dialog-reply-title">Vores svar</h3>
@@ -98,7 +101,7 @@ export async function renderArchive(app) {
                 <p class="request-dialog__body" data-field="reply-body"></p>
             </section>
             <div class="request-dialog__actions request-dialog__actions--archive">
-                <span class="read-only-note">${ICONS.lock()}Arkiverede forespørgsler kan ikke redigeres.</span>
+                <span class="read-only-note">${ICONS.lock()}Arkiverede forespørgsler kan ikke redigeres, men noten kan.</span>
                 <div class="request-dialog__buttons">
                     <button type="button" class="dash-button dash-button--secondary" data-action="copy">Kopiér e-mail</button>
                     <button type="button" class="dash-button dash-button--secondary" data-action="close">Luk</button>
@@ -188,6 +191,11 @@ function setUpArchiveDialog(dialog) {
     const replySubject = dialog.querySelector('[data-field="reply-subject"]');
     const replyBody = dialog.querySelector('[data-field="reply-body"]');
     const copyButton = dialog.querySelector('[data-action="copy"]');
+    // Den interne note kan stadig ændres i arkivet. Gemmes automatisk ligesom i indbakken.
+    const notes = setUpNotePanel(dialog, {
+        save: (archived, note) => saveArchivedNote(archived.archivedRequestId, note)
+    });
+    dialog.addEventListener("close", () => notes.flush());
 
     let current = null;
     let copyResetTimer = null;
@@ -230,6 +238,7 @@ function setUpArchiveDialog(dialog) {
             replyTime.textContent = replyDaysText(replyDays(archived.dateTimeReceived, archived.dateTimeReplied));
             employee.textContent = archived.employeeName ?? "Ukendt";
             body.textContent = archived.requestBody;
+            notes.load(archived);
 
             // Svaret der blev sendt fra indbakken. Ældre arkiverede forespørgsler har intet gemt svar.
             replySection.hidden = !archived.replyBody;

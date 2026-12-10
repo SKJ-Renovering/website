@@ -37,6 +37,8 @@ CREATE TABLE requests (
                           date_time_first_read DATETIME,
                           is_replied BOOLEAN NOT NULL DEFAULT FALSE,
                           date_time_received DATETIME NOT NULL,
+                          -- Intern note til medarbejderne. NULL = ingen note.
+                          note TEXT,
                           FOREIGN KEY (last_read_by_employee_id) REFERENCES employees(employee_id)
 );
 
@@ -55,6 +57,8 @@ CREATE TABLE archived_requests (
                                    employee_id BIGINT,
                                    reply_subject VARCHAR(255),
                                    reply_body TEXT,
+                                   -- Noten fra forespørgslen, som den var da den blev arkiveret
+                                   note TEXT,
                                    FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
 );
 

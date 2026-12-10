@@ -1,5 +1,5 @@
 import { formatDate, fullName } from "../utils/format.js";
-import { fetchInboxRequests, deleteRequest, setReadStatus, updateRequest } from "../utils/api.js";
+import { fetchInboxRequests, deleteRequest, setReadStatus, updateRequest, saveNote } from "../utils/api.js";
 import { setupDialogClose, makeRowActivatable, setStatus, textCell, statusMessage, statusMarkup } from "../utils/dom.js";
 import { dashboardShell, setInboxBadge } from "../components/dashboard-rail.js";
 import { ICONS } from "../components/icons.js";
@@ -8,6 +8,7 @@ import { CUSTOMER_FIELDS, FORM_MESSAGES, customerFieldsMarkup } from "../compone
 import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
 import { replyPanelMarkup, replyPreviewMarkup, setUpReplyComposer } from "../components/reply-composer.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
+import { noteToggleMarkup, noteCardMarkup, setUpNotePanel } from "../components/note-panel.js";
 
 // Samme valgmuligheder som i arkivet, men indbakken husker sit eget valg
 const PAGE_SIZES = [15, 25, 50];
@@ -167,9 +168,11 @@ export async function renderDashboard(app) {
                     <div><dt>Telefon</dt><dd data-field="phone"></dd></div>
                     <div><dt>Forespørgsels-ID</dt><dd data-field="id"></dd></div>
                 </dl>
-                <section class="request-dialog__message" aria-labelledby="request-dialog-message-title">
+                <section class="request-dialog__message request-dialog__message--with-note" aria-labelledby="request-dialog-message-title">
                     <h3 id="request-dialog-message-title">Besked fra kunden</h3>
+                    ${noteToggleMarkup({id: "inbox-note"})}
                     <p class="request-dialog__body"></p>
+                    ${noteCardMarkup({id: "inbox-note"})}
                 </section>
                 <div class="request-dialog__actions">
                     <button type="button" class="dash-button dash-button--secondary" data-action="unread">Markér som ulæst</button>
@@ -570,7 +573,18 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
         }
     });
 
+    // Den interne note: knap ved "Besked fra kunden", seddel i højre side. Gemmes automatisk; request.note opdateres, når den er gemt.
+    const notes = setUpNotePanel(details, {
+        save: (request, note) => saveNote(request.requestId, note)
+    });
+    // Gem noten med det samme, når man forlader den: pop-uppen lukkes eller man skifter til "Skriv svar"
+    // (så noten er gemt, før forespørgslen arkiveres og noten kopieres med)
+    dialog.addEventListener("close", () => notes.flush());
+    dialog.querySelector(".request-tabs").addEventListener("click", () => notes.flush());
+    dialog.querySelector(".request-tabs").addEventListener("keydown", () => notes.flush());
+
     details.querySelector('[data-action="reply"]').addEventListener("click", () => {
+        notes.flush();
         tabs.select("reply");
         composer.focus();
     });
@@ -643,6 +657,7 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
             body.textContent = request.requestBody;
 
             composer.load(request, row);
+            notes.load(request);
             tabs.select("details"); // starter altid på selve forespørgslen
 
             dialog.showModal();
