@@ -4,7 +4,7 @@
 //
 // Formularen sendes som en helt almindelig POST til /login (ikke fetch), så Spring Security
 // selv tjekker brugernavn/adgangskode og sender videre:
-//   rigtigt login -> /dashboard (successHandler i SecurityConfig)
+//   rigtigt login -> /dashboard/oversigt (successHandler i SecurityConfig)
 //   forkert login -> /login?error
 //   logget ud     -> /login?logout
 

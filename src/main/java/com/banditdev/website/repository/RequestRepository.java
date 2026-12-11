@@ -10,10 +10,10 @@ public interface RequestRepository extends JpaRepository<Request, Long> {
 
     List<Request> findByIsRepliedFalseOrderByDateTimeReceivedDesc();
 
-    // Til oversigten: ulæste / læste der ikke er besvaret og er modtaget før cutoff, ældste først
-    List<Request> findByIsRepliedFalseAndIsReadFalseAndDateTimeReceivedBeforeOrderByDateTimeReceivedAsc(LocalDateTime cutoff);
+    // Til oversigten: ulæste / læste der ikke er besvaret, ældste først
+    List<Request> findByIsRepliedFalseAndIsReadFalseOrderByDateTimeReceivedAsc();
 
-    List<Request> findByIsRepliedFalseAndIsReadTrueAndDateTimeReceivedBeforeOrderByDateTimeReceivedAsc(LocalDateTime cutoff);
+    List<Request> findByIsRepliedFalseAndIsReadTrueOrderByDateTimeReceivedAsc();
 
     // Til oversigten: modtaget fra og med since
     List<Request> findByDateTimeReceivedGreaterThanEqual(LocalDateTime since);

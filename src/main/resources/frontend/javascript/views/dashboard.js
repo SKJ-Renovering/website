@@ -78,6 +78,18 @@ function saveViewInUrl(view) {
     history.replaceState(null, "", url);
 }
 
+// Forespørgslen der skal åbnes med det samme (?aaben=12, fx fra oversigten).
+// Parameteren fjernes fra adressen igen, så en genindlæsning ikke åbner den en gang til.
+function takeRequestIdToOpen() {
+    const url = new URL(window.location.href);
+    const value = url.searchParams.get("aaben");
+    if (value === null) return null;
+    url.searchParams.delete("aaben");
+    history.replaceState(null, "", url);
+    const id = Number(value);
+    return Number.isInteger(id) ? id : null;
+}
+
 // Om en forespørgsel hører til fanen. "alle" viser alt.
 function matchesView(request, view) {
     switch (view) {
@@ -227,6 +239,7 @@ export async function renderDashboard(app) {
 
     // Retter adressen, hvis ?vis= var ugyldig, så den passer med den fane der vises
     saveViewInUrl(controls.view);
+    const requestIdToOpen = takeRequestIdToOpen();
 
     // Tallene på fanerne og på Indbakke i skinnen. Tælles fra entries, ikke fra DOM'en,
     // så rækker der er skjult (anden fane eller side) også tæller med.
@@ -403,6 +416,7 @@ export async function renderDashboard(app) {
 
         if (requests.length === 0) {
             status.show(EMPTY_TEXT);
+            if (requestIdToOpen !== null) toast.show("Forespørgslen er ikke længere i indbakken. Den kan være besvaret eller slettet.");
             return;
         }
 
@@ -465,6 +479,16 @@ export async function renderDashboard(app) {
                 setView(DEFAULT_VIEW);
                 viewTabs.querySelector(`[data-view="${DEFAULT_VIEW}"]`).focus();
             });
+        }
+
+        // Kom man fra en række i oversigten, åbnes netop den forespørgsel
+        if (requestIdToOpen !== null) {
+            const entry = entries.find(entry => entry.request.requestId === requestIdToOpen);
+            if (entry) {
+                detailDialog.open(entry.request, entry.row);
+            } else {
+                toast.show("Forespørgslen er ikke længere i indbakken. Den kan være besvaret eller slettet.");
+            }
         }
 
     } catch (error) {

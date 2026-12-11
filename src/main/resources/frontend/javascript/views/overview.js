@@ -1,5 +1,5 @@
 // Oversigt (/dashboard/oversigt): velkomst, statistik for hele firmaet og to lister over
-// forespørgsler der har ventet for længe. Data kommer fra GET /api/employee/overview?days=7|14|31.
+// forespørgsler der venter på svar (ulæste og læste). Data kommer fra GET /api/employee/overview?days=7|14|31.
 // Kræver css/dashboard/overview.css og css/components/bar-chart.css.
 
 import { formatDate, fullName, waitText, durationText, escapeHtml } from "../utils/format.js";
@@ -11,8 +11,13 @@ import { barChartMarkup, renderBarChart } from "../components/bar-chart.js";
 
 const PERIODS = [7, 14, 31];
 
-// Rækkerne linker til indbakken, hvor forespørgslen kan åbnes
+// "Se alle i indbakken" linker til indbakken
 const INBOX_PATH = "/dashboard";
+
+// Hver række linker til indbakken med ?aaben=<id>, så pop-uppen med netop den forespørgsel åbner
+function requestPath(requestId) {
+    return `${INBOX_PATH}?aaben=${encodeURIComponent(requestId)}`;
+}
 
 // "Fredag 4. december"
 function todayText() {
@@ -24,13 +29,12 @@ function waitingText(count) {
     return count === 1 ? "1 forespørgsel" : `${count} forespørgsler`;
 }
 
-function listBox({id, title, subtitle, modifier}) {
+function listBox({id, title, modifier}) {
     return `
     <section class="overview-list overview-list--${modifier}" aria-labelledby="${id}-title">
         <div class="overview-list__header">
             <div>
                 <h2 id="${id}-title">${title}</h2>
-                <p>${subtitle}</p>
             </div>
             <span class="overview-list__count" data-count></span>
         </div>
@@ -73,8 +77,8 @@ export async function renderOverview(app) {
             </section>
 
             <div class="overview-lists" hidden>
-                ${listBox({id: "overview-unread", title: "Ulæst", subtitle: "Over 48 timer", modifier: "unread"})}
-                ${listBox({id: "overview-read", title: "Læst", subtitle: "Over 72 timer", modifier: "read"})}
+                ${listBox({id: "overview-unread", title: "Ulæst", modifier: "unread"})}
+                ${listBox({id: "overview-read", title: "Læst", modifier: "read"})}
             </div>
         </div>
     `);
@@ -153,7 +157,7 @@ function renderList(box, requests, total, rowHtml) {
         return;
     }
     rows.innerHTML = requests.map(request => `
-        <a class="overview-row" href="${INBOX_PATH}" data-link aria-label="${escapeHtml(fullName(request))}, har ventet ${waitText(request.dateTimeReceived)}">
+        <a class="overview-row" href="${requestPath(request.requestId)}" data-link aria-label="${escapeHtml(fullName(request))}, har ventet ${waitText(request.dateTimeReceived)}">
             ${rowHtml(request)}
         </a>`).join("");
 }
