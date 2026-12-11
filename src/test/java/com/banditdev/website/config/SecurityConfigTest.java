@@ -43,7 +43,7 @@ class SecurityConfigTest {
                 .thenReturn(new EmployeeUserDetails(1L, "test", "{noop}123"));
 
         mockMvc.perform(formLogin().user("test").password("123"))
-                .andExpect(redirectedUrl("/dashboard"));
+                .andExpect(redirectedUrl("/dashboard/oversigt"));
 
         verify(employeeService).registerLogin(1L);
     }

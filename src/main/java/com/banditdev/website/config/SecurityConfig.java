@@ -26,11 +26,11 @@ public class SecurityConfig {
                 // Forkert login sendes til /login?error.
                 .formLogin(form -> form
                         .loginPage("/login")
-                        // Efter login: gem tidspunktet (til påmindelsesmailen) og send videre til dashboardet
+                        // Efter login: gem tidspunktet (til påmindelsesmailen) og send videre til oversigten
                         .successHandler((request, response, authentication) -> {
                             EmployeeUserDetails employee = (EmployeeUserDetails) authentication.getPrincipal();
                             employeeService.registerLogin(employee.getEmployeeId());
-                            response.sendRedirect("/dashboard");
+                            response.sendRedirect("/dashboard/oversigt");
                         })
                         .permitAll())
                 // Log ud ("Log ud" i dashboard-skinnen POST'er til /logout): sessionen smides væk på serveren,
