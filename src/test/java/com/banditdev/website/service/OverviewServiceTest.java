@@ -90,17 +90,17 @@ class OverviewServiceTest {
     }
 
     @Test
-    void getOverview_usesCutoffsAndLimitsListsToFour() {
+    void getOverview_listsAllWaitingAndLimitsListsToFour() {
         List<Request> unread = List.of(
                 request("A", NOW.minusDays(6)), request("B", NOW.minusDays(5)), request("C", NOW.minusDays(4)),
                 request("D", NOW.minusDays(3)), request("E", NOW.minusDays(3)), request("F", NOW.minusDays(2).minusHours(1)));
-        when(requestRepository.findByIsRepliedFalseAndIsReadFalseAndDateTimeReceivedBeforeOrderByDateTimeReceivedAsc(NOW.minusHours(48)))
+        when(requestRepository.findByIsRepliedFalseAndIsReadFalseOrderByDateTimeReceivedAsc())
                 .thenReturn(unread);
 
         Request read = request("G", NOW.minusDays(4));
         read.setIsRead(true);
         read.setLastReadByEmployeeId(2L);
-        when(requestRepository.findByIsRepliedFalseAndIsReadTrueAndDateTimeReceivedBeforeOrderByDateTimeReceivedAsc(NOW.minusHours(72)))
+        when(requestRepository.findByIsRepliedFalseAndIsReadTrueOrderByDateTimeReceivedAsc())
                 .thenReturn(List.of(read));
 
         Employee employee = mock(Employee.class);

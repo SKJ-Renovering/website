@@ -9,9 +9,9 @@ import java.util.List;
 //   averageReplyMinutes    - gns. tid fra modtaget til besvaret for dem der blev besvaret i perioden (null hvis ingen)
 //   perDay                 - én post pr. dag, ældste først
 //
-// Listerne er de ældste forespørgsler der har ventet for længe (højst LIST_LIMIT af hver):
-//   unread                 - ulæste og modtaget for mere end 48 timer siden
-//   read                   - læste, men ikke besvaret, og modtaget for mere end 72 timer siden
+// Listerne er de ældste forespørgsler der venter på svar (højst LIST_LIMIT af hver):
+//   unread                 - ulæste
+//   read                   - læste, men ikke besvaret
 //   unreadCount/readCount  - hvor mange der er i alt, også dem der ikke kom med i listen
 //
 //   waitingCount           - alle forespørgsler der ikke er besvaret endnu

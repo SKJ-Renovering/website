@@ -31,10 +31,6 @@ public class OverviewService {
     // Perioderne man kan vælge på siden
     public static final Set<Integer> ALLOWED_DAYS = Set.of(7, 14, 31);
 
-    // Så længe skal en forespørgsel have ventet, før den kommer på listen "Ulæst" / "Læst"
-    static final Duration UNREAD_AFTER = Duration.ofHours(48);
-    static final Duration READ_AFTER = Duration.ofHours(72);
-
     // Så mange vises i hver liste. Resten tælles kun med i unreadCount/readCount.
     static final int LIST_LIMIT = 4;
 
@@ -86,10 +82,8 @@ public class OverviewService {
                     repliedPerDay.getOrDefault(day, 0L)));
         }
 
-        List<Request> unread = requestRepository
-                .findByIsRepliedFalseAndIsReadFalseAndDateTimeReceivedBeforeOrderByDateTimeReceivedAsc(now.minus(UNREAD_AFTER));
-        List<Request> read = requestRepository
-                .findByIsRepliedFalseAndIsReadTrueAndDateTimeReceivedBeforeOrderByDateTimeReceivedAsc(now.minus(READ_AFTER));
+        List<Request> unread = requestRepository.findByIsRepliedFalseAndIsReadFalseOrderByDateTimeReceivedAsc();
+        List<Request> read = requestRepository.findByIsRepliedFalseAndIsReadTrueOrderByDateTimeReceivedAsc();
 
         return new OverviewDTO(
                 days,
