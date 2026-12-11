@@ -40,9 +40,6 @@ public class Request {
     @Column(name = "date_time_first_read", nullable = true)
     private LocalDateTime dateTimeFirstRead;
 
-    @Column(nullable = false)
-    private Boolean isReplied = false;
-
     @Column(nullable = false, updatable = false)
     private LocalDateTime dateTimeReceived;
 
@@ -63,7 +60,6 @@ public class Request {
         this.customerEmail = customerEmail;
         this.customerPhoneNumber = customerPhoneNumber;
         this.isRead = false;
-        this.isReplied = false;
         this.dateTimeReceived = LocalDateTime.now();
     }
 
@@ -144,14 +140,6 @@ public class Request {
         this.dateTimeFirstRead = null;
     }
 
-    public Boolean getIsReplied() {
-        return isReplied;
-    }
-
-    public void setIsReplied(Boolean isReplied) {
-        this.isReplied = isReplied;
-    }
-
     public LocalDateTime getDateTimeReceived() {
         return dateTimeReceived;
     }
@@ -176,7 +164,6 @@ public class Request {
                 ", isRead=" + isRead +
                 ", lastReadByEmployeeId=" + lastReadByEmployeeId +
                 ", dateTimeFirstRead=" + dateTimeFirstRead +
-                ", isReplied=" + isReplied +
                 ", dateTimeReceived=" + dateTimeReceived +
                 '}';
     }

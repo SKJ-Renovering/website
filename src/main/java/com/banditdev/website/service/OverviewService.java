@@ -82,8 +82,8 @@ public class OverviewService {
                     repliedPerDay.getOrDefault(day, 0L)));
         }
 
-        List<Request> unread = requestRepository.findByIsRepliedFalseAndIsReadFalseOrderByDateTimeReceivedAsc();
-        List<Request> read = requestRepository.findByIsRepliedFalseAndIsReadTrueOrderByDateTimeReceivedAsc();
+        List<Request> unread = requestRepository.findByIsReadFalseOrderByDateTimeReceivedAsc();
+        List<Request> read = requestRepository.findByIsReadTrueOrderByDateTimeReceivedAsc();
 
         return new OverviewDTO(
                 days,
@@ -95,8 +95,8 @@ public class OverviewService {
                 unread.size(),
                 withReaderNames(read.stream().limit(LIST_LIMIT).toList()),
                 read.size(),
-                requestRepository.countByIsRepliedFalse(),
-                requestRepository.countByIsRepliedFalseAndIsReadFalse()
+                requestRepository.count(),
+                requestRepository.countByIsReadFalse()
         );
     }
 

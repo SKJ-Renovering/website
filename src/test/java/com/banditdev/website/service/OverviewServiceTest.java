@@ -94,13 +94,13 @@ class OverviewServiceTest {
         List<Request> unread = List.of(
                 request("A", NOW.minusDays(6)), request("B", NOW.minusDays(5)), request("C", NOW.minusDays(4)),
                 request("D", NOW.minusDays(3)), request("E", NOW.minusDays(3)), request("F", NOW.minusDays(2).minusHours(1)));
-        when(requestRepository.findByIsRepliedFalseAndIsReadFalseOrderByDateTimeReceivedAsc())
+        when(requestRepository.findByIsReadFalseOrderByDateTimeReceivedAsc())
                 .thenReturn(unread);
 
         Request read = request("G", NOW.minusDays(4));
         read.setIsRead(true);
         read.setLastReadByEmployeeId(2L);
-        when(requestRepository.findByIsRepliedFalseAndIsReadTrueOrderByDateTimeReceivedAsc())
+        when(requestRepository.findByIsReadTrueOrderByDateTimeReceivedAsc())
                 .thenReturn(List.of(read));
 
         Employee employee = mock(Employee.class);
@@ -109,8 +109,8 @@ class OverviewServiceTest {
         when(employee.getEmployeeLastName()).thenReturn("Jensen");
         when(employeeRepository.findAllById(any())).thenReturn(List.of(employee));
 
-        when(requestRepository.countByIsRepliedFalse()).thenReturn(9L);
-        when(requestRepository.countByIsRepliedFalseAndIsReadFalse()).thenReturn(7L);
+        when(requestRepository.count()).thenReturn(9L);
+        when(requestRepository.countByIsReadFalse()).thenReturn(7L);
 
         OverviewDTO overview = overviewService.getOverview(7, NOW);
 

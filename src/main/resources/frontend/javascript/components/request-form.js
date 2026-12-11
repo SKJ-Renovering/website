@@ -12,6 +12,7 @@ import { createRequest } from "../utils/api.js";
 import { setupDialogClose, setStatus } from "../utils/dom.js";
 import { ICONS } from "./icons.js";
 import { FORM_MESSAGES, customerFieldsMarkup } from "./customer-fields.js";
+import { showFieldErrors, clearFieldErrors } from "../utils/field-errors.js";
 
 export function requestFormMarkup() {
     return `
@@ -51,6 +52,7 @@ export function initRequestForm(root) {
     // Kører uanset hvordan pop-uppen lukkes (knap, baggrund eller Esc)
     dialog.addEventListener("close", () => {
         setStatus(status);
+        clearFieldErrors(form);
         if (sent) {
             sent = false;
             form.reset();
@@ -73,6 +75,8 @@ export function initRequestForm(root) {
             status.focus(); // flytter fokus til beskeden, da knappen med fokus lige er skjult
         } catch (error) {
             setStatus(status, error.status === 400 ? FORM_MESSAGES.invalid : FORM_MESSAGES.failed, "error");
+            // Markerer de felter serveren afviste, med en besked under hvert felt
+            if (error.status === 400) showFieldErrors(form, error.errors);
             console.error(error);
         } finally {
             submitButton.disabled = false;

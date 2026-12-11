@@ -1,5 +1,6 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.InboxRequestDTO;
 import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
@@ -8,7 +9,6 @@ import com.banditdev.website.exception.MailDeliveryException;
 import com.banditdev.website.exception.InvalidRequestException;
 import com.banditdev.website.exception.RequestNotFoundException;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
-import com.banditdev.website.model.Request;
 import com.banditdev.website.service.ArchivedRequestService;
 import com.banditdev.website.service.RequestService;
 import org.junit.jupiter.api.Test;
@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -57,6 +58,12 @@ class EmployeeControllerTest {
         "requestBody":"Ny beskrivelse"
         }
         """;
+
+    // En ulæst forespørgsel i indbakken, som servicen returnerer den
+    private static InboxRequestDTO inboxRequest(String phone, LocalDateTime received) {
+        return new InboxRequestDTO(1L, "Anna", "Hansen", "anna@mail.dk", phone, "Body",
+                false, received, null, null);
+    }
 
     @Autowired
     private MockMvc mockMvc;
@@ -101,9 +108,8 @@ class EmployeeControllerTest {
 
     @Test
     void getRequests_returnsJsonWithCorrectInformation() throws Exception {
-        Request r = new Request("Body", "Anna", "Hansen", "anna@mail.dk", "12345678");
-        r.setDateTimeReceived(LocalDateTime.of(2026, 11, 26, 10, 0));
-        when(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(List.of(r));
+        when(requestService.getInboxRequests())
+                .thenReturn(List.of(inboxRequest("12345678", LocalDateTime.of(2026, 11, 26, 10, 0))));
 
         mockMvc.perform(get("/api/employee/requests"))
                 .andExpect(status().isOk())
@@ -114,14 +120,17 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$[0].customerEmail").value("anna@mail.dk"))
                 .andExpect(jsonPath("$[0].customerPhoneNumber").value("12345678"))
                 .andExpect(jsonPath("$[0].dateTimeReceived").value("2026-11-26T10:00:00"))
-                .andExpect(jsonPath("$[0].isReplied").value(false));
+                .andExpect(jsonPath("$[0].isRead").value(false))
+                // Felter der ikke hører til indbakkens kontrakt, kommer ikke med
+                .andExpect(jsonPath("$[0]").value(not(hasKey("isReplied"))))
+                .andExpect(jsonPath("$[0]").value(not(hasKey("lastReadByEmployeeId"))));
 
-        verify(requestService).getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc();
+        verify(requestService).getInboxRequests();
     }
 
     @Test
     void getRequests_returnsEmptyJson() throws Exception {
-        when(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(List.of());
+        when(requestService.getInboxRequests()).thenReturn(List.of());
 
         mockMvc.perform(get("/api/employee/requests"))
                 .andExpect(status().isOk())
@@ -132,9 +141,8 @@ class EmployeeControllerTest {
     // ikke udelades og ikke er "" eller "N/A".
     @Test
     void getRequests_missingPhoneNumber_isNullInJson() throws Exception {
-        Request r = new Request("Body", "Anna", "Hansen", "anna@mail.dk", null);
-        r.setDateTimeReceived(LocalDateTime.of(2026, 11, 26, 10, 0));
-        when(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(List.of(r));
+        when(requestService.getInboxRequests())
+                .thenReturn(List.of(inboxRequest(null, LocalDateTime.of(2026, 11, 26, 10, 0))));
 
         mockMvc.perform(get("/api/employee/requests"))
                 .andExpect(status().isOk())
@@ -146,9 +154,8 @@ class EmployeeControllerTest {
     // også med brøkdele af sekunder, som LocalDateTime.now() og MySQL giver i drift.
     @Test
     void getRequests_dateTimeReceivedWithFractionalSeconds_isIsoString() throws Exception {
-        Request r = new Request("Body", "Anna", "Hansen", "anna@mail.dk", "12345678");
-        r.setDateTimeReceived(LocalDateTime.of(2026, 11, 26, 10, 0, 0, 123_456_789));
-        when(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(List.of(r));
+        when(requestService.getInboxRequests())
+                .thenReturn(List.of(inboxRequest("12345678", LocalDateTime.of(2026, 11, 26, 10, 0, 0, 123_456_789))));
 
         mockMvc.perform(get("/api/employee/requests"))
                 .andExpect(status().isOk())

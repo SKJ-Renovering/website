@@ -1,12 +1,12 @@
 package com.banditdev.website.controller;
 
+import com.banditdev.website.DTO.InboxRequestDTO;
 import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
 import com.banditdev.website.DTO.RequestDTO;
 import com.banditdev.website.DTO.ArchivedRequestDTO;
 import com.banditdev.website.config.EmployeeUserDetails;
-import com.banditdev.website.model.Request;
 import com.banditdev.website.service.ArchivedRequestService;
 import com.banditdev.website.service.RequestService;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +27,10 @@ public class EmployeeController {
         this.archivedRequestService = archivedRequestService;
     }
 
+    // Indbakken: alle forespørgsler der ikke er besvaret endnu, nyeste først
     @GetMapping("/requests")
-    public ResponseEntity<List<Request>> getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc() {
-        return ResponseEntity.ok(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc());
+    public ResponseEntity<List<InboxRequestDTO>> getInboxRequests() {
+        return ResponseEntity.ok(requestService.getInboxRequests());
     }
 
     @DeleteMapping("/requests/{id}")

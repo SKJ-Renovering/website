@@ -548,6 +548,11 @@
     border-color: var(--color-forest);
 }
 
+/* Serveren har afvist beskeden (se utils/field-errors.js). Står efter :focus-within, så den røde kant vinder. */
+.rich-editor__box:has([aria-invalid="true"]) {
+    border-color: var(--color-danger);
+}
+
 .rich-editor__toolbar {
     display: flex;
     align-items: center;

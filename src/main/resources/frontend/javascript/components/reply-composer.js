@@ -15,6 +15,7 @@ import { loadSetting, saveSetting } from "../utils/storage.js";
 import { dialogHeaderMarkup } from "./request-details.js";
 import { richEditorMarkup, setUpRichEditor } from "./rich-editor.js";
 import { looksLikeHtml, textToHtml } from "../utils/rich-text.js";
+import { showFieldErrors, clearFieldErrors } from "../utils/field-errors.js";
 
 // Samme grænse som på serveren (RequestService). Beskedens længde tjekkes af serveren.
 const MAX_SUBJECT_LENGTH = 200;
@@ -85,6 +86,8 @@ export function setUpReplyComposer(panel, previewDialog, { onSent }) {
     const formStatus = form.querySelector(".form-status");
     const formButtons = form.querySelectorAll(".request-dialog__actions button");
     const editor = setUpRichEditor(form.querySelector(".rich-editor"));
+    // Så serverens fejl for "body" kan vises ved editoren (se utils/field-errors.js)
+    form.querySelector(".rich-editor").dataset.fieldError = "body";
 
     const preview = setUpPreview(previewDialog);
     let current = null; // {request, row}
@@ -151,7 +154,12 @@ export function setUpReplyComposer(panel, previewDialog, { onSent }) {
             setStatus(formStatus);
             preview.open(mail, reply, current);
         } catch (error) {
-            setStatus(formStatus, errorText(error), "error");
+            // Ved en 400 markeres emne og/eller besked med serverens besked. Ellers vises den samlede tekst.
+            if (error.status === 400 && showFieldErrors(form, error.errors)) {
+                setStatus(formStatus, "Ret de markerede felter, og prøv igen.", "error");
+            } else {
+                setStatus(formStatus, errorText(error), "error");
+            }
             console.error(error);
         } finally {
             setBusy(false);
@@ -177,6 +185,7 @@ export function setUpReplyComposer(panel, previewDialog, { onSent }) {
             current = { request, row };
             clearTimeout(draftTimer);
             setStatus(formStatus);
+            clearFieldErrors(form);
             to.textContent = request.customerEmail;
 
             const draft = loadDraft(request);

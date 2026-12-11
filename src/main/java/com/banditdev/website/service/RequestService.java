@@ -1,5 +1,6 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.InboxRequestDTO;
 import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
@@ -46,8 +47,13 @@ public class RequestService {
         return requestRepository.findAll();
     }
 
-    public List<Request> getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc() {
-        return requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc();
+    // Indbakken: alle forespørgsler der ikke er besvaret endnu, nyeste først.
+    // Sendes som InboxRequestDTO, så entity'en ikke er en del af HTTP-kontrakten.
+    @Transactional(readOnly = true)
+    public List<InboxRequestDTO> getInboxRequests() {
+        return requestRepository.findAllByOrderByDateTimeReceivedDesc().stream()
+                .map(InboxRequestDTO::from)
+                .toList();
     }
 
     public Optional<Request> getRequestById(Long id) {
