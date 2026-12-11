@@ -86,8 +86,8 @@ class SecurityConfigTest {
 
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(unauthenticated())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(redirectedUrl("/login"));
         mockMvc.perform(get("/api/employee/requests").session(session))
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(redirectedUrl("/login"));
     }
 }

@@ -392,7 +392,6 @@ class RequestServiceTest {
     void updateNote_tooLong_throwsAndKeepsOldNote() {
         Request r = request("Anna");
         r.setNote("Gammel note");
-        when(requestRepository.findById(1L)).thenReturn(Optional.of(r));
         String tooLong = "x".repeat(RequestService.MAX_NOTE_LENGTH + 1);
 
         assertThrows(InvalidRequestException.class, () -> requestService.updateNote(1L, new NoteDTO(tooLong)));
