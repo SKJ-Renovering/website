@@ -9,8 +9,7 @@ import { renderProjects } from "./views/projects.js";
 import { renderLogin } from "./views/login.js";
 import { destroySliders } from "./components/slider.js";
 
-// Alle sider skal have en rute her
-// (husk også at tilføje stien i RoutingController)
+// Nye stier skal også tilføjes i RoutingController, så en genindlæsning virker
 const routes = [
     { path: "/", view: renderFrontpage, title: "Forside" },
     { path: "/om-os", view: renderAbout, title: "Om os" },
@@ -23,9 +22,6 @@ const routes = [
     { path: "/dashboard/arkiv", view: renderArchive, title: "Arkiv" },
 ];
 
-// Sti der bruges når ingen rute matcher - forsiden.
-// (Login styres af serveren: /dashboard uden login sendes videre til /login af Spring Security,
-// som viser vores egen login-side, views/login.js.)
 const defaultPath = "/";
 
 export function navigateTo(path) {
@@ -34,19 +30,19 @@ export function navigateTo(path) {
     const sameAddress = samePage && target.search === window.location.search;
 
     if (!sameAddress) {
-        // samme side med andre parametre er en tilstand, ikke en ny side: erstat i stedet for at tilføje
+        // Samme side med andre parametre er en tilstand, ikke en ny side, så historikken erstattes
         window.history[samePage ? "replaceState" : "pushState"](null, "", path);
-        window.scrollTo(0, 0); // ny side starter i toppen, ligesom ved en almindelig sideskift
+        window.scrollTo(0, 0);
     } else {
-        // klik på et link til den side man allerede er på (fx "Forside" i footeren) sender en op i toppen
+        // Link til den side man allerede er på, fx "Forside" i footeren
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
     }
     render();
 }
 
-// Alle links med data-link skifter side uden at genindlæse.
-// Ctrl/cmd/shift/alt-klik og midterklik åbner stadig i ny fane/vindue som normalt.
+// Links med data-link skifter side uden genindlæsning. Klik med modifier-taster eller midterklik
+// får lov at åbne i ny fane som normalt.
 function handleLinkClick(event) {
     const link = event.target.closest("a[data-link]");
     if (!link || event.defaultPrevented || event.button !== 0
@@ -72,6 +68,6 @@ async function render() {
     }
 
     document.title = route.path === "/" ? "SKJ Renovering" : `SKJ Renovering – ${route.title}`;
-    destroySliders(); // stopper slideshow-timere fra forrige side
+    destroySliders(); // stopper timere fra forrige sides slideshows
     await route.view(app);
 }

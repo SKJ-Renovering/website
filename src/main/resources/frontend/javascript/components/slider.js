@@ -1,15 +1,4 @@
-// Genbrugelig billed-slideshow-komponent.
-//
-// Brug:
-//   import { sliderMarkup, initSliders, destroySliders } from "../components/slider.js";
-//   html += sliderMarkup(slides, { className: "min-klasse", label: "Beskrivelse", arrows: true });
-//   ... root.innerHTML = html;
-//   initSliders(root);
-//
-// Hvert slide er { src, alt, width, height }. Kræver css/components/slider.css og controls.css.
-// arrows: true giver pile til forrige/næste billede i siderne (bruges i detaljevisningen på /projekter).
-// Slideshowet skifter automatisk, men kan sættes på pause med knappen. Et klik på billedet går til det næste,
-// pilene på tastaturet går frem og tilbage. Alle timere ryddes op, når siden forlades eller tegnes igen.
+// Hvert slide er { src, alt, width, height }. Timerne gemmes i cleanups, så de kan stoppes, når siden skiftes.
 
 import { ICONS } from "./icons.js";
 
@@ -34,7 +23,7 @@ export function sliderMarkup(slides, { className = "", label = "Billeder", arrow
         </div>`;
 }
 
-// Stopper alle slideshows og fjerner deres timere. Kaldes automatisk af initSliders.
+// Kaldes af routeren ved sideskift og af initSliders
 export function destroySliders() {
     cleanups.forEach((fn) => fn());
     cleanups = [];
@@ -71,12 +60,12 @@ export function initSliders(root) {
             timer = null;
         };
 
-        // (Gen)starter timeren. Slideshowene får lidt forskellig tid, så de ikke skifter på samme tid.
+        // Slideshowene får lidt forskellig interval, så flere på samme side ikke skifter samtidig
         const start = () => {
             stop();
             if (!playing) return;
             timer = setInterval(() => {
-                if (!el.isConnected) return stop(); // siden er skiftet væk: ryd op
+                if (!el.isConnected) return stop(); // siden er skiftet væk
                 if (!document.hidden) show(current + 1);
             }, INTERVAL_MS + index * 1500);
         };
@@ -86,7 +75,7 @@ export function initSliders(root) {
             el.classList.toggle("is-paused", !playing);
             toggle.setAttribute("aria-pressed", String(!playing));
             toggle.setAttribute("aria-label", playing ? "Sæt slideshow på pause" : "Afspil slideshow");
-            // Skærmlæsere får kun besked om skift, når slideshowet ikke kører af sig selv.
+            // Skærmlæsere får kun besked om skift, når slideshowet ikke kører af sig selv
             el.setAttribute("aria-live", playing ? "off" : "polite");
             start();
         };
@@ -119,7 +108,7 @@ export function initSliders(root) {
         el.addEventListener("click", onClick);
         el.addEventListener("keydown", onKeydown);
 
-        // Forudindlæs de øvrige billeder, så skiftet ikke hakker.
+        // Forudindlæser de øvrige billeder, så skiftet ikke hakker
         imgs.slice(1).forEach((img) => { new Image().src = img.src; });
 
         show(0);

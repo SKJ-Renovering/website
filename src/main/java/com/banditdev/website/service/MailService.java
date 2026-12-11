@@ -27,7 +27,7 @@ public class MailService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
     private final CompanyProperties company;
-    private final String fromAddress; // Gmail-kontoen der sender (MAIL_USERNAME)
+    private final String fromAddress; // Gmail-kontoen der sender
 
     public MailService(JavaMailSender mailSender, TemplateEngine templateEngine, CompanyProperties company,
                        @Value("${spring.mail.username}") String fromAddress) {
@@ -37,7 +37,6 @@ public class MailService {
         this.fromAddress = fromAddress;
     }
 
-    // Sendes i baggrunden
     @Async
     public void sendRequestConfirmation(Request request) {
         Context ctx = new Context();
@@ -48,7 +47,6 @@ public class MailService {
         send(request.getCustomerEmail(), "Vi har modtaget din henvendelse - " + company.name(), html);
     }
 
-    // Påmindelse til medarbejder om ulæste henvendelser efter 24 timer uden login
     @Async
     public void sendLoginReminder(com.banditdev.website.model.Employee employee, long unreadCount) {
         Context ctx = new Context();
@@ -60,21 +58,18 @@ public class MailService {
         send(employee.getEmployeeMail(), "Du har " + unreadCount + " ulæste henvendelser - " + company.name(), html);
     }
 
-    // ---- Svar til kunden fra indbakken ----
-
-    // Logoet i bunden af svar-mails. Samme fil bruges i mailen (vedhæftet inline) og i forhåndsvisningen.
+    // Samme logo vedhæftes inline i mailen (cid) og vises via en almindelig URL i forhåndsvisningen
     static final String LOGO_CID = "skj-logo";
     private static final String LOGO_CLASSPATH = "frontend/images/mail-logo.png";
     public static final String LOGO_PREVIEW_URL = "/frontend/images/mail-logo.png";
 
-    // Afsenderen som den står i mailen, fx "SKJ Renovering <noreply@...>"
+    // Fx "SKJ Renovering <noreply@...>"
     public String fromLabel() {
         return company.name() + " <" + fromAddress + ">";
     }
 
-    // Bygger svar-mailen som HTML. logoSrc er "cid:..." i den rigtige mail og en almindelig URL i forhåndsvisningen,
-    // så forhåndsvisningen viser præcis den samme skabelon som kunden får.
-    // bodyHtml skal være renset med ReplyHtml.clean() (det gør RequestService), da skabelonen indsætter den som HTML.
+    // logoSrc er "cid:..." i den rigtige mail og en almindelig URL i forhåndsvisningen, så begge bruger samme skabelon.
+    // bodyHtml skal være renset med ReplyHtml.clean(), da skabelonen indsætter den som HTML.
     public String renderReply(Request request, String subject, String bodyHtml, String logoSrc) {
         Context ctx = new Context();
         ctx.setVariable("request", request);
@@ -85,8 +80,8 @@ public class MailService {
         return templateEngine.process("mail/request-reply", ctx);
     }
 
-    // Sender svaret med det samme (ikke @Async), så en fejl kan vises for medarbejderen.
-    // Kundens svar på mailen går til firmaets mail (Reply-To), ikke til noreply-kontoen.
+    // Ikke @Async, så en fejl kan vises for medarbejderen og rulle arkiveringen tilbage.
+    // Reply-To sender kundens svar til firmaets mail i stedet for noreply-kontoen.
     public void sendReply(Request request, String subject, String bodyHtml) {
         String html = renderReply(request, subject, bodyHtml, "cid:" + LOGO_CID);
         try {
@@ -122,7 +117,7 @@ public class MailService {
             helper.setText(html, true);
             mailSender.send(message);
         } catch (MessagingException | MailException | java.io.UnsupportedEncodingException e) {
-            // Henvendelsen er allerede gemt
+            // Henvendelsen er allerede gemt, så en fejlet bekræftelse logges kun
             log.error("Kunne ikke sende mail til {}", to, e);
         }
     }

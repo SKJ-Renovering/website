@@ -1,31 +1,17 @@
-// Den interne note på en forespørgsel. Bruges både i indbakken og i arkivet, og kan ændres begge steder.
-// Kræver css/dashboard/request-dialog.css.
+// Den interne note bruges både i indbakken og i arkivet. Den gemmes automatisk, kort efter man holder pause
+// med at skrive, så der er ingen Gem-knap. Fejler en gemning, prøves igen ved næste tastetryk.
 //
-// Lukket: en lille knap ved "Besked fra kunden". Uden note er den nedtonet og siger "Tilføj note".
-// Med note siger den "Note" og har en orange prik.
-// Åben: knappen bliver til en note-seddel, der folder sig nedad ved siden af kundens besked. Noten gemmes automatisk, kort efter man holder
-// pause med at skrive, så der er ingen Gem-knap. Går det galt (fx intet net), står der "Ikke gemt",
-// og den prøver igen ved næste tastetryk. Det er ok at miste lidt tekst.
-//
-// Brug: knap og seddel ligger i samme <section class="request-dialog__message request-dialog__message--with-note">,
-// i denne rækkefølge: <h3>, knappen, kundens besked, sedlen (CSS'en sætter dem i et gitter):
-//   `<h3>Besked fra kunden</h3>${noteToggleMarkup({ id })}<p class="request-dialog__body"></p>${noteCardMarkup({ id })}`
-//   const notes = setUpNotePanel(root, { save: (request, note) => saveNote(request.requestId, note) });
-//   notes.load(request);   // når pop-uppen åbnes. request.note opdateres, når noten er gemt.
-//   notes.flush();         // gem med det samme, fx når pop-uppen lukkes
-//
-// I arkivet: save gemmer via saveArchivedNote i stedet (se views/archive.js).
+// CSS'en lægger elementerne i et gitter og forventer denne rækkefølge i samme section:
+// <h3>, noteToggleMarkup(), kundens besked og noteCardMarkup().
 
 import { ICONS } from "./icons.js";
 
-// Så længe skal der være stille i feltet, før noten gemmes
 const SAVE_DELAY_MS = 800;
 // Samme grænse som MAX_NOTE_LENGTH i RequestService
 const MAX_NOTE_LENGTH = 5000;
 
 const PLUS_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 
-// Knappen der åbner sedlen
 export function noteToggleMarkup({ id }) {
     return `
         <button type="button" class="note-toggle note-toggle--empty" aria-expanded="false" aria-controls="${id}">
@@ -36,7 +22,6 @@ export function noteToggleMarkup({ id }) {
         </button>`;
 }
 
-// Selve sedlen. Står til højre for kundens besked og er skjult, indtil man åbner den.
 export function noteCardMarkup({ id }) {
     return `
         <aside class="note-card-col" id="${id}" aria-labelledby="${id}-title" hidden>
@@ -68,17 +53,16 @@ export function setUpNotePanel(root, { save }) {
     const field = root.querySelector(".note-card__field");
     const status = root.querySelector(".note-card__status");
 
-    let current = null;   // forespørgslen der vises nu
+    let current = null;
     let pending = null;   // {request, text} der venter på at blive gemt
     let timer = null;
-    let queue = Promise.resolve(); // gemninger sendes én ad gangen, så den nyeste altid vinder
+    let queue = Promise.resolve(); // gemninger sendes én ad gangen, så den nyeste altid ender med at vinde
 
     function setStatus(text = "", state = "") {
         status.textContent = text;
         status.dataset.state = state;
     }
 
-    // Knappen: nedtonet med + uden note, note-ikon og orange prik kun når der findes en gemt note
     function updateToggle() {
         const hasNote = !isBlank(current?.note);
         toggle.classList.toggle("note-toggle--empty", !hasNote);
@@ -90,20 +74,20 @@ export function setUpNotePanel(root, { save }) {
 
     function setOpen(open, { focus = true } = {}) {
         card.hidden = !open;
-        // Beskeden gør plads til sedlen, kun mens den er åben
         card.parentElement.classList.toggle("request-dialog__message--note-open", open);
         toggle.hidden = open;
         toggle.setAttribute("aria-expanded", String(open));
         if (!focus) return;
         if (open) {
             field.focus();
-            // Markøren sidst i en eksisterende note
             field.setSelectionRange(field.value.length, field.value.length);
         } else {
             toggle.focus();
         }
     }
 
+    // request huskes sammen med teksten, så en note, der når at blive gemt efter et skift til en anden
+    // forespørgsel, stadig havner på den rigtige
     function saveNow() {
         clearTimeout(timer);
         if (!pending) return queue;
@@ -143,16 +127,14 @@ export function setUpNotePanel(root, { save }) {
     });
 
     return {
-        // Viser noten for en ny forespørgsel. Sedlen starter altid lukket.
         load(request) {
-            saveNow(); // en ventende note til den forrige forespørgsel gemmes først
+            saveNow(); // gemmer en ventende note til den forrige forespørgsel
             current = request;
             field.value = request.note ?? "";
             setStatus();
             updateToggle();
             setOpen(false, { focus: false });
         },
-        // Gemmer med det samme, hvis der er noget der venter
         flush: saveNow
     };
 }

@@ -23,7 +23,7 @@ class RoutingControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // SecurityConfig skal bruge EmployeeService (login)
+    // Kræves af SecurityConfig
     @MockitoBean
     private EmployeeService employeeService;
 
@@ -43,7 +43,7 @@ class RoutingControllerTest {
 
     @Test
     void loginPage_notLoggedIn_forwardsToIndexHtml() throws Exception {
-        // Vores egen login-side skal kunne ses uden login (ikke Springs indbyggede)
+        // Vores egen login-side, ikke Springs indbyggede
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(forwardedUrl("/frontend/index.html"));
@@ -51,7 +51,7 @@ class RoutingControllerTest {
 
     @Test
     void dashboard_notLoggedIn_redirectsToLogin() throws Exception {
-        // En browser beder om HTML - så sender Spring den videre til login-siden
+        // Spring omdirigerer kun til login-siden, når klienten beder om HTML
         mockMvc.perform(get("/dashboard").accept(MediaType.TEXT_HTML))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));

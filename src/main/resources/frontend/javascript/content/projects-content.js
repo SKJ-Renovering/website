@@ -1,19 +1,6 @@
-// Al tekst og alle billeder til siden "Projekter" (/projekter) ligger her.
-// Ret tekster og billeder her, uden at røre ved layoutet i views/projects.js.
-//
-// Hvert projekt har:
-//   title       - projektets titel
-//   category    - kort kategori, vises over titlen (fx "Terrasser")
-//   summary     - kort tekst, vises under slideshowet. Højst SUMMARY_MAX_CHARS tegn (ca. 2-3 linjer);
-//                 længere tekst bliver klippet med "…", så knapperne under billedet ikke flytter sig.
-//   description - hele beskrivelsen, vises i detaljevisningen
-//   images      - billeder til projektet. Det første billede er "forsidebilledet" i slideshowet.
-//                 Hvert billede er { src, alt, width, height } (width/height = billedets pixelstørrelse).
-//
-// Tilføj et nyt projekt ved at kopiere et af objekterne nedenfor.
+// summary klippes ved SUMMARY_MAX_CHARS tegn. Det første billede i images vises i slideshowet.
 // TODO: Teksterne er eksempler skrevet ud fra billederne. Få de rigtige tekster fra SKJ.
 
-// Maks. antal tegn i summary (kort tekst under slideshowet).
 export const SUMMARY_MAX_CHARS = 180;
 
 export const PROJECTS_INTRO = {
@@ -156,7 +143,6 @@ export const PROJECTS_CTA = {
     buttonLabel: "Kontakt os for et tilbud",
 };
 
-// Tekster i detaljevisningen (pop-uppen med ét projekt).
 export const PROJECT_DIALOG = {
     closeLabel: "Luk",
     quoteLabel: "Få et tilbud på lignende",

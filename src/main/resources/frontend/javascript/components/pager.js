@@ -1,17 +1,5 @@
-// Sidevælger til lange lister: "Vis pr. side", "1–15 af 120" og knapper til siderne.
-// Listen deles op her i frontend - pageren holder styr på side og antal, og siden tegner selv rækkerne.
-// Kræver css/components/pager.css.
-//
-// Brug:
-//   html += pagerMarkup({ id: "archive", label: "Sider i arkivet", sizes: [15, 25, 50] });
-//   ... app.innerHTML = html;
-//   const pager = createPager(app.querySelector(".pager"), {
-//       sizes: [15, 25, 50],
-//       storageKey: "skj.archive.pageSize",          // valgfri: husk valgt antal i browseren
-//       scrollTarget: app.querySelector(".dash-main"), // valgfri: rul hertil ved sideskift
-//       onPage: (start, end) => renderRows(list.slice(start, end))
-//   });
-//   pager.setTotal(list.length); // viser side 1
+// Listen deles op i frontend: pageren holder styr på side og antal, og kalderen tegner selv rækkerne i onPage.
+// storageKey og scrollTarget er valgfri: husk antal pr. side i browseren og rul hertil ved sideskift.
 
 import { ICONS } from "./icons.js";
 import { loadSetting, saveSetting } from "../utils/storage.js";
@@ -29,7 +17,7 @@ export function pagerMarkup({ id, label, sizes }) {
         </nav>`;
 }
 
-// Sidetal der skal vises, fx [0, 1, 2, 3, "gap", 9]. Første og sidste side vises altid.
+// Fx [0, 1, 2, 3, "gap", 9]. Første, sidste og naboerne til den aktuelle side vises altid.
 function pageItems(current, total) {
     if (total <= 7) {
         return [...Array(total).keys()];
@@ -89,7 +77,7 @@ export function createPager(nav, { sizes, storageKey = null, scrollTarget = null
         pageButtons.replaceChildren(...buttons);
     }
 
-    // Viser én side. page starter ved 0. focus flytter fokus til den nye side-knap (ved klik i pageren).
+    // page starter ved 0. focus bruges ved klik i pageren, så fokus ikke forsvinder, når knapperne tegnes igen.
     function showPage(page, {focus = false} = {}) {
         const totalPages = Math.max(1, Math.ceil(total / size));
         const safePage = Math.min(Math.max(page, 0), totalPages - 1);
@@ -107,7 +95,6 @@ export function createPager(nav, { sizes, storageKey = null, scrollTarget = null
         }
     }
 
-    // Nyt antal per side: start forfra på side 1
     sizeSelect.addEventListener("change", () => {
         size = Number(sizeSelect.value);
         if (storageKey) saveSetting(storageKey, size);
@@ -115,9 +102,7 @@ export function createPager(nav, { sizes, storageKey = null, scrollTarget = null
     });
 
     return {
-        // Nyt antal elementer i listen: vis side 1.
-        // keepPage: true bliver på den nuværende side (fx efter en række er redigeret eller slettet).
-        // Hvis siden ikke findes længere, vises den sidste side.
+        // keepPage bliver på den nuværende side, fx efter en række er slettet. Findes siden ikke længere, vises den sidste.
         setTotal(count, {keepPage = false} = {}) {
             total = count;
             showPage(keepPage ? currentPage : 0);

@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-// Data til medarbejdernes oversigtsside (/dashboard/oversigt)
 @RestController
 @RequestMapping("/api/employee/overview")
 public class OverviewController {
@@ -19,7 +18,7 @@ public class OverviewController {
         this.overviewService = overviewService;
     }
 
-    // ?days=7, 14 eller 31. Andre værdier giver 400.
+    // Kun 7, 14 og 31 dage er tilladt. Andre værdier giver 400.
     @GetMapping
     public ResponseEntity<OverviewDTO> getOverview(@RequestParam(defaultValue = "7") int days) {
         return ResponseEntity.ok(overviewService.getOverview(days));

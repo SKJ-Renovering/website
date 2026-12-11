@@ -5,9 +5,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// Hjælpeværktøj til at lave BCrypt-hashes til medarbejdere i database.sql.
-// Skriv adgangskoden i PASSWORD, kør testen og kopiér linjen fra konsollen ind i database.sql.
-// Hashen er forskellig hver gang (tilfældigt salt), men alle passer til samme adgangskode.
+// Værktøj til at lave BCrypt-hashes til database.sql: skriv adgangskoden i PASSWORD, kør testen og kopiér linjen fra konsollen.
+// Hashen er forskellig hver gang på grund af tilfældigt salt, men passer stadig til samme adgangskode.
 class PasswordHashGeneratorTest {
 
     private static final String PASSWORD = "123";

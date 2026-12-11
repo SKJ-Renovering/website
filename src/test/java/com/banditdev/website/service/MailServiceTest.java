@@ -23,7 +23,6 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-// Unit-test af bekræftelsesmailen. JavaMailSender er mocket, så der sendes ingen rigtig mail.
 class MailServiceTest {
 
     private JavaMailSender mailSender;
@@ -39,7 +38,7 @@ class MailServiceTest {
         resolver.setSuffix(".html");
         resolver.setTemplateMode(TemplateMode.HTML);
         resolver.setCharacterEncoding("UTF-8");
-        SpringTemplateEngine templateEngine = new SpringTemplateEngine(); // samme motor som Spring Boot bruger
+        SpringTemplateEngine templateEngine = new SpringTemplateEngine();
         templateEngine.setTemplateResolver(resolver);
 
         CompanyProperties company = new CompanyProperties("SKJ Renovering", "firma@example.com",

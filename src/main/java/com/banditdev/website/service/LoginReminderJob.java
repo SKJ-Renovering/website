@@ -30,7 +30,7 @@ public class LoginReminderJob {
     public void sendReminders() {
         LocalDateTime cutoff = LocalDateTime.now().minusHours(24);
 
-        // Medarbejdere der aldrig har logget ind (lastLoginAt = null) kommer ikke med
+        // Medarbejdere der aldrig har logget ind, kommer ikke med, da lastLoginAt er null
         for (Employee employee : employeeRepository.findByLastLoginAtBeforeAndLastReminderSentAtIsNull(cutoff)) {
             long unread = requestRepository.countByIsReadFalseAndDateTimeReceivedAfter(employee.getLastLoginAt());
             if (unread == 0) {

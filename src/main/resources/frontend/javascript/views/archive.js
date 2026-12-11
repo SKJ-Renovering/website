@@ -1,6 +1,4 @@
-// Arkiv-viewet: besvarede forespørgsler, vist én side ad gangen. Kan kun læses.
-// Hele arkivet hentes på én gang, og opdelingen i sider sker her i frontend (components/pager.js).
-// Kræver css/dashboard/ (table, request-dialog, archive) og css/components/pager.css.
+// Hele arkivet hentes på én gang, og opdelingen i sider sker her i frontend.
 
 import { formatDate, formatDay, fullName, replyDays, replyDaysText } from "../utils/format.js";
 import { fetchArchive, fetchUnreadCount, saveArchivedNote } from "../utils/api.js";
@@ -15,7 +13,7 @@ import { noteToggleMarkup, noteCardMarkup, setUpNotePanel } from "../components/
 
 const PAGE_SIZES = [15, 25, 50];
 const PAGE_SIZE_KEY = "skj.archive.pageSize";
-// Svartid på så mange dage eller mere vises med fersken-farve
+// Svartid på så mange dage eller mere fremhæves
 const SLOW_REPLY_DAYS = 5;
 
 function initials(name) {
@@ -47,7 +45,7 @@ function replyTimeCell(archived) {
     return cell;
 }
 
-// Felterne søgningen matcher på. Beskeden og medarbejderen vises ikke som tekst i rækken, men kan søges på.
+// Beskeden og medarbejderen vises ikke i rækken, men kan stadig søges på
 function searchValues(archived) {
     return [
         "#" + archived.archivedRequestId,
@@ -59,8 +57,8 @@ function searchValues(archived) {
     ];
 }
 
-// Værdien en kolonne sorteres efter. Rå værdier, ikke de viste tekster:
-// datoer som tidsstempler, svartid som antal dage, og manglende værdier som null/NaN, så de kommer sidst.
+// Sorterer på rå værdier, ikke de viste tekster: datoer som tidsstempler og svartid som antal dage.
+// Manglende værdier bliver null eller NaN, så de kommer sidst.
 function sortValue(archived, key) {
     switch (key) {
         case "id":
@@ -82,7 +80,6 @@ function sortValue(archived, key) {
     }
 }
 
-// Bygger hele arkiv-viewet inde i det element routeren giver os
 export async function renderArchive(app) {
     app.innerHTML = dashboardShell("archive", `
         <div class="archive-head">
@@ -162,11 +159,9 @@ export async function renderArchive(app) {
     const status = statusMessage(app.querySelector("#status"), [searchInput, tableWrap, pagerNav, total]);
     const dialog = setUpArchiveDialog(app.querySelector(".request-dialog--archive"));
 
-    // Hele arkivet (fyldes når det er hentet)
     let archive = [];
-    // De forespørgsler der matcher søgningen, i den valgte rækkefølge. Pageren viser et udsnit af dem.
+    // Søgeresultatet i valgt rækkefølge. Pageren viser et udsnit af det.
     let matching = [];
-    // Det brugeren har valgt i søgefeltet og kolonneoverskrifterne
     const controls = {query: "", sortKey: null, direction: "ascending"};
 
     function renderRows(archivedRequests) {
@@ -200,8 +195,6 @@ export async function renderArchive(app) {
         onPage: (start, end) => renderRows(matching.slice(start, end))
     });
 
-    // Søger og sorterer i hele arkivet og viser side 1 af resultatet.
-    // Uden resultater skjules tabel og sidevælger, og linjen med søgeteksten vises i stedet.
     function applyControls() {
         matching = filterAndSort(archive, {...controls, searchValues, sortValue});
 
@@ -218,7 +211,6 @@ export async function renderArchive(app) {
         }
     }
 
-    // Hele arkivet hentes én gang. Siderne laves ud fra listen her i browseren.
     try {
         archive = await fetchArchive();
     } catch (error) {
@@ -248,7 +240,7 @@ export async function renderArchive(app) {
     });
 }
 
-// Pop-up der viser én arkiveret forespørgsel. Der er ingen knapper der ændrer noget.
+// Alt i pop-uppen kan kun læses, undtagen den interne note
 function setUpArchiveDialog(dialog) {
     const title = dialog.querySelector("#archive-dialog-title");
     const meta = dialog.querySelector(".request-dialog__meta");
@@ -265,7 +257,6 @@ function setUpArchiveDialog(dialog) {
     const replySubject = dialog.querySelector('[data-field="reply-subject"]');
     const replyBody = dialog.querySelector('[data-field="reply-body"]');
     const copyButton = dialog.querySelector('[data-action="copy"]');
-    // Den interne note kan stadig ændres i arkivet. Gemmes automatisk ligesom i indbakken.
     const notes = setUpNotePanel(dialog, {
         save: (archived, note) => saveArchivedNote(archived.archivedRequestId, note)
     });
@@ -303,7 +294,7 @@ function setUpArchiveDialog(dialog) {
             received.textContent = formatDate(archived.dateTimeReceived);
             replied.textContent = formatDate(archived.dateTimeReplied);
 
-            // Ældre arkiverede forespørgsler kan mangle tidspunktet: så vises trinnet som tomt
+            // Ældre arkiverede forespørgsler kan mangle tidspunktet
             renderFirstRead(firstRead, firstReadStep, archived.dateTimeFirstRead, "Ikke registreret");
 
             renderEmail(emailLink, archived.customerEmail);
@@ -314,10 +305,10 @@ function setUpArchiveDialog(dialog) {
             body.textContent = archived.requestBody;
             notes.load(archived);
 
-            // Svaret der blev sendt fra indbakken. Ældre arkiverede forespørgsler har intet gemt svar.
+            // Ældre arkiverede forespørgsler har intet gemt svar
             replySection.hidden = !archived.replyBody;
             replySubject.textContent = archived.replySubject ?? "";
-            // Svar med formatering er HTML (renset på serveren og igen her). Ældre svar er almindelig tekst.
+            // Nyere svar er HTML og renses igen her. Ældre svar er almindelig tekst.
             const isHtml = looksLikeHtml(archived.replyBody);
             replyBody.classList.toggle("request-dialog__body--rich", isHtml);
             if (isHtml) {

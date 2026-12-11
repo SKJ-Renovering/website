@@ -1,18 +1,10 @@
-// Lille tekst-editor med værktøjslinje: fed, kursiv, understreget, punktliste, nummereret liste, link
-// og "fjern formatering". Bruges i "Skriv svar" (components/reply-composer.js).
-// Tastaturgenveje virker også: Ctrl/Cmd + B, I og U.
-// Editoren laver HTML. Serveren renser den (ReplyHtml.java), før den vises, sendes eller gemmes.
-// Kræver css/dashboard/request-dialog.css.
-//
-// Brug:
-//   html += richEditorMarkup({ id: "reply-body", label: "Besked" });
-//   const editor = setUpRichEditor(container.querySelector(".rich-editor"));
-//   editor.setHtml("<div>Hej</div>");  editor.getHtml();  editor.isEmpty();  editor.focus();
+// Editoren bygger på contenteditable og document.execCommand. Serveren renser HTML'en (ReplyHtml.java),
+// før den vises, sendes eller gemmes.
 
 import { ICONS } from "./icons.js";
 import { sanitizeRichText } from "../utils/rich-text.js";
 
-// Knapperne i værktøjslinjen. command er navnet til document.execCommand.
+// command er navnet til document.execCommand
 const TOOLS = [
     { command: "bold", label: "Fed (Ctrl+B)", content: "<b>B</b>", toggle: true },
     { command: "italic", label: "Kursiv (Ctrl+I)", content: "<i>I</i>", toggle: true },
@@ -49,7 +41,7 @@ export function richEditorMarkup({ id, label }) {
         </div>`;
 }
 
-// "www.skj.dk" -> "https://www.skj.dk", "navn@mail.dk" -> "mailto:navn@mail.dk". null hvis det ikke ligner et link.
+// "www.skj.dk" -> "https://www.skj.dk" og "navn@mail.dk" -> "mailto:navn@mail.dk". null, hvis det ikke ligner et link.
 function normalizeLink(value) {
     const text = value.trim();
     if (text === "") return null;
@@ -67,7 +59,7 @@ export function setUpRichEditor(root) {
     const linkError = linkRow.querySelector(".rich-editor__link-error");
     const toggles = [...toolbar.querySelectorAll("[aria-pressed]")];
 
-    let savedRange = null; // markeringen i teksten, mens man skriver link-adressen
+    let savedRange = null; // markeringen i teksten forsvinder, når man klikker i link-feltet, så den gemmes her
 
     // Brug <b>/<i>/<u> og <div> pr. linje (ikke style="..."), så HTML'en er den samme i alle browsere
     function prepareCommands() {
@@ -126,7 +118,7 @@ export function setUpRichEditor(root) {
         prepareCommands();
         const selection = document.getSelection();
         if (selection.isCollapsed) {
-            // Ingen markeret tekst: indsæt selve adressen som link
+            // Uden markeret tekst indsættes selve adressen som link
             const link = document.createElement("a");
             link.href = href;
             link.textContent = linkInput.value.trim();
@@ -134,7 +126,7 @@ export function setUpRichEditor(root) {
         } else {
             document.execCommand("createLink", false, href);
         }
-        content.dispatchEvent(new Event("input", { bubbles: true })); // gem kladden
+        content.dispatchEvent(new Event("input", { bubbles: true })); // så kladden bliver gemt
         closeLinkRow({ returnFocus: false });
         content.focus();
         updateToolbar();

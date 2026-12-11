@@ -1,9 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: dashboard/table.css
-   Tabellerne i indbakken og arkivet, tre-prikker-menuen og små markeringer
-   i cellerne (svartid, medarbejder). Kræver theme.css.
-   ========================================================================== */
-
 .request-table {
     width: 100%;
     border-collapse: separate;
@@ -300,8 +294,7 @@ th[aria-sort="descending"] .sort-button::after {
     color: var(--color-moss);
 }
 
-/* Valgt fane: mosgrøn, fed og en orange streg i bunden, samme markør som den aktive side i skinnen.
-   Stregen ligger oven på gruppens bundkant (bottom: -1px). */
+/* Stregen ligger oven på gruppens bundkant (bottom: -1px) */
 .inbox-tabs__tab[aria-pressed="true"] {
     color: var(--color-moss);
     font-weight: 600;

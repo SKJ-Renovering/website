@@ -1,8 +1,6 @@
-// Kundens felter (navn, e-mail, telefon, beskrivelse), som både tilbudsformularen
-// (components/request-form.js) og redigér-pop-uppen i indbakken (views/dashboard.js) bruger.
-// Reglerne (maxlength, pattern) skal passe med valideringen på serveren - ret dem kun her.
+// Bruges af både tilbudsformularen og redigér-pop-uppen. maxlength og pattern skal passe med RequestValidator.
 
-// Navnene på felterne - samme som name-attributterne og felterne i DTO'en
+// Samme navne som name-attributterne og felterne i RequestDTO
 export const CUSTOMER_FIELDS = [
     "customerFirstName",
     "customerLastName",
@@ -11,14 +9,12 @@ export const CUSTOMER_FIELDS = [
     "requestBody"
 ];
 
-// Fejlbeskeder ved afsendelse
 export const FORM_MESSAGES = {
     invalid: "Nogle felter er ikke udfyldt korrekt. Tjek dem og prøv igen.",
     failed: "Noget gik galt. Prøv venligst igen senere."
 };
 
-// autocomplete: lad browseren foreslå kundens egne oplysninger (kun i kundens formular)
-// autofocus: sæt fokus i Fornavn, når formularen åbnes
+// autocomplete giver kun mening i kundens egen formular, ikke når en medarbejder redigerer
 export function customerFieldsMarkup({ autocomplete = false, autofocus = false, descriptionLabel = "Beskriv opgaven" } = {}) {
     const ac = (value) => autocomplete ? ` autocomplete="${value}"` : "";
     return `

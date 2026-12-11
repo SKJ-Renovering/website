@@ -1,4 +1,3 @@
-// Tekster til login-siden for medarbejdere (/login).
 
 export const LOGIN_INTRO = {
     title: "Log ind",
@@ -11,7 +10,7 @@ export const LOGIN_FORM = {
     backLabel: "Tilbage til forsiden",
 };
 
-// Beskeder over formularen. Vises ud fra ?error / ?logout i adressen.
+// Vises ud fra ?error eller ?logout i adressen, som Spring Security sætter
 export const LOGIN_MESSAGES = {
     error: "Forkert brugernavn eller adgangskode. Prøv igen.",
     loggedOut: "Du er nu logget ud.",

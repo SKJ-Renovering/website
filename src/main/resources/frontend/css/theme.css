@@ -1,12 +1,4 @@
-/* ==========================================================================
-   SKJ Renovering: theme.css
-   Fælles farver, skrifttyper, størrelser og grundstil for HELE sitet
-   (offentlige sider og dashboard). Indlæses først.
-   Farverne er fra gruppens farvetema (farveTemaWebsite.png).
-
-   Brug altid variablerne herfra i stedet for at skrive farver/skrifttyper direkte.
-   Mangler der en værdi, der bruges flere steder, så tilføj den her.
-   ========================================================================== */
+/* Brug altid variablerne herfra i stedet for at skrive farver og skrifttyper direkte. */
 
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
 
@@ -70,7 +62,7 @@
     box-sizing: border-box;
 }
 
-/* Skjulte elementer forbliver skjulte, også når en klasse sætter display: flex/grid */
+/* Ellers vinder en klasses display: flex/grid over hidden-attributten */
 [hidden] {
     display: none !important;
 }
@@ -155,7 +147,6 @@ a {
     text-decoration: none;
 }
 
-/* Tekst kun for skærmlæsere */
 .sr-only {
     position: absolute;
     width: 1px;

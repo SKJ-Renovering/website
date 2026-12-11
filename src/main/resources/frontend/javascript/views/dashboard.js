@@ -15,7 +15,7 @@ import { noteToggleMarkup, noteCardMarkup, setUpNotePanel } from "../components/
 const PAGE_SIZES = [15, 25, 50];
 const PAGE_SIZE_KEY = "skj.inbox.pageSize";
 
-// Teksterne til rækkens fem celler, i samme rækkefølge som kolonnerne
+// Samme rækkefølge som kolonnerne
 function rowValues(request) {
     return [
         request.requestId,
@@ -26,7 +26,7 @@ function rowValues(request) {
     ];
 }
 
-// Felterne søgningen matcher på, også beskeden der ikke vises i tabellen
+// Beskeden vises ikke i tabellen, men kan stadig søges på
 function searchValues(request) {
     return [
         request.requestId,
@@ -37,8 +37,8 @@ function searchValues(request) {
     ];
 }
 
-// Værdien en kolonne sorteres efter. Rå værdier, ikke de viste tekster:
-// manglende telefon er null (kommer sidst), og datoen er et tidsstempel, så den sorteres efter tid.
+// Sorterer på rå værdier, ikke de viste tekster: manglende telefon er null, så den kommer sidst,
+// og datoen er et tidsstempel.
 function sortValue(request, key) {
     switch (key) {
         case "id":
@@ -56,19 +56,16 @@ function sortValue(request, key) {
     }
 }
 
-// Fanerne i indbakken. Den valgte står i adressen (?vis=ulaeste),
-// så links fra fx oversigten kan åbne en bestemt fane direkte.
+// Den valgte fane står i adressen (?vis=ulaeste), så et link kan åbne en bestemt fane direkte
 const VIEWS = ["alle", "ulaeste", "laeste"];
 const DEFAULT_VIEW = "alle";
 
-// Læser fanen fra adressen. En ukendt eller manglende værdi giver "alle".
 function viewFromUrl() {
     const view = new URLSearchParams(window.location.search).get("vis");
     return VIEWS.includes(view) ? view : DEFAULT_VIEW;
 }
 
-// Skriver fanen i adressen uden et nyt punkt i historikken, så tilbage-knappen forlader indbakken.
-// "alle" fjerner parameteren, så den almindelige adresse stadig er /dashboard.
+// replaceState i stedet for pushState, så tilbage-knappen forlader indbakken i stedet for at skifte fane
 function saveViewInUrl(view) {
     const url = new URL(window.location.href);
     if (view === DEFAULT_VIEW) {
@@ -79,8 +76,8 @@ function saveViewInUrl(view) {
     history.replaceState(null, "", url);
 }
 
-// Forespørgslen der skal åbnes med det samme (?aaben=12, fx fra oversigten).
-// Parameteren fjernes fra adressen igen, så en genindlæsning ikke åbner den en gang til.
+// ?aaben=12 åbner en bestemt forespørgsel, fx fra oversigten. Parameteren fjernes igen,
+// så en genindlæsning ikke åbner den en gang til.
 function takeRequestIdToOpen() {
     const url = new URL(window.location.href);
     const value = url.searchParams.get("aaben");
@@ -91,7 +88,6 @@ function takeRequestIdToOpen() {
     return Number.isInteger(id) ? id : null;
 }
 
-// Om en forespørgsel hører til fanen. "alle" viser alt.
 function matchesView(request, view) {
     switch (view) {
         case "ulaeste":
@@ -103,11 +99,9 @@ function matchesView(request, view) {
     }
 }
 
-// Ordene for fanens forespørgsler i beskederne, fx "Ingen ulæste forespørgsler."
 const VIEW_NOUNS = {alle: "forespørgsler", ulaeste: "ulæste forespørgsler", laeste: "læste forespørgsler"};
 
-// Teksterne i boksen, når en fane er tom uden søgning. Alle-fanen kommer aldrig herhen:
-// er der ingen forespørgsler overhovedet, viser status-beskeden EMPTY_TEXT i stedet.
+// Bruges ikke for Alle-fanen: er der ingen forespørgsler overhovedet, vises EMPTY_TEXT i stedet
 function emptyTabTexts(view, total) {
     const subject = total === 1 ? "Den eneste aktive forespørgsel" : `Alle ${total} aktive forespørgsler`;
     const state = view === "ulaeste" ? "læst" : (total === 1 ? "ulæst" : "ulæste");
@@ -117,7 +111,6 @@ function emptyTabTexts(view, total) {
     };
 }
 
-// Bygger hele dashboard-viewet inde i det element routeren giver os
 export async function renderDashboard(app) {
     app.innerHTML = dashboardShell("inbox", `
         <div class="archive-head">
@@ -233,17 +226,14 @@ export async function renderDashboard(app) {
     const status = statusMessage(app.querySelector("#status"), [searchInput, viewTabs, table, pagerNav, total]);
     const EMPTY_TEXT = "Ingen aktive forespørgsler lige nu.";
 
-    // Alle rækker med deres forespørgsel, i serverens rækkefølge (nyeste først)
     const entries = [];
-    // Det brugeren har valgt i søgefeltet, kolonneoverskrifterne og fanerne
     const controls = {query: "", sortKey: null, direction: "ascending", view: viewFromUrl()};
 
-    // Retter adressen, hvis ?vis= var ugyldig, så den passer med den fane der vises
+    // Retter adressen, hvis ?vis= var ugyldig
     saveViewInUrl(controls.view);
     const requestIdToOpen = takeRequestIdToOpen();
 
-    // Tallene på fanerne og på Indbakke i skinnen. Tælles fra entries, ikke fra DOM'en,
-    // så rækker der er skjult (anden fane eller side) også tæller med.
+    // Tælles fra entries og ikke fra DOM'en, så rækker på andre faner og sider også tæller med
     function updateCounts() {
         const unread = entries.filter(entry => !entry.request.isRead).length;
         const counts = {alle: entries.length, ulaeste: unread, laeste: entries.length - unread};
@@ -257,15 +247,13 @@ export async function renderDashboard(app) {
 
     const toast = setUpToast(app.querySelector(".toast"));
 
-    // Når en forespørgsel bliver læst eller ulæst, opdateres kun tallene. applyControls() kaldes
-    // bevidst ikke, så rækken bliver i fanen, indtil man skifter fane. Ellers ville den forsvinde,
-    // så snart man lukker pop-uppen. Redigering og sletning kalder applyControls() og filtrerer igen.
+    // Ved læst/ulæst opdateres kun tallene. applyControls() kaldes bevidst ikke, så rækken bliver i fanen,
+    // indtil man skifter fane. Ellers ville den forsvinde, så snart man lukker pop-uppen.
     const detailDialog = setUpDetailDialog(app.querySelector(".detail-dialog"), {
         onReadStatusChange: updateCounts,
         onEdit: editRequest,
         onDelete: handleDelete,
         previewDialog: app.querySelector(".reply-preview"),
-        // Svaret er sendt og forespørgslen arkiveret på serveren: fjern rækken og sig det
         onReplySent(request, row) {
             removeRow(row);
             toast.show(`Svar sendt til ${fullName(request)}. Forespørgslen er flyttet til Arkiv.`);
@@ -274,15 +262,13 @@ export async function renderDashboard(app) {
 
     const editDialog = setUpEditDialog(app.querySelector(".edit-dialog"), refreshRow, removeRow);
 
-    // Åbnes redigeringen fra pop-uppen med forespørgslen (fromDetail), kommer man tilbage til den
-    // bagefter, både efter Gem og Annuller. Fra tre-prikker-menuen lander man i listen som før.
+    // Åbnes redigeringen fra pop-uppen (fromDetail), vender man tilbage til den bagefter, både efter Gem og Annuller
     function editRequest(request, row, {fromDetail = false} = {}) {
         editDialog.open(request, row, {
             onClosed: fromDetail ? () => detailDialog.open(request, row) : null
         });
     }
 
-    // Fjerner en række fra tabellen og viser den tomme tilstand, hvis det var den sidste
     function removeRow(row) {
         const index = entries.findIndex(entry => entry.row === row);
         if (index !== -1) entries.splice(index, 1);
@@ -304,7 +290,7 @@ export async function renderDashboard(app) {
         total.textContent = `${entries.length} i alt`;
     }
 
-    // Returnerer true, hvis forespørgslen blev slettet (så pop-uppen ved, om den skal lukke)
+    // Returnerer true, hvis forespørgslen blev slettet, så pop-uppen ved, om den skal lukke
     async function handleDelete(request, row) {
         if (!confirm("Er du sikker på, at du vil slette denne forespørgsel?")) {
             return false;
@@ -326,11 +312,11 @@ export async function renderDashboard(app) {
         applyControls({keepPage: true});
     }
 
-    // De rækker der matcher søgningen, i den valgte rækkefølge. Pageren viser et udsnit af dem.
+    // Søgeresultatet i valgt rækkefølge. Pageren viser et udsnit af det.
     let matching = [];
 
-    // Viser kun rækkerne på den aktuelle side.
-    // Rækkerne genbruges (skjules og flyttes), så menuen og pop-upperne stadig peger på dem.
+    // Rækkerne genbruges (skjules og flyttes) i stedet for at blive tegnet igen, så menuen og pop-upperne
+    // stadig peger på de rigtige elementer
     function renderPage(start, end) {
         const pageEntries = matching.slice(start, end);
         const pageSet = new Set(pageEntries);
@@ -338,8 +324,7 @@ export async function renderDashboard(app) {
             entry.row.hidden = !pageSet.has(entry);
         }
 
-        // `append` flytter de eksisterende rækker. De synlige ender sidst,
-        // så :last-child (ingen bundkant) rammer den nederste synlige række.
+        // append flytter rækkerne, så de synlige ender sidst, og :last-child rammer den nederste synlige række
         tableBody.append(...pageEntries.map(entry => entry.row));
     }
 
@@ -350,8 +335,7 @@ export async function renderDashboard(app) {
         onPage: renderPage
     });
 
-    // Filtrerer på fane og søgning, sorterer, og viser så side 1 (ny fane/søgning/sortering)
-    // eller bliver på samme side (keepPage, efter redigering eller sletning).
+    // keepPage bruges efter redigering og sletning, så man ikke hopper tilbage til side 1
     function applyControls({keepPage = false} = {}) {
         const inView = entries.filter(entry => matchesView(entry.request, controls.view));
         matching = filterAndSort(inView, {
@@ -371,7 +355,7 @@ export async function renderDashboard(app) {
         }
     }
 
-    // Når tabellen er tom, vises enten boksen (fanen er tom) eller en linje (søgningen giver intet).
+    // Er fanen tom, vises en boks. Giver søgningen intet, vises en linje med søgeteksten.
     // Søgeteksten er brugerens input, så den sættes med textContent og aldrig innerHTML.
     function updateEmptyState() {
         const isEmpty = matching.length === 0;
@@ -392,14 +376,13 @@ export async function renderDashboard(app) {
         }
     }
 
-    // Markerer den valgte fane. aria-pressed bruges både af skærmlæsere og af CSS'en.
+    // aria-pressed bruges både af skærmlæsere og af CSS'en
     function updateViewTabs() {
         for (const button of viewTabs.querySelectorAll("[data-view]")) {
             button.setAttribute("aria-pressed", String(button.dataset.view === controls.view));
         }
     }
 
-    // Skifter fane: husker valget i adressen og viser side 1 af den nye fane
     function setView(view) {
         controls.view = view;
         saveViewInUrl(view);
@@ -438,7 +421,7 @@ export async function renderDashboard(app) {
             menuButton.setAttribute("aria-label", "Handlinger for forespørgsel #" + request.requestId);
             menuButton.innerHTML = ICONS.moreVertical();
             menuButton.addEventListener("click", (event) => {
-                // Stopper klikket fra at "boble" op til rækken, som ellers åbner pop-uppen
+                // Ellers bobler klikket op til rækken og åbner pop-uppen
                 event.stopPropagation();
                 rowMenu.toggle(menuButton, request, row);
             });
@@ -466,15 +449,13 @@ export async function renderDashboard(app) {
             applyControls();
         });
 
-        // Én lytter på hele gruppen i stedet for én pr. knap, ligesom sorteringsknapperne
         viewTabs.addEventListener("click", event => {
             const button = event.target.closest("button[data-view]");
             if (!button || button.dataset.view === controls.view) return;
             setView(button.dataset.view);
         });
 
-        // "Vis alle" og "Søg i alle" skifter begge til Alle, og søgeteksten bliver stående.
-        // Knappen forsvinder bagefter, så fokus flyttes til Alle-fanen i stedet for at gå tabt.
+        // Knappen forsvinder bagefter, så fokus flyttes til Alle-fanen i stedet for at gå tabt
         for (const button of app.querySelectorAll('[data-action="show-all"]')) {
             button.addEventListener("click", () => {
                 setView(DEFAULT_VIEW);
@@ -482,7 +463,6 @@ export async function renderDashboard(app) {
             });
         }
 
-        // Kom man fra en række i oversigten, åbnes netop den forespørgsel
         if (requestIdToOpen !== null) {
             const entry = entries.find(entry => entry.request.requestId === requestIdToOpen);
             if (entry) {
@@ -498,8 +478,8 @@ export async function renderDashboard(app) {
     }
 }
 
-// Tre-prikker-menuen. Der findes kun én menu på siden, som flyttes hen til den knap man trykker på.
-// Den bruger position: fixed, så den ikke bliver skåret af tabellens overflow: hidden.
+// Der findes kun én menu på siden, som flyttes hen til den knap, man trykker på.
+// position: fixed, så den ikke bliver skåret af tabellens overflow: hidden.
 function setUpRowMenu(menu, {onEdit, onDelete}) {
     const items = [...menu.querySelectorAll('[role="menuitem"]')];
     let current = null; // {trigger, request, row}
@@ -517,7 +497,7 @@ function setUpRowMenu(menu, {onEdit, onDelete}) {
         trigger.setAttribute("aria-expanded", "true");
         menu.hidden = false;
 
-        // Placer menuen under knappen (eller over, hvis der ikke er plads nedenunder)
+        // Under knappen, eller over, hvis der ikke er plads nedenunder
         const rect = trigger.getBoundingClientRect();
         let top = rect.bottom + 4;
         if (top + menu.offsetHeight > window.innerHeight - 8) {
@@ -538,7 +518,6 @@ function setUpRowMenu(menu, {onEdit, onDelete}) {
         if (item.dataset.action === "delete") onDelete(request, row);
     });
 
-    // Piletaster flytter mellem punkterne, Escape lukker
     menu.addEventListener("keydown", (event) => {
         const index = items.indexOf(document.activeElement);
         if (event.key === "ArrowDown") {
@@ -555,7 +534,7 @@ function setUpRowMenu(menu, {onEdit, onDelete}) {
         }
     });
 
-    // Klik udenfor, scroll eller ændring af vinduesstørrelse lukker menuen
+    // Menuen har position: fixed og ville ellers blive hængende, når siden scroller
     document.addEventListener("click", (event) => {
         if (current && !menu.contains(event.target)) close();
     });
@@ -574,7 +553,7 @@ function setUpRowMenu(menu, {onEdit, onDelete}) {
     };
 }
 
-// Pop-up der viser én request, med fanerne "Forespørgsel" og "Skriv svar". Åbning markerer den som læst.
+// Åbning markerer forespørgslen som læst
 function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previewDialog, onReplySent}) {
     const details = dialog.querySelector("#request-panel-details");
     const title = dialog.querySelector("#request-dialog-title");
@@ -598,12 +577,11 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
         }
     });
 
-    // Den interne note: knap ved "Besked fra kunden", seddel i højre side. Gemmes automatisk; request.note opdateres, når den er gemt.
     const notes = setUpNotePanel(details, {
         save: (request, note) => saveNote(request.requestId, note)
     });
-    // Gem noten med det samme, når man forlader den: pop-uppen lukkes eller man skifter til "Skriv svar"
-    // (så noten er gemt, før forespørgslen arkiveres og noten kopieres med)
+    // Gemmer noten med det samme ved luk og ved skift til "Skriv svar", så den er gemt,
+    // før forespørgslen arkiveres og noten kopieres med
     dialog.addEventListener("close", () => notes.flush());
     dialog.querySelector(".request-tabs").addEventListener("click", () => notes.flush());
     dialog.querySelector(".request-tabs").addEventListener("keydown", () => notes.flush());
@@ -619,7 +597,6 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
         meta.textContent = `Forespørgsel #${current.request.requestId} · ${readText}`;
     }
 
-    // "Læst første gang" i tidslinjen. Står tom (hul prik) indtil forespørgslen er åbnet.
     function updateTimeline() {
         const {request} = current;
         received.textContent = formatDate(request.dateTimeReceived);
@@ -630,7 +607,7 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
         const {request, row} = current;
         await setReadStatus(request.requestId, isRead);
         request.isRead = isRead;
-        // Samme regel som på serveren: sættes ved første læsning, nulstilles ved "Markér som ulæst"
+        // Samme regel som på serveren, da PATCH svarer uden body
         if (!isRead) {
             request.dateTimeFirstRead = null;
         } else if (!request.dateTimeFirstRead) {
@@ -648,7 +625,6 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
         onEdit(request, row, {fromDetail: true});
     });
 
-    // Pop-uppen bliver åben, hvis man fortryder eller sletningen fejler
     dialog.querySelector('[data-action="delete"]').addEventListener("click", async () => {
         const {request, row} = current;
         if (await onDelete(request, row)) {
@@ -683,7 +659,7 @@ function setUpDetailDialog(dialog, {onReadStatusChange, onEdit, onDelete, previe
 
             composer.load(request, row);
             notes.load(request);
-            tabs.select("details"); // starter altid på selve forespørgslen
+            tabs.select("details");
 
             dialog.showModal();
             dialog.focus();
@@ -706,10 +682,10 @@ function setUpEditDialog(dialog, onSaved, onGone) {
     const saveButton = form.querySelector('button[type="submit"]');
 
     let current = null;
-    // Kaldes når pop-uppen lukker, fx for at vise forespørgslen igen (se editRequest)
+    // Fx for at vise forespørgslen igen efter redigering (se editRequest)
     let onClosed = null;
 
-    // Kører uanset hvordan pop-uppen lukkes (Gem, Annuller, ✕, baggrund eller Esc)
+    // "close" kommer, uanset hvordan pop-uppen lukkes
     dialog.addEventListener("close", () => {
         setStatus(status);
         current = null;
@@ -718,7 +694,6 @@ function setUpEditDialog(dialog, onSaved, onGone) {
         if (callback) callback();
     });
 
-    // ✕, Annuller, Esc og klik på den mørke baggrund lukker pop-uppen, men ikke mens der gemmes.
     setupDialogClose(dialog, {
         closeSelector: '.request-dialog__close, [data-action="cancel"]',
         canClose: () => !saveButton.disabled
@@ -736,12 +711,12 @@ function setUpEditDialog(dialog, onSaved, onGone) {
     }
 
     form.addEventListener("submit", async (event) => {
-        event.preventDefault(); // uden denne laver browseren en GET, der lægger kundens oplysninger i URL'en og genindlæser siden
+        event.preventDefault(); // ellers laver browseren en GET med kundens oplysninger i URL'en
 
         if (!current) return;
-        const {request, row} = current; // gemmes, da "close" nulstiller current
+        const {request, row} = current; // "close" nulstiller current
 
-        saveButton.disabled = true; // undgår dobbelte afsendelser, mens vi venter
+        saveButton.disabled = true;
         setStatus(status, "Gemmer...");
 
         const dto = Object.fromEntries(new FormData(form));
@@ -775,7 +750,7 @@ function setUpEditDialog(dialog, onSaved, onGone) {
             onClosed = callback;
 
             setStatus(status);
-            clearFieldErrors(form); // markeringer fra sidste gang pop-uppen var åben
+            clearFieldErrors(form);
             saveButton.hidden = false;
 
             meta.textContent = `Forespørgsel #${request.requestId}`;
@@ -790,7 +765,7 @@ function setUpEditDialog(dialog, onSaved, onGone) {
     };
 }
 
-// Fanerne i pop-uppen. Klik eller piletaster skifter fane; kun den valgte fane kan nås med Tab.
+// Kun den valgte fane kan nås med Tab. Piletaster skifter mellem fanerne.
 function setUpTabs(tablist) {
     const tabs = [...tablist.querySelectorAll('[role="tab"]')];
 
@@ -821,7 +796,6 @@ function setUpTabs(tablist) {
     return { select };
 }
 
-// Kort besked nederst til højre, fx "Svar sendt". Forsvinder af sig selv efter nogle sekunder.
 function setUpToast(toast) {
     const text = toast.querySelector(".toast__text");
     let timer = null;

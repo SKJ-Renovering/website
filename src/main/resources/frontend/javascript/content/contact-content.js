@@ -1,6 +1,4 @@
-// Tekster til "Kontakt"-siden: kontaktoplysninger øverst, tilbud nedenunder.
-// (Inspireret af ek.dk/kontakt: lille label over hver oplysning.)
-// Selve oplysningerne (telefon, mail, adresse, CVR) står i site-content.js.
+// Selve kontaktoplysningerne står i site-content.js.
 
 export const CONTACT_INTRO = {
     eyebrow: "Kontakt",
@@ -26,7 +24,6 @@ export const CONTACT = {
         title: "Vil du have et tilbud?",
         text: "Giv os en detaljeret beskrivelse af dit projekt, så sender vi et uforpligtende tilbud med pris og forventet tidsplan.",
         buttonLabel: "Få et tilbud",
-        // Kort liste over hvad kunden får - vises med flueben
         points: [
             "Gratis og uforpligtende",
             "Svar inden for 1–2 hverdage",

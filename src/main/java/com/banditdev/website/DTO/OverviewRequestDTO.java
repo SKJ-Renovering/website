@@ -4,8 +4,7 @@ import com.banditdev.website.model.Request;
 
 import java.time.LocalDateTime;
 
-// En forespørgsel i oversigtens lister "Ulæst" og "Læst".
-// readByEmployeeName er null for ulæste, og når medarbejderen ikke findes.
+// readByEmployeeName er null for ulæste, og når medarbejderen ikke findes længere
 public record OverviewRequestDTO(
         Long requestId,
         String customerFirstName,

@@ -18,7 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-// Unit-tests af noten i arkivet. Repositories er mocket.
 @ExtendWith(MockitoExtension.class)
 class ArchivedRequestServiceTest {
 

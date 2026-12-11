@@ -26,7 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 
-// Tester login-flowet: Spring Security + vores successHandler. EmployeeService er mocket.
 @WebMvcTest(RoutingController.class)
 @Import(SecurityConfig.class)
 class SecurityConfigTest {
@@ -59,15 +58,13 @@ class SecurityConfigTest {
         verify(employeeService, never()).registerLogin(any());
     }
 
-    // "Log ud" i dashboard-skinnen POST'er til /logout
     @Test
     void logout_redirectsToLoginWithMessage() throws Exception {
         mockMvc.perform(logout())
                 .andExpect(redirectedUrl("/login?logout"));
     }
 
-    // Tjekker at man rent faktisk er logget ud, ikke kun at beskeden vises:
-    // log ind, åbn dashboardet, log ud, og prøv så igen med den samme session.
+    // Tjekker at sessionen faktisk er ugyldig bagefter, ikke kun at log ud-siden vises
     @Test
     void logout_endsSession_soDashboardAndApiRequireLoginAgain() throws Exception {
         when(employeeService.loadUserByUsername("test"))
@@ -77,19 +74,16 @@ class SecurityConfigTest {
                 .andExpect(authenticated())
                 .andReturn().getRequest().getSession();
 
-        // Logget ind: dashboardet åbner
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(forwardedUrl("/frontend/index.html"));
 
-        // Log ud med samme session
         mockMvc.perform(post("/logout").session(session))
                 .andExpect(redirectedUrl("/login?logout"))
                 .andExpect(unauthenticated())
-                .andExpect(cookie().maxAge("JSESSIONID", 0)); // cookien slettes i browseren
+                .andExpect(cookie().maxAge("JSESSIONID", 0));
 
         assertTrue(session.isInvalid(), "Sessionen skal være smidt væk efter log ud");
 
-        // Bagefter sendes både dashboardet og medarbejder-API'et til login
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(unauthenticated())
                 .andExpect(redirectedUrlPattern("**/login"));

@@ -20,7 +20,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Tester kun web-laget, OverviewService er mocket
 @WebMvcTest(OverviewController.class)
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -29,7 +28,7 @@ class OverviewControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // SecurityConfig skal bruge EmployeeService (login)
+    // Kræves af SecurityConfig
     @MockitoBean
     private EmployeeService employeeService;
 

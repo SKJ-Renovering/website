@@ -41,7 +41,7 @@ class CustomerControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // SecurityConfig skal bruge EmployeeService (login)
+    // Kræves af SecurityConfig
     @MockitoBean
     private EmployeeService employeeService;
 

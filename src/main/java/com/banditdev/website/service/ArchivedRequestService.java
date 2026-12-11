@@ -16,7 +16,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// Arkiverede forespørgsler. Selve forespørgslen og svaret kan kun læses; kun den interne note kan ændres.
 @Service
 public class ArchivedRequestService {
 
@@ -29,8 +28,7 @@ public class ArchivedRequestService {
         this.employeeRepository = employeeRepository;
     }
 
-    // Hele arkivet, nyeste svar først. Opdelingen i sider sker i frontend (views/archive.js).
-    //TODO ændre dette til at bruge ManyToOne så vi kan hive navnent fra hver employee i stedet for at mappe det pr. id!
+    // Opdelingen i sider sker i frontend (views/archive.js)
     @Transactional(readOnly = true)
     public List<ArchivedRequestDTO> getArchivedRequests() {
         List<ArchivedRequest> archived = archivedRequestRepository.findAllByOrderByDateTimeRepliedDescRequestIdDesc();
@@ -48,7 +46,6 @@ public class ArchivedRequestService {
                 .toList();
     }
 
-    // Gemmer den interne note på en arkiveret forespørgsel. Samme regler som i indbakken (RequestService.cleanNote).
     @Transactional
     public void updateNote(Long archivedRequestId, NoteDTO dto) {
         String note = RequestService.cleanNote(dto);

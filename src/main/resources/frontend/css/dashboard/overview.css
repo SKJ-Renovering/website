@@ -1,8 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: dashboard/overview.css
-   Oversigt-siden (views/overview.js). Søjlediagrammet ligger i components/bar-chart.css.
-   ========================================================================== */
-
 .overview {
     /* Farver der kun bruges på denne side */
     --overview-divider: #EEEAE0;

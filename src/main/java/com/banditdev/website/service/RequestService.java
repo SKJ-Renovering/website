@@ -47,8 +47,6 @@ public class RequestService {
         return requestRepository.findAll();
     }
 
-    // Indbakken: alle forespørgsler der ikke er besvaret endnu, nyeste først.
-    // Sendes som InboxRequestDTO, så entity'en ikke er en del af HTTP-kontrakten.
     @Transactional(readOnly = true)
     public List<InboxRequestDTO> getInboxRequests() {
         return requestRepository.findAllByOrderByDateTimeReceivedDesc().stream()
@@ -60,9 +58,7 @@ public class RequestService {
         return requestRepository.findById(id);
     }
 
-    // Læst: gemmer hvilken medarbejder der læste den (den indloggede, se EmployeeController),
-    // og første gang også tidspunktet i dateTimeFirstRead.
-    // Ulæst: fjerner medarbejderen og dateTimeFirstRead igen, og employeeId bliver ikke brugt.
+    // Ved ulæst nulstilles både medarbejderen og tidspunktet for første læsning, og employeeId bruges ikke
     @Transactional
     public void setReadStatus(Long id, boolean isRead, Long employeeId) {
         Request request = requestRepository.findById(id)
@@ -93,7 +89,7 @@ public class RequestService {
                 trimOrNull(dto.customerPhoneNumber())
         );
         Request saved = requestRepository.save(request);
-        mailService.sendRequestConfirmation(saved); // bekræftelsesmail til kunden
+        mailService.sendRequestConfirmation(saved);
         return RequestResponseDTO.from(saved);
     }
 
@@ -128,14 +124,11 @@ public class RequestService {
 
     private static String normalizeEmail(String email) {
         String trimmed = trimOrNull(email);
-        return trimmed == null ? null : trimmed.toLowerCase(Locale.ROOT); // Locale.ROOT avoids locale-specific case rules (e.g. Turkish dotless i)
+        return trimmed == null ? null : trimmed.toLowerCase(Locale.ROOT); // Locale.ROOT undgår sprogafhængige regler, fx tyrkisk prikløst i
     }
-
-    // ---- Intern note ----
 
     static final int MAX_NOTE_LENGTH = 5_000;
 
-    // Gemmer noten, som den står i feltet (gemmes automatisk fra dashboardet, mens man skriver).
     @Transactional
     public void updateNote(Long id, NoteDTO dto) {
         String note = cleanNote(dto);
@@ -144,8 +137,7 @@ public class RequestService {
         request.setNote(note);
     }
 
-    // Fælles regler for noten i indbakken og i arkivet (se ArchivedRequestService.updateNote).
-    // Kun mellemrum og linjeskift tæller som tom, og en tom note bliver null (= ingen note).
+    // Bruges også af ArchivedRequestService. En note med kun mellemrum og linjeskift gemmes som null.
     static String cleanNote(NoteDTO dto) {
         if (dto == null) {
             throw new InvalidRequestException(Map.of("request", "Request body is missing"));
@@ -157,15 +149,11 @@ public class RequestService {
         return note == null || note.isBlank() ? null : note;
     }
 
-    // ---- Svar til kunden ----
-
     static final int MAX_REPLY_SUBJECT_LENGTH = 200;
-    // Grænsen for den synlige tekst i svaret
+    // Grænsen for den synlige tekst. HTML-grænsen inkl. tags sikrer, at svaret kan være i en MySQL TEXT-kolonne.
     static final int MAX_REPLY_BODY_LENGTH = 10_000;
-    // Grænsen for HTML'en inkl. tags, så den altid kan være i reply_body (TEXT, 65.535 bytes i MySQL)
     static final int MAX_REPLY_HTML_LENGTH = 15_000;
 
-    // Viser mailen præcis som den bliver sendt (samme skabelon), uden at sende eller gemme noget
     @Transactional(readOnly = true)
     public ReplyPreviewDTO previewReply(Long id, ReplyDTO dto) {
         Request request = requestRepository.findById(id)
@@ -176,9 +164,8 @@ public class RequestService {
         return new ReplyPreviewDTO(mailService.fromLabel(), request.getCustomerEmail(), reply.subject(), html);
     }
 
-    // Arkiverer forespørgslen med svaret og sender mailen. Fejler afsendelsen, kastes MailDeliveryException,
-    // og transaktionen rulles tilbage, så forespørgslen bliver liggende i indbakken.
-    // employeeId er den indloggede medarbejder (se EmployeeController) og gemmes som "Besvaret af".
+    // Mailen sendes til sidst: fejler den, kastes MailDeliveryException, og arkiveringen rulles tilbage,
+    // så forespørgslen bliver liggende i indbakken.
     @Transactional
     public void replyToRequest(Long id, ReplyDTO dto, Long employeeId) {
         Request request = requestRepository.findById(id)
@@ -190,11 +177,10 @@ public class RequestService {
         }
 
         archiveRequest(request, employeeId, reply.subject(), reply.body());
-        mailService.sendReply(request, reply.subject(), reply.body()); // sidst, så en fejl ruller arkiveringen tilbage
+        mailService.sendReply(request, reply.subject(), reply.body());
     }
 
-    // Returnerer emnet uden tomme kanter og svaret som renset HTML (se ReplyHtml).
-    // Det rensede svar er det, der vises, sendes og gemmes. Browserens HTML bruges aldrig direkte.
+    // Returnerer svaret som renset HTML. Browserens HTML bruges aldrig direkte.
     private ReplyDTO validateReply(ReplyDTO dto) {
         if (dto == null) {
             throw new InvalidRequestException(Map.of("request", "Request body is missing"));
@@ -225,6 +211,7 @@ public class RequestService {
         archiveRequest(request, employeeId, null, null);
     }
 
+    // Flytter forespørgslen til arkivet: kopierer den til archived_requests og sletter den fra requests
     @Transactional
     public void archiveRequest(Request request, Long employeeId, String replySubject, String replyBody) {
 
@@ -241,7 +228,7 @@ public class RequestService {
                 request.getDateTimeFirstRead()
         );
         archivedRequest.setReply(replySubject, replyBody);
-        archivedRequest.setNote(request.getNote()); // noten følger med i arkivet
+        archivedRequest.setNote(request.getNote());
 
         archivedRequestRepository.save(archivedRequest);
         requestRepository.deleteById(request.getRequestId());

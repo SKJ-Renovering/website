@@ -1,26 +1,13 @@
-// Slideshow af projekter: ét projekt i midten, forrige og næste projekt ses svagt i siderne.
-// Kræver css/pages/projects.css og css/components/controls.css (pile og streger).
-//
-// Brug:
-//   import { showcaseMarkup, initShowcase } from "../components/project-showcase.js";
-//   html += showcaseMarkup(PROJECT_LIST, { label: "Tidligere projekter", summaryMax: 180 });
-//   ... root.innerHTML = html;
-//   const showcase = initShowcase(root, PROJECT_LIST, { summaryMax: 180, onOpen: (index) => ... });
-//
-// - Skifter kun, når brugeren beder om det (ingen automatisk afspilning her;
-//   billed-slideshowet i detaljevisningen kører stadig af sig selv).
-// - Store pile ved midterbilledet og stregerne skifter projekt. Piletaster og swipe virker også.
-// - Hele rækken glider roligt ét skridt (DURATION_MS). Klik, mens den glider, ignoreres,
-//   så hurtige klik ikke hober sig op.
-// - Klik på midterbilledet kalder onOpen(index). Klik på et naboprojekt flytter det ind i midten.
+// Ét projekt i midten med naboerne svagt i siderne. Skifter kun, når brugeren beder om det.
+// Klik, mens rækken glider, ignoreres, så hurtige klik ikke hober sig op.
 
 import { ICONS } from "./icons.js";
 import { pad2 as pad } from "../utils/format.js";
 
-const DURATION_MS = 1200; // varighed af ét skift. Bruges også af CSS'en (--pj-speed).
+const DURATION_MS = 1200; // sættes også som --pj-speed, så CSS-animationen og låsen passer sammen
 const SWIPE_PX = 50;
 
-// Klipper for lang tekst ved et helt ord og sætter "…" på, så teksten aldrig fylder mere end planlagt.
+// Klipper ved et helt ord, så teksten aldrig fylder mere end planlagt, og knapperne under ikke flytter sig
 function clip(text, max, warn = false) {
     if (!max || text.length <= max) return text;
     if (warn) console.warn(`Projekt-teksten er over ${max} tegn og bliver klippet: "${text}"`);
@@ -77,7 +64,6 @@ export function initShowcase(root, projects, { onOpen = () => {}, summaryMax = 0
     let current = 0;
     let busy = false;
 
-    // Hastigheden styres herfra, så CSS og låsen altid passer sammen.
     el.style.setProperty("--pj-speed", `${DURATION_MS}ms`);
 
     if (n < 2) {
@@ -110,7 +96,7 @@ export function initShowcase(root, projects, { onOpen = () => {}, summaryMax = 0
                 slide.classList.add("pj-no-anim");
                 slide.dataset.pos = String(2 * Math.sign(d));
             });
-            void stage.offsetWidth; // få browseren til at tegne den nye startplacering
+            void stage.offsetWidth; // tvinger en reflow, så browseren tegner startplaceringen før animationen
             jumps.forEach(({ slide }) => slide.classList.remove("pj-no-anim"));
         }
 
@@ -146,7 +132,7 @@ export function initShowcase(root, projects, { onOpen = () => {}, summaryMax = 0
 
     const go = (i) => {
         const target = (i + n) % n;
-        if (busy || target === current || n < 2) return; // et skift kører allerede: ignorér klikket
+        if (busy || target === current || n < 2) return; // et skift kører allerede
         busy = true;
         current = target;
         placeSlides();
@@ -160,7 +146,6 @@ export function initShowcase(root, projects, { onOpen = () => {}, summaryMax = 0
         setTimeout(() => { busy = false; }, DURATION_MS);
     };
 
-    // Swipe: skift, hvis fingeren/musen er flyttet langt nok vandret.
     let downX = null;
     let swipedAt = 0;
 
@@ -205,12 +190,11 @@ export function initShowcase(root, projects, { onOpen = () => {}, summaryMax = 0
     });
     stage.addEventListener("pointercancel", () => { downX = null; });
 
-    // Forudindlæs de andre forsidebilleder, så skiftet ikke hakker.
+    // Forudindlæser de andre billeder, så skiftet ikke hakker
     projects.slice(1).forEach((p) => { new Image().src = p.images[0].src; });
 
     placeSlides();
-    // Tving browseren til at placere alt først; derefter slås animationen til,
-    // så projekterne ikke "flyver ind" ved første visning.
+    // Animationen slås først til efter første placering, så projekterne ikke flyver ind ved første visning
     void el.offsetWidth;
     el.classList.add("is-ready");
 

@@ -1,4 +1,3 @@
-// Tekster til "Om os"-siden. Ret her for at ændre indholdet.
 
 export const ABOUT_INTRO = {
     eyebrow: "Om os",

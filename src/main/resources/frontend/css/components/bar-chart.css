@@ -1,9 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: components/bar-chart.css
-   Søjlediagrammet over modtagne og sendte forespørgsler (components/bar-chart.js).
-   --overview-days og --overview-lines sættes af renderBarChart(). Kræver theme.css.
-   ========================================================================== */
-
 /* Y-aksen til venstre, søjlerne til højre og dagene under søjlerne */
 .overview-chart-area {
     display: grid;
@@ -84,7 +78,6 @@
     white-space: nowrap;
 }
 
-/* Forklaring under diagrammet */
 .overview-chart__legend {
     display: flex;
     gap: 1.25rem;

@@ -1,15 +1,3 @@
-// Forsiden (forside-view) for SKJ Renovering.
-// Kræver css/layout.css og css/pages/frontpage.css.
-//
-// Header og footer kommer fra components/layout.js (fælles for alle sider).
-// Her ligger kun layoutet. Tekster og billeder står i
-//
-// content/frontpage-content.js, og slideshowet i components/slider.js.
-//
-// Brug:
-//   import { renderFrontpage } from "./views/frontpage.js";
-//   renderFrontpage(document.getElementById("app"));
-
 import { initSliders, sliderMarkup } from "../components/slider.js";
 import { initRequestForm, requestFormMarkup } from "../components/request-form.js";
 import { siteHeader, siteFooter } from "../components/layout.js";

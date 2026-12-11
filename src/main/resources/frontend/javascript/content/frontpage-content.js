@@ -1,6 +1,4 @@
-// Al tekst, alle billeder og kontaktoplysninger til forsiden ligger her.
-// Ret tekster og billeder her, uden at røre ved layoutet i views/frontpage.js.
-// Firmaoplysninger, menu, header og footer står i site-content.js (fælles for alle sider).
+// Firmaoplysninger, menu, header og footer står i site-content.js.
 
 import { COMPANY } from "./site-content.js";
 
@@ -13,7 +11,7 @@ export const HERO = {
     sliderLabel: "Billeder af vores arbejde",
 };
 
-// Billeder til slideshows. Tilføj eller fjern linjer. width/height er billedets pixelstørrelse.
+// width og height er billedets pixelstørrelse, så browseren kan reservere pladsen, før billedet er hentet
 export const HERO_SLIDES = [
     { src: "/frontend/images/hero-1.jpg", width: 900, height: 1200, alt: "Sort træhus med nyt terrasseplankegulv i varm træfarve" },
     { src: "/frontend/images/hero-2.jpg", width: 1200, height: 900, alt: "Sort træhus med store glaspartier og træterrasse" },
@@ -55,7 +53,7 @@ export const PROJECTS = {
     title: "Se vores arbejde",
     intro: "Her kan du se et udvalg af de projekter, vi har arbejdet på. Vi udfører både mindre tømreropgaver og større renoveringer.",
     linkLabel: "Se alle projekter",
-    linkHref: "/projekter", // siden med alle projekter (views/projects.js)
+    linkHref: "/projekter",
     items: [
         { caption: "Nybygning", src: "/frontend/images/nyt-sommerhus-3.jpg", width: 1440, height: 1920, alt: "Nyt sommerhus med sort træfacade og store glaspartier mod haven" },
         { caption: "Terrasser", src: "/frontend/images/terrasse-3.jpg", width: 1536, height: 2048, alt: "Ny terrasse i hårdttræ med plantekasser og trin ned til haven" },

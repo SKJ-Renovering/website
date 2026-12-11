@@ -4,8 +4,7 @@ import com.banditdev.website.model.ArchivedRequest;
 
 import java.time.LocalDateTime;
 
-// En arkiveret forespørgsel som den sendes til dashboardet.
-// employeeName er navnet på den medarbejder der svarede (null hvis medarbejderen ikke findes).
+// employeeName er null, hvis medarbejderen der svarede ikke findes længere
 public record ArchivedRequestDTO(
         Long archivedRequestId,
         Long oldRequestId,

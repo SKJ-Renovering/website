@@ -1,10 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: layout.css
-   Fælles dele for ALLE offentlige sider (components/layout.js og views/*):
-   header, footer, sidens intro og den ferskenfarvede opfordring nederst.
-   Kræver theme.css.
-   ========================================================================== */
-
 /* ---------- Header ---------- */
 .fp-header {
     background: var(--color-moss);
@@ -43,7 +36,6 @@
     font-size: 15px;
 }
 
-/* Aktivt menupunkt */
 .fp-nav a[aria-current="page"] {
     color: var(--color-salt-orange);
 }
@@ -121,11 +113,7 @@
 }
 
 /* ---------- Opfordring (ferskenfarvet bånd nederst på siden) ---------- */
-/* <section class="cta-band"><div class="container cta-band__inner">
-       <div><h2>…</h2><p class="cta-band__text">…</p></div>
-       <button class="btn">…</button>
-   </div></section>
-   cta-band--large giver mere luft (forsiden og Projekter). */
+/* cta-band--large giver mere luft (forsiden og Projekter) */
 .cta-band {
     background: var(--color-peach);
     color: var(--color-moss);
