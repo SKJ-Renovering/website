@@ -49,6 +49,19 @@
     border-color: var(--color-danger);
 }
 
+/* Felter serveren har afvist (aria-invalid sættes af utils/field-errors.js) */
+.form input[aria-invalid="true"],
+.form textarea[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+/* Beskeden under et afvist felt, fx "Skriv en gyldig e-mailadresse" */
+.field-error {
+    color: var(--color-danger);
+    font-size: 14px;
+    font-weight: 400;
+}
+
 /* ---------- Statusbesked ("Sender...", fejl, tak) ---------- */
 /* data-state="success" / "error" sættes af setStatus() i utils/dom.js */
 .form-status {

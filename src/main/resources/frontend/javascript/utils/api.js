@@ -6,7 +6,18 @@
 //   const requests = await fetchInboxRequests();
 //
 // Fejlsvar (alt andet end 2xx) kastes som en Error med error.status,
-// så kalderen kan skelne fx en 400 fra andre fejl.
+// så kalderen kan skelne fx en 400 fra andre fejl. Ved valideringsfejl har den også
+// error.errors med serverens beskeder pr. felt (ellers null).
+
+// Feltfejlene fra et fejlsvar, eller null hvis svaret ikke har nogen (fx 404, 500 eller ikke-JSON)
+async function readFieldErrors(response) {
+    try {
+        const body = await response.json();
+        return body && typeof body.errors === "object" ? body.errors : null;
+    } catch {
+        return null;
+    }
+}
 
 // Sender et kald og returnerer svaret som JSON (eller null, hvis svaret er tomt, fx 204).
 // body sendes som JSON, hvis den er angivet.
@@ -31,6 +42,9 @@ export async function apiFetch(url, { method = "GET", body } = {}) {
     if (!response.ok) {
         const error = new Error("HTTP " + response.status);
         error.status = response.status;
+        // Ved valideringsfejl (400) sender serveren hvilke felter der er forkerte:
+        // { errors: { customerEmail: "Please enter a valid email address" } }. Se utils/field-errors.js.
+        error.errors = await readFieldErrors(response);
         throw error;
     }
 

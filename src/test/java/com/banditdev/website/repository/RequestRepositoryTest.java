@@ -27,22 +27,21 @@ class RequestRepositoryTest {
     @Autowired
     private EntityManager entityManager;
 
-    private Request save(String firstName, boolean replied, LocalDateTime received) {
+    private Request save(String firstName, boolean read, LocalDateTime received) {
         Request r = new Request("Body", firstName, "Hansen", firstName.toLowerCase() + "@mail.dk", "12345678");
-        r.setIsReplied(replied);
+        r.setIsRead(read);
         r.setDateTimeReceived(received);
         return requestRepository.save(r);
     }
 
     @Test
-    void findUnreplied_excludesRepliedAndSortsNewestFirst() {
+    void findAllByOrderByDateTimeReceivedDesc_sortsNewestFirst() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 26, 12, 0);
         save("Old", false, now.minusDays(2));
-        save("Newest", false, now);
-        save("Replied", true, now.plusDays(1));
+        save("Newest", true, now);
         save("Middle", false, now.minusDays(1));
 
-        List<Request> result = requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc();
+        List<Request> result = requestRepository.findAllByOrderByDateTimeReceivedDesc();
 
         assertThat(result)
                 .extracting(Request::getCustomerFirstName)
@@ -50,10 +49,26 @@ class RequestRepositoryTest {
     }
 
     @Test
-    void findUnreplied_returnsEmptyWhenAllReplied() {
-        save("Replied", true, LocalDateTime.now());
+    void findAllByOrderByDateTimeReceivedDesc_returnsEmptyWhenNoRequests() {
+        assertThat(requestRepository.findAllByOrderByDateTimeReceivedDesc()).isEmpty();
+    }
 
-        assertThat(requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc()).isEmpty();
+    // Oversigtens lister: ulæste og læste hver for sig, ældste først
+    @Test
+    void findByIsRead_splitsReadAndUnreadOldestFirst() {
+        LocalDateTime now = LocalDateTime.of(2026, 11, 26, 12, 0);
+        save("UnreadNew", false, now);
+        save("UnreadOld", false, now.minusDays(3));
+        save("ReadNew", true, now.minusHours(1));
+        save("ReadOld", true, now.minusDays(2));
+
+        assertThat(requestRepository.findByIsReadFalseOrderByDateTimeReceivedAsc())
+                .extracting(Request::getCustomerFirstName)
+                .containsExactly("UnreadOld", "UnreadNew");
+        assertThat(requestRepository.findByIsReadTrueOrderByDateTimeReceivedAsc())
+                .extracting(Request::getCustomerFirstName)
+                .containsExactly("ReadOld", "ReadNew");
+        assertThat(requestRepository.countByIsReadFalse()).isEqualTo(2);
     }
 
     @Test
@@ -80,7 +95,6 @@ class RequestRepositoryTest {
         assertThat(reloaded.getIsRead()).isFalse();
         assertThat(reloaded.getLastReadByEmployeeId()).isNull();
         assertThat(reloaded.getDateTimeFirstRead()).isNull();
-        assertThat(reloaded.getIsReplied()).isFalse();
     }
 
     // Æ, ø og å skal komme uændret tilbage, så indbakken kan søge og sortere på dem.
@@ -174,7 +188,7 @@ class RequestRepositoryTest {
     }
 
     @Test
-    void findUnreplied_includesReadButUnreplied() {
+    void findAllByOrderByDateTimeReceivedDesc_includesReadRequests() {
         Request request = new Request("Body",
                 "Anna",
                 "Hansen",
@@ -183,7 +197,7 @@ class RequestRepositoryTest {
         request.setIsRead(true);
         requestRepository.saveAndFlush(request);
 
-        assertThat(requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc())
+        assertThat(requestRepository.findAllByOrderByDateTimeReceivedDesc())
                 .extracting(Request::getCustomerFirstName)
                 .containsExactly("Anna");
     }

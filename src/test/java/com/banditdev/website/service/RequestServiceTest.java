@@ -1,5 +1,6 @@
 package com.banditdev.website.service;
 
+import com.banditdev.website.DTO.InboxRequestDTO;
 import com.banditdev.website.DTO.NoteDTO;
 import com.banditdev.website.DTO.ReplyDTO;
 import com.banditdev.website.DTO.ReplyPreviewDTO;
@@ -68,11 +69,19 @@ class RequestServiceTest {
     }
 
     @Test
-    void getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc() {
-        List<Request> requests = List.of(request("Anna"));
-        when(requestRepository.findByIsRepliedFalseOrderByDateTimeReceivedDesc()).thenReturn(requests);
+    void getInboxRequests_mapsEntitiesToDtosInRepositoryOrder() {
+        Request anna = request("Anna");
+        anna.setIsRead(true);
+        anna.setNote("Ring først");
+        Request bo = request("Bo");
+        when(requestRepository.findAllByOrderByDateTimeReceivedDesc()).thenReturn(List.of(anna, bo));
 
-        assertThat(requestService.getRequestsByIsRepliedFalseOrderByDateTimeReceivedDesc()).isEqualTo(requests);
+        List<InboxRequestDTO> result = requestService.getInboxRequests();
+
+        assertThat(result).extracting(InboxRequestDTO::customerFirstName).containsExactly("Anna", "Bo");
+        assertThat(result.get(0).isRead()).isTrue();
+        assertThat(result.get(0).note()).isEqualTo("Ring først");
+        assertThat(result.get(1).isRead()).isFalse();
     }
 
     @Test
@@ -248,7 +257,6 @@ class RequestServiceTest {
 
         LocalDateTime received = LocalDateTime.of(2026, 11, 1, 10, 0);
         existing.setIsRead(true);
-        existing.setIsReplied(true);
         existing.setDateTimeReceived(received);
 
         when(requestRepository.findById(1L)).thenReturn(Optional.of(existing));
@@ -267,7 +275,6 @@ class RequestServiceTest {
         assertThat(existing.getCustomerPhoneNumber()).isNull();
         assertThat(existing.getRequestBody()).isEqualTo("Ny beskrivelse");
         assertThat(existing.getIsRead()).isTrue();
-        assertThat(existing.getIsReplied()).isTrue();
         assertThat(existing.getDateTimeReceived()).isEqualTo(received);
     }
 

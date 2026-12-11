@@ -5,6 +5,7 @@ import { dashboardShell, setInboxBadge } from "../components/dashboard-rail.js";
 import { ICONS } from "../components/icons.js";
 import { dialogHeaderMarkup, renderEmail, renderPhone, renderFirstRead } from "../components/request-details.js";
 import { CUSTOMER_FIELDS, FORM_MESSAGES, customerFieldsMarkup } from "../components/customer-fields.js";
+import { showFieldErrors, clearFieldErrors } from "../utils/field-errors.js";
 import { filterAndSort, setUpSearch, setUpSortButtons } from "../utils/table-controls.js";
 import { replyPanelMarkup, replyPreviewMarkup, setUpReplyComposer } from "../components/reply-composer.js";
 import { pagerMarkup, createPager } from "../components/pager.js";
@@ -753,6 +754,7 @@ function setUpEditDialog(dialog, onSaved, onGone) {
         } catch (error) {
             if (error.status === 400) {
                 setStatus(status, FORM_MESSAGES.invalid, "error");
+                showFieldErrors(form, error.errors);
             } else if (error.status === 404) {
                 setStatus(status, "Forespørgslen findes ikke længere og er fjernet fra listen.", "error");
                 saveButton.hidden = true;
@@ -773,6 +775,7 @@ function setUpEditDialog(dialog, onSaved, onGone) {
             onClosed = callback;
 
             setStatus(status);
+            clearFieldErrors(form); // markeringer fra sidste gang pop-uppen var åben
             saveButton.hidden = false;
 
             meta.textContent = `Forespørgsel #${request.requestId}`;

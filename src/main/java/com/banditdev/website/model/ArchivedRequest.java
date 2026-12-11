@@ -175,18 +175,19 @@ public class ArchivedRequest {
         this.note = note;
     }
 
+    // Udelader kundens personoplysninger (navn, e-mail, telefon, besked), svaret og noten,
+    // så de aldrig havner i logs. Samme regel som Request.toString().
     @Override
     public String toString() {
         return "ArchivedRequest{" +
-                "requestBody='" + requestBody + '\'' +
-                ", customerFirstName='" + customerFirstName + '\'' +
-                ", customerLastName='" + customerLastName + '\'' +
-                ", customerEmail='" + customerEmail + '\'' +
-                ", customerPhoneNumber='" + customerPhoneNumber + '\'' +
+                "requestId=" + requestId +
+                ", oldRequestId=" + oldRequestId +
+                ", employeeId=" + employeeId +
                 ", dateTimeReceived=" + dateTimeReceived +
                 ", dateTimeFirstRead=" + dateTimeFirstRead +
                 ", dateTimeReplied=" + dateTimeReplied +
-                ", employeeId=" + employeeId +
+                ", hasReply=" + (replyBody != null) +
+                ", hasNote=" + (note != null) +
                 '}';
     }
 }
