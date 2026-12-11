@@ -37,6 +37,10 @@ export function navigateTo(path) {
         // samme side med andre parametre er en tilstand, ikke en ny side: erstat i stedet for at tilføje
         window.history[samePage ? "replaceState" : "pushState"](null, "", path);
         window.scrollTo(0, 0); // ny side starter i toppen, ligesom ved en almindelig sideskift
+    } else {
+        // klik på et link til den side man allerede er på (fx "Forside" i footeren) sender en op i toppen
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
     }
     render();
 }

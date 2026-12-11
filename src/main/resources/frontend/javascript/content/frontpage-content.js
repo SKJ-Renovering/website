@@ -43,7 +43,6 @@ export const SUSTAIN = {
     eyebrow: "Vores tilgang",
     title: "Gode materialer og solidt håndværk.",
     sliderLabel: "Billeder af træ og tømmer",
-    moreLabel: "Læs mere om vores materialer",
     stats: [
         { value: "30+", label: "års erfaring med tømrerarbejde" },
         { value: "7", label: "Vi er tilgængelige alle ugens dage" },

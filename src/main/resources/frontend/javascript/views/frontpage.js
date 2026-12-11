@@ -70,7 +70,6 @@ function sustainability() {
                 <h2>${SUSTAIN.title}</h2>
                 <div class="fp-stats">${stats}
                 </div>
-                <a class="fp-sustain__more" href="#materialer">${SUSTAIN.moreLabel}</a>
             </div>
         </div>
     </section>`;
