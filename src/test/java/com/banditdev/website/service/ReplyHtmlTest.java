@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// Rensningen af HTML fra tekst-editoren i "Skriv svar". Det er den, der gør det sikkert at sende HTML'en til kunder.
 class ReplyHtmlTest {
 
     @Test

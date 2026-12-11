@@ -1,11 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: components/form.css
-   Formularfelter (<form class="form">) og statusbeskeden under en formular.
-   Bruges af tilbudsformularen og redigér-pop-uppen i indbakken
-   (felterne kommer fra components/customer-fields.js). Kræver theme.css.
-   ========================================================================== */
-
-/* To felter ved siden af hinanden */
 .form__row {
     display: grid;
     grid-template-columns: 1fr 1fr;

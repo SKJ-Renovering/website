@@ -34,7 +34,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
-// Unit-tests, Repository and Validator has been mocked.
 @ExtendWith(MockitoExtension.class)
 class RequestServiceTest {
 
@@ -104,7 +103,7 @@ class RequestServiceTest {
 
         assertThat(response.requestId()).isEqualTo(1L);
         assertThat(response.dateTimeReceived()).isEqualTo(received);
-        verify(mailService).sendRequestConfirmation(saved); // bekræftelsesmail sendes for den gemte henvendelse
+        verify(mailService).sendRequestConfirmation(saved);
     }
 
     @Test
@@ -117,7 +116,6 @@ class RequestServiceTest {
         verify(mailService, never()).sendRequestConfirmation(any());
     }
 
-    //Helper method
     private RequestDTO validDto() {
         return new RequestDTO("Anna",
                 "Hansen",
@@ -294,8 +292,6 @@ class RequestServiceTest {
         verify(requestRepository, never()).findById(any());
     }
 
-    // ---- Svar til kunden ----
-
     @Test
     void replyToRequest_archivesWithReplyAndSendsMail() {
         Request r = request("Anna");
@@ -370,8 +366,6 @@ class RequestServiceTest {
         verify(mailService, never()).sendReply(any(), any(), any());
         verifyNoInteractions(archivedRequestRepository);
     }
-
-    // ---- Intern note ----
 
     @Test
     void updateNote_savesNoteAsTyped() {

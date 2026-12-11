@@ -1,12 +1,3 @@
-// Detaljevisning af ét projekt: pop-up med billed-slideshow (slider.js med pile), titel og hele beskrivelsen.
-// Kræver css/pages/projects.css, css/components/dialog.css og css/components/slider.css.
-//
-// Brug:
-//   html += projectDialogMarkup();
-//   ... root.innerHTML = html;
-//   const dialog = initProjectDialog(root, PROJECT_LIST, { onClose });
-//   dialog.open(index);
-
 import { sliderMarkup, initSliders, destroySliders } from "./slider.js";
 import { PROJECT_DIALOG } from "../content/projects-content.js";
 import { pad2 } from "../utils/format.js";
@@ -42,28 +33,25 @@ export function initProjectDialog(root, projects, { onClose = () => {} } = {}) {
     const fill = (i) => {
         current = (i + n) % n;
         const p = projects[current];
-        // Samme slideshow som på forsiden (automatisk skift, pause, streger) + pile.
         media.innerHTML = sliderMarkup(p.images, { className: "pj-dialog__slider", label: `Billeder fra ${p.title}`, arrows: true });
         initSliders(media);
         eyebrow.textContent = `${pad2(current + 1)} / ${pad2(n)} · ${p.category}`;
         title.textContent = p.title;
         description.textContent = p.description;
         dialog.querySelector(".pj-dialog__inner").classList.remove("is-entering");
-        void dialog.offsetWidth; // genstart animationen
+        void dialog.offsetWidth; // tvinger en reflow, så animationen starter forfra
         dialog.querySelector(".pj-dialog__inner").classList.add("is-entering");
     };
 
-    // ✕ og klik på den mørke baggrund lukker pop-uppen.
     setupDialogClose(dialog, { closeSelector: ".pj-dialog__close" });
 
-    // "Få et tilbud" lukker projektet og åbner tilbudsformularen (components/request-form.js).
     dialog.querySelector(".pj-dialog__quote").addEventListener("click", () => {
         dialog.close();
         root.querySelector(".request-form")?.showModal();
     });
 
     dialog.addEventListener("close", () => {
-        destroySliders(); // stop billed-slideshowets timer
+        destroySliders();
         media.innerHTML = "";
         onClose(current);
     });

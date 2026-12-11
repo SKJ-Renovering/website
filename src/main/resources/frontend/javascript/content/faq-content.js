@@ -1,5 +1,3 @@
-// Tekster til "FAQ"-siden: ofte stillede spørgsmål, delt op i grupper.
-// Tilføj et spørgsmål ved at lægge et nyt { q, a } ind i den rigtige gruppe.
 
 export const FAQ_INTRO = {
     eyebrow: "FAQ",

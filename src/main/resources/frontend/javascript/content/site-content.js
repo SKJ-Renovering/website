@@ -1,5 +1,3 @@
-// Fælles indhold til alle offentlige sider: firmaoplysninger, menu, header og footer.
-// Ret her, så ændres det på alle sider på én gang.
 
 export const COMPANY = {
     name: "SKJ Renovering",
@@ -13,9 +11,9 @@ export const COMPANY = {
     areas: "Storkøbenhavn og Nordsjælland",
 };
 
-export const LOGO_LIGHT = "/frontend/images/logo-banner-light.svg"; // til mørk baggrund (header og footer)
+export const LOGO_LIGHT = "/frontend/images/logo-banner-light.svg"; // til mørk baggrund
 
-// Menupunkter. Hver side skal også have en rute i router.js og en sti i RoutingController.
+// Hver side skal også have en rute i router.js og en sti i RoutingController
 export const NAV_LINKS = [
     { label: "Forside", href: "/" },
     { label: "Projekter", href: "/projekter" },

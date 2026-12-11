@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
-// Implementerer UserDetailsService, så Spring Security bruger denne klasse til at hente medarbejderen ved login.
+// Spring Security henter medarbejderen ved login via loadUserByUsername
 @Service
 public class EmployeeService implements UserDetailsService {
 
@@ -21,8 +21,7 @@ public class EmployeeService implements UserDetailsService {
         this.employeeRepository = employeeRepository;
     }
 
-    // Kaldes af Spring Security ved login. Spring sammenligner selv den indtastede adgangskode
-    // med den gemte (via PasswordEncoder i SecurityConfig).
+    // Spring Security tjekker selv adgangskoden bagefter med PasswordEncoder fra SecurityConfig
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Employee employee = employeeRepository.findByEmployeeUsername(username)
@@ -33,8 +32,7 @@ public class EmployeeService implements UserDetailsService {
                 employee.getEmployeePassword());
     }
 
-    // Kaldes efter et vellykket login (successHandler i SecurityConfig).
-    // Nulstiller påmindelsen, så en ny kan sendes hvis medarbejderen igen er væk i 24 timer.
+    // Nulstiller påmindelsen, så en ny kan sendes, hvis medarbejderen igen er væk i 24 timer
     @Transactional
     public void registerLogin(Long employeeId) {
         employeeRepository.findById(employeeId).ifPresent(employee -> {

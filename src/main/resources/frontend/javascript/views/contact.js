@@ -1,6 +1,3 @@
-// "Kontakt"-siden: kontaktoplysninger (ring/skriv + praktisk info) og tilbud nedenunder.
-// Kræver css/layout.css og css/pages/contact.css.
-
 import { COMPANY } from "../content/site-content.js";
 import { CONTACT_INTRO, CONTACT } from "../content/contact-content.js";
 import { siteHeader, siteFooter } from "../components/layout.js";
@@ -15,7 +12,6 @@ function intro() {
     </section>`;
 }
 
-// Én linje med lille label og værdien nedenunder
 function row(label, value) {
     return `<div><dt>${label}</dt><dd>${value}</dd></div>`;
 }

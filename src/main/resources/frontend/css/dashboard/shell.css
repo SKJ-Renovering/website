@@ -1,10 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: dashboard/shell.css
-   Dashboardets ramme (components/dashboard-rail.js): ikon-skinnen til venstre,
-   indholdet til højre og grundstil, der KUN gælder i dashboardet.
-   Kræver theme.css.
-   ========================================================================== */
-
 /* Dashboardet er tættere end de offentlige sider */
 .dash-shell {
     display: grid;
@@ -116,8 +109,7 @@
     flex: 1;
 }
 
-/* Log ud er en <button> i en <form>. Formen fylder ikke selv noget i skinnen,
-   og knappen nulstilles, så den ligner de andre punkter. */
+/* Log ud er en <button> i en <form>. Knappen nulstilles, så den ligner de andre punkter. */
 .dash-rail__logout {
     display: contents;
 }
@@ -139,8 +131,7 @@ button.dash-rail__item {
     min-width: 0;
 }
 
-/* Brede tabeller scroller inde i deres egen boks i stedet for at gøre siden bredere.
-   position: relative holder .sr-only-teksten inde i boksen. */
+/* Brede tabeller scroller i deres egen boks. position: relative holder .sr-only-teksten inde i boksen. */
 .table-scroll,
 .archive-table-wrap {
     position: relative;
@@ -149,8 +140,7 @@ button.dash-rail__item {
 }
 
 /* ---------- Knapper ---------- */
-/* Fælles knap i dashboardet: pop-upperne, arkivet og den tomme fane i indbakken.
-   Bruges på både <button> og <a> (Svar via e-mail), derfor text-decoration: none. */
+/* Bruges på både <button> og <a>, derfor text-decoration: none */
 .dash-button {
     min-height: 44px;
     padding: 0 1.25rem;

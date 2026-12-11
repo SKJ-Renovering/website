@@ -1,6 +1,5 @@
 package com.banditdev.website.exception;
 
-// Kastes når overblikket bedes om en periode der ikke er tilladt. Håndteres i GlobalExceptionHandler (400).
 public class InvalidPeriodException extends RuntimeException {
 
     public InvalidPeriodException(int days) {

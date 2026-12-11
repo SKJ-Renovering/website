@@ -24,7 +24,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-// Unit-tests, repositories er mocket
 @ExtendWith(MockitoExtension.class)
 class OverviewServiceTest {
 

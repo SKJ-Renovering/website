@@ -1,9 +1,9 @@
 "use strict";
 
-// Én collator til hele modulet: æ/ø/å efter z, "2" før "10", uden forskel på store og små bogstaver
+// Dansk sortering: æ/ø/å efter z, "2" før "10" og uden forskel på store og små bogstaver
 const collator = new Intl.Collator("da", {numeric: true, sensitivity: "base"});
 
-// null, undefined og "" tæller som manglende; 0 er en rigtig værdi
+// 0 er en rigtig værdi og tæller ikke som tom
 function isEmpty(value) {
     return value === null || value === undefined || value === "" || Number.isNaN(value);
 }
@@ -24,7 +24,7 @@ function compareValues(a, b, direction) {
     return direction === "descending" ? -result : result;
 }
 
-// Filtrerer og sorterer uden at ændre items. Viewet bestemmer, hvilke felter der søges og sorteres på.
+// Viewet bestemmer via searchValues og sortValue, hvilke felter der søges og sorteres på. items ændres ikke.
 export function filterAndSort(items, {query = "", searchValues, sortValue, sortKey = null, direction = "ascending"}) {
     const q = (query ?? "").trim().toLowerCase();
 
@@ -33,21 +33,19 @@ export function filterAndSort(items, {query = "", searchValues, sortValue, sortK
         : items.filter(item => searchValues(item).some(value =>
             String(value ?? "").toLowerCase().includes(q)));
 
-    // Ingen sortering valgt: behold serverens rækkefølge (nyeste først)
+    // Uden valgt sortering beholdes serverens rækkefølge
     if (!sortKey) return matches;
 
-    // matches er allerede en kopi, så sort() må gerne ændre den
+    // matches er en kopi, så sort() ændrer ikke items
     return matches.sort((a, b) =>
         compareValues(sortValue(a, sortKey), sortValue(b, sortKey), direction));
 }
 
-// Kalder onChange med søgeteksten, hver gang feltet ændres
 export function setUpSearch(input, onChange) {
     input.addEventListener("input", () => onChange(input.value));
 }
 
-// Gør kolonneoverskrifter med <button data-sort="..."> klikbare.
-// Klik på samme kolonne vender retningen; en ny kolonne starter stigende.
+// Klik på samme kolonne vender retningen. En ny kolonne starter stigende.
 export function setUpSortButtons(thead, onChange) {
     let sortKey = null;
     let direction = "ascending";
@@ -64,7 +62,6 @@ export function setUpSortButtons(thead, onChange) {
             direction = "ascending";
         }
 
-        // Kun den aktive kolonne har aria-sort
         for (const th of thead.querySelectorAll("th[aria-sort]")) {
             th.removeAttribute("aria-sort");
         }

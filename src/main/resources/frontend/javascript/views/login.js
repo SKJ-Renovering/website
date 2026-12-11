@@ -1,16 +1,8 @@
-// Login-siden for medarbejdere (/login). Erstatter Spring Securitys indbyggede login-side.
-// Kræver css/theme.css, css/components/form.css og css/pages/login.css.
-// Teksterne står i content/login-content.js.
-//
-// Formularen sendes som en helt almindelig POST til /login (ikke fetch), så Spring Security
-// selv tjekker brugernavn/adgangskode og sender videre:
-//   rigtigt login -> /dashboard/oversigt (successHandler i SecurityConfig)
-//   forkert login -> /login?error
-//   logget ud     -> /login?logout
+// Formularen sendes som en almindelig POST til /login, ikke fetch, så Spring Security selv tjekker login
+// og omdirigerer: til /dashboard/oversigt ved succes og til /login?error ved forkert login.
 
 import { LOGIN_INTRO, LOGIN_FORM, LOGIN_MESSAGES } from "../content/login-content.js";
 
-// Besked over formularen ud fra ?error / ?logout i adressen
 function statusFromUrl() {
     const params = new URLSearchParams(window.location.search);
     if (params.has("error")) return { text: LOGIN_MESSAGES.error, state: "error" };
@@ -24,7 +16,6 @@ export function renderLogin(root) {
         ? `<p class="form-status" data-state="${status.state}" role="alert">${status.text}</p>`
         : "";
 
-    // Kun selve login-kortet, centreret på siden
     root.innerHTML = `
     <div class="login">
         <div class="login__card">

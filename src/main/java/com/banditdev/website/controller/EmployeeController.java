@@ -27,7 +27,6 @@ public class EmployeeController {
         this.archivedRequestService = archivedRequestService;
     }
 
-    // Indbakken: alle forespørgsler der ikke er besvaret endnu, nyeste først
     @GetMapping("/requests")
     public ResponseEntity<List<InboxRequestDTO>> getInboxRequests() {
         return ResponseEntity.ok(requestService.getInboxRequests());
@@ -45,8 +44,7 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
-    // Gemmer den indloggede medarbejder som den, der har læst forespørgslen.
-    // Id kommer fra login-sessionen, så man ikke kan sende en anden medarbejders id med.
+    // Medarbejderens id tages fra login-sessionen, så klienten ikke kan angive en anden medarbejder
     @PatchMapping("/requests/{id}/read")
     public ResponseEntity<Void> markRequestAsRead(@PathVariable Long id,
                                                   @AuthenticationPrincipal EmployeeUserDetails employee) {
@@ -54,31 +52,26 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
-    // Fjerner også hvem der sidst læste den
     @PatchMapping("/requests/{id}/unread")
     public ResponseEntity<Void> markRequestAsUnread(@PathVariable Long id) {
         requestService.setReadStatus(id, false, null);
         return ResponseEntity.noContent().build();
     }
 
-    // Gemmer den interne note. Kaldes automatisk fra note-feltet, mens medarbejderen skriver.
-    // En tom note sletter den. 400 hvis den er for lang.
+    // Kaldes løbende fra note-feltet, mens der skrives. En tom note sletter noten.
     @PatchMapping("/requests/{id}/note")
     public ResponseEntity<Void> updateNote(@PathVariable Long id, @RequestBody NoteDTO dto) {
         requestService.updateNote(id, dto);
         return ResponseEntity.noContent().build();
     }
 
-    // Mailen som kunden vil få den, til "Forhåndsvis" i dashboardet. Sender og gemmer intet.
+    // Bygger mailen præcis som den sendes, men sender og gemmer intet
     @PostMapping("/requests/{id}/reply/preview")
     public ResponseEntity<ReplyPreviewDTO> previewReply(@PathVariable Long id, @RequestBody ReplyDTO dto) {
         return ResponseEntity.ok(requestService.previewReply(id, dto));
     }
 
-    // Sender svaret til kunden og flytter forespørgslen til arkivet.
-    // Den indloggede medarbejder gemmes som "Besvaret af". Id kommer fra login-sessionen,
-    // så man ikke kan sende en anden medarbejders id med.
-    // 502 hvis mailen ikke kunne sendes (så er intet arkiveret).
+    // Sender mailen og arkiverer forespørgslen. Kan mailen ikke sendes, svares 502, og intet arkiveres.
     @PostMapping("/requests/{id}/reply")
     public ResponseEntity<Void> replyToRequest(@PathVariable Long id, @RequestBody ReplyDTO dto,
                                                @AuthenticationPrincipal EmployeeUserDetails employee) {
@@ -86,13 +79,12 @@ public class EmployeeController {
         return ResponseEntity.noContent().build();
     }
 
-    // Hele arkivet, nyeste svar først
     @GetMapping("/archived-requests")
     public ResponseEntity<List<ArchivedRequestDTO>> getArchivedRequests() {
         return ResponseEntity.ok(archivedRequestService.getArchivedRequests());
     }
 
-    // Gemmer den interne note på en arkiveret forespørgsel. Resten af arkivet kan kun læses.
+    // Noten er det eneste, der kan ændres på en arkiveret forespørgsel
     @PatchMapping("/archived-requests/{id}/note")
     public ResponseEntity<Void> updateArchivedNote(@PathVariable Long id, @RequestBody NoteDTO dto) {
         archivedRequestService.updateNote(id, dto);

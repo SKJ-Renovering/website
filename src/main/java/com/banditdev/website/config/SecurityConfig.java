@@ -14,41 +14,34 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, EmployeeService employeeService) throws Exception {
         http
-                // Kun dashboardet og medarbejder-API'et kræver login. Resten (forsiden, /frontend/**,
-                // POST /api/requests fra kontaktformularen) er offentligt.
+                // Kun dashboardet og medarbejder-API'et kræver login. Resten, også kontaktformularens POST, er offentligt.
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/dashboard", "/dashboard/**", "/api/employee/**").authenticated()
                         .anyRequest().permitAll())
-                // Login slår medarbejderen op via EmployeeService.loadUserByUsername
                 .userDetailsService(employeeService)
-                // Vores egen login-side (frontend/javascript/views/login.js) på GET /login.
-                // Formularen POST'er til /login, som Spring Security selv håndterer.
-                // Forkert login sendes til /login?error.
+                // Egen login-side (views/login.js). Selve POST /login håndteres af Spring Security.
                 .formLogin(form -> form
                         .loginPage("/login")
-                        // Efter login: gem tidspunktet (til påmindelsesmailen) og send videre til oversigten
+                        // Login-tidspunktet bruges af LoginReminderJob
                         .successHandler((request, response, authentication) -> {
                             EmployeeUserDetails employee = (EmployeeUserDetails) authentication.getPrincipal();
                             employeeService.registerLogin(employee.getEmployeeId());
                             response.sendRedirect("/dashboard/oversigt");
                         })
                         .permitAll())
-                // Log ud ("Log ud" i dashboard-skinnen POST'er til /logout): sessionen smides væk på serveren,
-                // login glemmes og session-cookien slettes i browseren. Bagefter kræver dashboardet login igen.
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .invalidateHttpSession(true)
                         .clearAuthentication(true)
                         .deleteCookies("JSESSIONID")
                         .logoutSuccessUrl("/login?logout"))
-                // CSRF-beskyttelse er slået fra for at holde det simpelt (skoleprojekt),
-                // så frontend'en ikke skal sende et CSRF-token med på POST/PATCH/DELETE.
+                // CSRF er slået fra for at holde projektet simpelt, så frontend'en ikke skal sende et token med
                 .csrf(csrf -> csrf.disable());
 
         return http.build();
     }
 
-    // Læser præfikset på den gemte adgangskode: {noop}123 (klartekst, kun testdata) eller {bcrypt}$2a$...
+    // Vælger algoritme ud fra præfikset på den gemte adgangskode, fx {bcrypt}$2a$... eller {noop} til testdata
     @Bean
     public PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();

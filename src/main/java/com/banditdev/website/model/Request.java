@@ -30,20 +30,18 @@ public class Request {
     private Boolean isRead = false;
 
     // Medarbejderen der sidst markerede forespørgslen som læst. null når den er ulæst.
-    // Fremmednøgle til employees.employee_id (se database.sql).
     @Column(name = "last_read_by_employee_id", nullable = true)
     private Long lastReadByEmployeeId;
 
-    // Første gang forespørgslen blev læst. Sættes kun hvis den er tom, og nulstilles når forespørgslen
-    // markeres som ulæst (fx hvis en medarbejder kom til at åbne den). Derfor er der ingen almindelig setter.
-    // Ikke updatable = false: feltet er tomt ved oprettelsen og skal kunne sættes ved en senere opdatering.
+    // Ingen almindelig setter: tidspunktet sættes kun første gang (markFirstReadIfUnset)
+    // og nulstilles, når forespørgslen markeres som ulæst (clearFirstRead).
     @Column(name = "date_time_first_read", nullable = true)
     private LocalDateTime dateTimeFirstRead;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime dateTimeReceived;
 
-    // Intern note til medarbejderne (se note-panel.js). null = ingen note. Sendes aldrig til kunden.
+    // Intern note til medarbejderne. Sendes aldrig til kunden.
     @Column(columnDefinition = "TEXT")
     private String note;
 
@@ -63,7 +61,6 @@ public class Request {
         this.dateTimeReceived = LocalDateTime.now();
     }
 
-    // Getters and setters
     public Long getRequestId() {
         return requestId;
     }
@@ -128,14 +125,12 @@ public class Request {
         return dateTimeFirstRead;
     }
 
-    // Gemmer tidspunktet, men kun hvis der ikke allerede er et. Et eksisterende tidspunkt bliver aldrig overskrevet.
     public void markFirstReadIfUnset(LocalDateTime readAt) {
         if (this.dateTimeFirstRead == null) {
             this.dateTimeFirstRead = readAt;
         }
     }
 
-    // Fjerner tidspunktet igen, når forespørgslen markeres som ulæst
     public void clearFirstRead() {
         this.dateTimeFirstRead = null;
     }
@@ -156,7 +151,6 @@ public class Request {
         this.note = note;
     }
 
-    // Leaves out customer personal data (name, email, phone, message) so it never ends up in logs.
     @Override
     public String toString() {
         return "Request{" +

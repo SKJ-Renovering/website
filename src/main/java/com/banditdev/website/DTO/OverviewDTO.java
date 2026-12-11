@@ -2,20 +2,9 @@ package com.banditdev.website.DTO;
 
 import java.util.List;
 
-// Alt hvad medarbejdernes oversigtsside (views/overview.js) skal bruge, i ét svar.
-//
-// Statistikken gælder hele firmaet for de sidste "days" dage (i dag medregnet):
-//   received / replied     - forespørgsler modtaget / besvaret i perioden
-//   averageReplyMinutes    - gns. tid fra modtaget til besvaret for dem der blev besvaret i perioden (null hvis ingen)
-//   perDay                 - én post pr. dag, ældste først
-//
-// Listerne er de ældste forespørgsler der venter på svar (højst LIST_LIMIT af hver):
-//   unread                 - ulæste
-//   read                   - læste, men ikke besvaret
-//   unreadCount/readCount  - hvor mange der er i alt, også dem der ikke kom med i listen
-//
-//   waitingCount           - alle forespørgsler der ikke er besvaret endnu
-//   unreadTotal            - alle ulæste (til tallet på Indbakke i skinnen)
+// Statistikken gælder de sidste "days" dage, i dag medregnet. averageReplyMinutes er null, hvis intet er besvaret i perioden.
+// unread og read indeholder højst OverviewService.LIST_LIMIT forespørgsler, ældste først.
+// unreadCount og readCount er det samlede antal, også dem der ikke kom med i listerne.
 public record OverviewDTO(
         int days,
         long received,

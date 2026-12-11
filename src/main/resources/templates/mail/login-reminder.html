@@ -5,21 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Påmindelse</title>
 </head>
-<!-- Samme layout og farver som request-confirmation.html. Inline CSS fordi mailklienter ignorerer <style>. -->
+<!--/* Inline CSS, fordi mange mailprogrammer ignorerer <style> */-->
 <body style="margin:0;padding:0;background:#FAF7F0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F0;padding:32px 12px;">
     <tr>
         <td align="center">
             <table role="presentation" width="600" cellpadding="0" cellspacing="0"
                    style="max-width:600px;width:100%;background:#ffffff;border:1px solid #DCD6C8;border-radius:12px;overflow:hidden;">
-                <!-- Header -->
                 <tr>
                     <td style="background:#1E3D2F;padding:24px 32px;border-bottom:4px solid #FF7A1F;">
                         <span style="font-family:Outfit,Arial,sans-serif;font-size:22px;font-weight:bold;color:#ffffff;letter-spacing:0.5px;"
                               th:text="${company.name}">SKJ Renovering</span>
                     </td>
                 </tr>
-                <!-- Indhold -->
                 <tr>
                     <td style="padding:32px;font-family:Inter,Arial,sans-serif;color:#1E3D2F;font-size:15px;line-height:1.6;">
                         <p style="margin:0 0 16px;">Hej <span th:text="${employee.employeeFirstName}">Navn</span>,</p>

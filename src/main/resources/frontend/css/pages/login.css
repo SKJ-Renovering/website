@@ -1,9 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: pages/login.css
-   Kun login-siden (views/login.js): en enkel formular midt på siden.
-   Felterne styles af components/form.css. Kræver theme.css.
-   ========================================================================== */
-
 .login {
     display: grid;
     place-items: center;

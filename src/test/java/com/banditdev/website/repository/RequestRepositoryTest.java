@@ -15,7 +15,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-// Kører mod en H2 database
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -53,7 +52,6 @@ class RequestRepositoryTest {
         assertThat(requestRepository.findAllByOrderByDateTimeReceivedDesc()).isEmpty();
     }
 
-    // Oversigtens lister: ulæste og læste hver for sig, ældste først
     @Test
     void findByIsRead_splitsReadAndUnreadOldestFirst() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 26, 12, 0);
@@ -97,8 +95,7 @@ class RequestRepositoryTest {
         assertThat(reloaded.getDateTimeFirstRead()).isNull();
     }
 
-    // Æ, ø og å skal komme uændret tilbage, så indbakken kan søge og sortere på dem.
-    // Kører mod H2: tester JPA-mappingen, ikke tegnsættet i MySQL.
+    // Kører mod H2, så det er JPA-mappingen der testes, ikke tegnsættet i MySQL
     @Test
     void save_keepsDanishLetters() {
         Request request = new Request("Vi ønsker en tæt tagrende på udestuen.",

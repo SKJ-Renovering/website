@@ -1,10 +1,7 @@
-// Dele der er ens i pop-upperne for en forespørgsel (indbakke og arkiv).
-
 import { formatDate } from "../utils/format.js";
 import { ICONS } from "./icons.js";
 
-// Toppen af en pop-up: titel, en lille meta-linje (.request-dialog__meta) og ✕-knap (.request-dialog__close).
-// actions er ekstra knapper (HTML), der står til venstre for ✕.
+// actions er ekstra knapper som HTML, der står til venstre for ✕
 export function dialogHeaderMarkup({ titleId, title = "", actions = "" }) {
     const closeButton = `<button type="button" class="icon-button request-dialog__close" aria-label="Luk" title="Luk">${ICONS.close()}</button>`;
     return `
@@ -17,13 +14,11 @@ export function dialogHeaderMarkup({ titleId, title = "", actions = "" }) {
             </div>`;
 }
 
-// E-mail som mailto-link
 export function renderEmail(link, email) {
     link.textContent = email;
     link.href = "mailto:" + encodeURIComponent(email);
 }
 
-// Telefonnummer som tel-link, eller "Ikke oplyst" hvis kunden ikke har skrevet et
 export function renderPhone(el, phoneNumber) {
     el.replaceChildren();
     if (!phoneNumber) {
@@ -36,7 +31,7 @@ export function renderPhone(el, phoneNumber) {
     el.appendChild(link);
 }
 
-// "Læst første gang" i tidslinjen. Mangler tidspunktet, vises emptyText og trinnet som tomt (hul prik).
+// Mangler tidspunktet, vises trinnet i tidslinjen som en hul prik
 export function renderFirstRead(textEl, stepEl, dateTimeFirstRead, emptyText) {
     const hasFirstRead = Boolean(dateTimeFirstRead);
     textEl.textContent = hasFirstRead ? formatDate(dateTimeFirstRead) : emptyText;

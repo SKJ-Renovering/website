@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// Kører mod en H2 database
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -24,8 +23,8 @@ class ArchivedRequestRepositoryTest {
     @Autowired
     private EntityManager entityManager;
 
-    // dateTimeFirstRead har updatable = false. Den gives med i konstruktøren og kommer derfor med i INSERT.
-    // entityManager.clear() sørger for at værdien læses fra databasen og ikke fra Hibernates cache.
+    // dateTimeFirstRead har updatable = false og kommer kun i databasen via konstruktøren.
+    // entityManager.clear() sikrer, at værdien læses fra databasen og ikke fra Hibernates cache.
     @Test
     void dateTimeFirstRead_isSavedOnInsert() {
         LocalDateTime firstRead = LocalDateTime.of(2026, 11, 18, 10, 5);

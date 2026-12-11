@@ -23,15 +23,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-// Samler tallene til medarbejdernes oversigtsside (se OverviewDTO for hvad hvert felt betyder).
-// Læser kun data.
 @Service
 public class OverviewService {
 
-    // Perioderne man kan vælge på siden
     public static final Set<Integer> ALLOWED_DAYS = Set.of(7, 14, 31);
 
-    // Så mange vises i hver liste. Resten tælles kun med i unreadCount/readCount.
     static final int LIST_LIMIT = 4;
 
     private final RequestRepository requestRepository;
@@ -62,8 +58,7 @@ public class OverviewService {
         LocalDate firstDay = today.minusDays(days - 1);
         LocalDateTime since = firstDay.atStartOfDay();
 
-        // En forespørgsel ligger enten i requests (aktiv) eller i archived_requests (besvaret),
-        // så modtagne tælles fra begge tabeller
+        // Besvarede forespørgsler ligger i archived_requests, så modtagne skal tælles fra begge tabeller
         List<LocalDateTime> receivedTimes = new ArrayList<>();
         requestRepository.findByDateTimeReceivedGreaterThanEqual(since)
                 .forEach(r -> receivedTimes.add(r.getDateTimeReceived()));
@@ -75,6 +70,7 @@ public class OverviewService {
         Map<LocalDate, Long> receivedPerDay = countPerDay(receivedTimes);
         Map<LocalDate, Long> repliedPerDay = countPerDay(replied.stream().map(ArchivedRequest::getDateTimeReplied).toList());
 
+        // Én post pr. dag, også for dage uden forespørgsler, så diagrammet ikke springer dage over
         List<OverviewDayDTO> perDay = new ArrayList<>();
         for (LocalDate day = firstDay; !day.isAfter(today); day = day.plusDays(1)) {
             perDay.add(new OverviewDayDTO(day,
@@ -106,7 +102,7 @@ public class OverviewService {
                 .collect(Collectors.groupingBy(LocalDateTime::toLocalDate, Collectors.counting()));
     }
 
-    // Gns. minutter fra modtaget til besvaret. Rækker uden modtaget-tidspunkt springes over.
+    // Rækker uden modtaget-tidspunkt springes over. Returnerer null, hvis der ikke er nogen.
     private static Long averageReplyMinutes(List<ArchivedRequest> replied) {
         List<Long> minutes = replied.stream()
                 .filter(a -> a.getDateTimeReceived() != null && a.getDateTimeReplied() != null)
@@ -118,7 +114,7 @@ public class OverviewService {
         return Math.round(minutes.stream().mapToLong(Long::longValue).average().orElse(0));
     }
 
-    // Henter navnene på dem der læste forespørgslerne i ét kald
+    // Henter alle navne i ét databasekald i stedet for ét pr. forespørgsel
     private List<OverviewRequestDTO> withReaderNames(List<Request> requests) {
         Set<Long> employeeIds = requests.stream()
                 .map(Request::getLastReadByEmployeeId)

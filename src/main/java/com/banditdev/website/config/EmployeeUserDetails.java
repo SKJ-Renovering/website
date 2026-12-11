@@ -6,8 +6,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
-// Den indloggede medarbejder, som Spring Security holder på.
-// Gemmer også employeeId, så controllere og successHandler kan se hvem der er logget ind.
+// Spring Securitys bruger, udvidet med employeeId, så controllere kan se hvilken medarbejder der er logget ind
 public class EmployeeUserDetails implements UserDetails {
 
     private final Long employeeId;
@@ -24,7 +23,7 @@ public class EmployeeUserDetails implements UserDetails {
         return employeeId;
     }
 
-    // Ingen roller - alle medarbejdere har samme adgang
+    // Ingen roller: alle medarbejdere har samme adgang
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of();

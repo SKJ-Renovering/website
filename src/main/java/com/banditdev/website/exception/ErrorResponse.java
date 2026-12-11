@@ -2,7 +2,7 @@ package com.banditdev.website.exception;
 
 import java.util.Map;
 
-// Det JSON-svar klienten får ved fejl. errors er kun med ved valideringsfejl.
+// errors er kun udfyldt ved valideringsfejl og viser, hvilke felter der er forkerte
 public record ErrorResponse(int status, String message, Map<String, String> errors) {
 
     public ErrorResponse(int status, String message) {

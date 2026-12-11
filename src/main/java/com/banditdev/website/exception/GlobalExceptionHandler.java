@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.server.ResponseStatusException;
 
-// Gælder kun for @RestController, så side-routing og statiske filer ikke påvirkes.
+// Kun for @RestController, så side-routing og statiske filer ikke får JSON-fejl
 @RestControllerAdvice(annotations = RestController.class)
 public class GlobalExceptionHandler {
 
@@ -34,20 +34,19 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
-    // Mailserveren svarede ikke eller afviste mailen. Intet er arkiveret.
+    // 502, fordi fejlen ligger hos mailserveren og ikke hos klienten
     @ExceptionHandler(MailDeliveryException.class)
     public ResponseEntity<ErrorResponse> handleMailDelivery(MailDeliveryException e) {
         log.error("Mail could not be sent", e);
         return build(HttpStatus.BAD_GATEWAY, "Mail could not be sent");
     }
 
-    // Ugyldig eller manglende JSON-body
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException e) {
         return build(HttpStatus.BAD_REQUEST, "Request body is missing or malformed");
     }
 
-    // Fx /requests/abc hvor id skal være et tal
+    // Fx /requests/abc, hvor id skal være et tal
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         return build(HttpStatus.BAD_REQUEST, "Invalid value for '" + e.getName() + "'");
@@ -65,7 +64,7 @@ public class GlobalExceptionHandler {
         return build(status, message);
     }
 
-    // Alt andet: log det og send en generisk 500, så interne detaljer ikke lækkes
+    // Generisk besked, så interne detaljer ikke lækkes til klienten
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
         log.error("Unexpected error", e);

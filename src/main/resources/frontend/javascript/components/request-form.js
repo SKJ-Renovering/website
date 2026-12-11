@@ -1,12 +1,4 @@
-// Pop-up med tilbudsformularen.
-//
-// Brug:
-//   import { requestFormMarkup, initRequestForm } from "../components/request-form.js";
-//   html += requestFormMarkup();
-//   ... root.innerHTML = html;
-//   initRequestForm(root);
-//
-// Alle knapper med attributten data-open-request-form åbner pop-uppen. Kræver css/components/request-form.css, dialog.css og form.css.
+// Alle knapper med data-open-request-form på siden åbner tilbudsformularen.
 
 import { createRequest } from "../utils/api.js";
 import { setupDialogClose, setStatus } from "../utils/dom.js";
@@ -40,16 +32,15 @@ export function initRequestForm(root) {
     const form = dialog.querySelector(".request-form__form");
     const status = dialog.querySelector(".form-status");
     const submitButton = form.querySelector('button[type="submit"]');
-    let sent = false; // true når forespørgslen er sendt, så formularen nulstilles ved luk
+    let sent = false; // så formularen nulstilles, når pop-uppen lukkes efter afsendelse
 
-    // Alle "Få et tilbud"-knapper åbner pop-uppen
     root.querySelectorAll("[data-open-request-form]").forEach((button) => {
         button.addEventListener("click", () => dialog.showModal());
     });
 
     setupDialogClose(dialog, { closeSelector: ".request-form__close" });
 
-    // Kører uanset hvordan pop-uppen lukkes (knap, baggrund eller Esc)
+    // "close" kommer, uanset om pop-uppen lukkes med knap, baggrund eller Esc
     dialog.addEventListener("close", () => {
         setStatus(status);
         clearFieldErrors(form);
@@ -61,8 +52,8 @@ export function initRequestForm(root) {
     });
 
     form.addEventListener("submit", async (event) => {
-        event.preventDefault(); // stopper browserens egen POST, der genindlæser hele siden
-        submitButton.disabled = true; // undgår dobbelte afsendelser, mens vi venter
+        event.preventDefault();
+        submitButton.disabled = true;
         setStatus(status, "Sender...");
 
         const dto = Object.fromEntries(new FormData(form));
@@ -72,10 +63,9 @@ export function initRequestForm(root) {
             sent = true;
             form.hidden = true;
             setStatus(status, "Tak for din forespørgsel! Vi vender tilbage hurtigst muligt.", "success");
-            status.focus(); // flytter fokus til beskeden, da knappen med fokus lige er skjult
+            status.focus(); // knappen med fokus er lige blevet skjult
         } catch (error) {
             setStatus(status, error.status === 400 ? FORM_MESSAGES.invalid : FORM_MESSAGES.failed, "error");
-            // Markerer de felter serveren afviste, med en besked under hvert felt
             if (error.status === 400) showFieldErrors(form, error.errors);
             console.error(error);
         } finally {

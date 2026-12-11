@@ -1,10 +1,3 @@
-// Siden "Projekter" (/projekter): slideshow af tidligere projekter + detaljevisning af ét projekt.
-// Kræver css/layout.css, css/components/slider.css og css/pages/projects.css.
-//
-// Tekster og billeder står i content/projects-content.js.
-// Slideshowet af projekter er components/project-showcase.js,
-// og detaljevisningen (pop-up med billeder) er components/project-dialog.js.
-
 import { siteHeader, siteFooter } from "../components/layout.js";
 import { requestFormMarkup, initRequestForm } from "../components/request-form.js";
 import { showcaseMarkup, initShowcase } from "../components/project-showcase.js";

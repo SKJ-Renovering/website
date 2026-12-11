@@ -1,7 +1,3 @@
-// Oversigt (/dashboard/oversigt): velkomst, statistik for hele firmaet og to lister over
-// forespørgsler der venter på svar (ulæste og læste). Data kommer fra GET /api/employee/overview?days=7|14|31.
-// Kræver css/dashboard/overview.css og css/components/bar-chart.css.
-
 import { formatDate, fullName, waitText, durationText, escapeHtml } from "../utils/format.js";
 import { fetchOverview } from "../utils/api.js";
 import { statusMessage, statusMarkup } from "../utils/dom.js";
@@ -11,15 +7,14 @@ import { barChartMarkup, renderBarChart } from "../components/bar-chart.js";
 
 const PERIODS = [7, 14, 31];
 
-// "Se alle i indbakken" linker til indbakken
 const INBOX_PATH = "/dashboard";
 
-// Hver række linker til indbakken med ?aaben=<id>, så pop-uppen med netop den forespørgsel åbner
+// ?aaben=<id> får indbakken til at åbne netop den forespørgsel
 function requestPath(requestId) {
     return `${INBOX_PATH}?aaben=${encodeURIComponent(requestId)}`;
 }
 
-// "Fredag 4. december"
+// Fx "Fredag 4. december"
 function todayText() {
     const text = new Date().toLocaleDateString("da-DK", {weekday: "long", day: "numeric", month: "long"});
     return text.charAt(0).toUpperCase() + text.slice(1);
@@ -47,8 +42,7 @@ function listBox({id, title, modifier}) {
 }
 
 export async function renderOverview(app) {
-    // TODO: Tilføj medarbejderens navn: "Velkommen, <fornavn>". Navnet skal komme fra den indloggede
-    //  medarbejder, så det kan først laves når der er login (Spring Security).
+    // TODO: Vis den indloggede medarbejders fornavn: "Velkommen, <fornavn>"
     app.innerHTML = dashboardShell("overview", `
         <div class="overview">
             <header class="overview__header">
@@ -104,7 +98,7 @@ export async function renderOverview(app) {
     async function load() {
         try {
             const data = await fetchOverview(currentDays);
-            // Brugeren kan have skiftet periode igen, mens vi ventede
+            // Brugeren kan have valgt en anden periode, mens svaret var undervejs
             if (data.days !== currentDays) return;
             renderAll(root, data);
             status.showContent();
@@ -146,7 +140,7 @@ function renderAll(root, data) {
         <span class="overview-row__wait">${waitText(request.dateTimeReceived, now)}</span>`);
 }
 
-// Højst 4 rækker (begrænses i backend). Tom liste viser et flueben.
+// Antallet af rækker begrænses af serveren. total er det samlede antal til "+N flere".
 function renderList(box, requests, total, rowHtml) {
     box.querySelector("[data-count]").textContent = total;
     box.querySelector("[data-more]").textContent = total > requests.length ? `+${total - requests.length} flere` : "";

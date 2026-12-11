@@ -5,9 +5,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
 
-// En forespørgsel i indbakken, som den sendes til dashboardet (GET /api/employee/requests).
-// Felterne hedder det samme som før i JSON, så frontend'en (views/dashboard.js) ikke skal ændres.
-// Kun de felter indbakken bruger er med, så ændringer i entity'en ikke slår igennem til browseren.
+// Kun de felter indbakken bruger, så ændringer i entity'en ikke slår igennem til browseren.
+// @JsonProperty sikrer, at feltet hedder "isRead" i JSON, som frontend'en forventer.
 public record InboxRequestDTO(
         Long requestId,
         String customerFirstName,

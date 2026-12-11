@@ -1,10 +1,3 @@
-/* ==========================================================================
-   SKJ Renovering: pages/projects.css
-   Siden "Projekter" (/projekter): slideshow af projekter og detaljevisningen.
-   Header, footer og opfordringen ligger i layout.css, billed-slideshowet i
-   components/slider.css og pile/streger i components/controls.css.
-   ========================================================================== */
-
 /* ---------- Intro ---------- */
 .pj-intro {
     padding-top: 56px;
@@ -176,8 +169,7 @@
     outline-offset: 3px;
 }
 
-/* Under projektet: først stregerne (fast plads lige under billedet), så teksten.
-   Stregerne står over teksten, så de aldrig flytter sig, uanset hvor lang teksten er. */
+/* Stregerne står over teksten, så de ikke flytter sig, uanset hvor lang teksten er */
 .pj-caption {
     max-width: calc(var(--pj-w) + 2 * var(--gutter));
     margin-top: 16px;
@@ -376,8 +368,8 @@
     }
 }
 
-/* Ved "reducer bevægelse" (fx Windows: Animationseffekter slået fra) beholdes den rolige glid,
-   da den kun sker, når brugeren selv klikker. Kun ekstra bevægelse (zoom, tekst der glider) fjernes. */
+/* Ved "reducer bevægelse" beholdes glidet, da det kun sker, når brugeren selv klikker.
+   Kun ekstra bevægelse som zoom og glidende tekst fjernes. */
 @media (prefers-reduced-motion: reduce) {
     .pj-slide img,
     .pj-slide[data-pos="0"] img {

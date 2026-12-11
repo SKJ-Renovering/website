@@ -8,10 +8,9 @@ import java.util.List;
 
 public interface ArchivedRequestRepository extends JpaRepository<ArchivedRequest, Long> {
 
-    // Nyeste svar først. ID som andet kriterie, så rækkefølgen er stabil ved samme svartidspunkt.
+    // ID som andet kriterie, så rækkefølgen er stabil, når to svar har samme tidspunkt
     List<ArchivedRequest> findAllByOrderByDateTimeRepliedDescRequestIdDesc();
 
-    // Til oversigten: modtaget / besvaret fra og med since
     List<ArchivedRequest> findByDateTimeReceivedGreaterThanEqual(LocalDateTime since);
 
     List<ArchivedRequest> findByDateTimeRepliedGreaterThanEqual(LocalDateTime since);

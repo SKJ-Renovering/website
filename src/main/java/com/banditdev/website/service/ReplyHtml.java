@@ -4,10 +4,8 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.safety.Safelist;
 
-// Svaret fra tekst-editoren i "Skriv svar" er HTML. Det kommer fra browseren, så det renses her,
-// før det vises i forhåndsvisningen, sendes til kunden eller gemmes i arkivet.
-// Kun almindelig tekstformatering bliver tilbage: fed, kursiv, understreget, lister, links og linjeskift.
-// Alt andet (scripts, styles, billeder, attributter som onclick) fjernes.
+// Renser svar-HTML fra browseren, før den vises, sendes eller gemmes.
+// Kun almindelig tekstformatering og links bliver tilbage; scripts, styles, billeder og attributter som onclick fjernes.
 public final class ReplyHtml {
 
     private static final Safelist ALLOWED = new Safelist()
@@ -15,16 +13,15 @@ public final class ReplyHtml {
             .addAttributes("a", "href")
             .addProtocols("a", "href", "http", "https", "mailto")
             .addEnforcedAttribute("a", "rel", "noopener noreferrer")
-            // Links i skovgrøn som resten af siden (mailprogrammer ignorerer <style>, så det skal stå på linket)
+            // Farven skal stå på selve linket, da mange mailprogrammer ignorerer <style>
             .addEnforcedAttribute("a", "style", "color:#2F7D5B;");
 
-    // Ingen ekstra linjeskift og indrykning i output, så teksten ser ud præcis som i editoren
+    // Uden prettyPrint, så jsoup ikke tilføjer linjeskift og indrykning
     private static final Document.OutputSettings OUTPUT = new Document.OutputSettings().prettyPrint(false);
 
     private ReplyHtml() {
     }
 
-    // Returnerer HTML med kun de tilladte tags. null bliver til "".
     public static String clean(String html) {
         if (html == null) {
             return "";
@@ -32,13 +29,13 @@ public final class ReplyHtml {
         return Jsoup.clean(html, "", ALLOWED, OUTPUT).strip();
     }
 
-    // Kun den synlige tekst, uden tags. Bruges til at tjekke at svaret ikke er tomt, og til længdegrænsen.
+    // Bruges til at tjekke, at svaret ikke er tomt, og til længdegrænsen
     public static String visibleText(String html) {
         return Jsoup.parse(html == null ? "" : html).text().strip();
     }
 
-    // Tekstudgaven af mailen (til mailprogrammer der ikke viser HTML).
-    // Linjer, afsnit og listepunkter bliver til linjeskift, og links får adressen i parentes.
+    // Tekstudgaven til mailprogrammer uden HTML. Links får adressen i parentes.
+    // text() fjerner alle linjeskift, så de markeres først som "\\n" og laves om til rigtige linjeskift til sidst.
     public static String toPlainText(String html) {
         Document doc = Jsoup.parse(html == null ? "" : html);
         doc.outputSettings(OUTPUT);

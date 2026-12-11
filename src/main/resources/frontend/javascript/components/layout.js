@@ -1,13 +1,3 @@
-// Fælles header og footer til alle offentlige sider (forside, kontakt osv.).
-// Kræver css/theme.css og css/layout.css.
-//
-// Brug i et view:
-//   import { siteHeader, siteFooter } from "../components/layout.js";
-//   root.innerHTML = [siteHeader(), ...dine sektioner..., siteFooter()].join("\n");
-//
-// Links med data-link håndteres af routeren (skifter side uden at genindlæse).
-// Menupunkterne står i NAV_LINKS i content/site-content.js.
-
 import { COMPANY, LOGO_LIGHT, NAV_LINKS, HEADER, FOOTER } from "../content/site-content.js";
 
 export function siteHeader() {

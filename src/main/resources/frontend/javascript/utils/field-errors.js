@@ -1,17 +1,6 @@
-// Viser serverens valideringsfejl ved de felter, de handler om.
-// Ved en 400 sender serveren { errors: { customerEmail: "Please enter a valid email address", ... } }
-// (se GlobalExceptionHandler). api.js lægger kortet på fejlen som error.errors.
-// Kræver css/components/form.css (og request-dialog.css for tekst-editoren).
-//
-// Brug:
-//   import { showFieldErrors, clearFieldErrors } from "../utils/field-errors.js";
-//   catch (error) {
-//       if (error.status === 400) showFieldErrors(form, error.errors);
-//   }
-//   clearFieldErrors(form); // fx når formularen åbnes igen
+// Viser serverens valideringsfejl (error.errors fra api.js) ved de felter, de handler om.
 
-// Serverens beskeder er på engelsk. De oversættes her, så brugeren altid ser dansk.
-// "Must be at most 100 characters" indeholder et tal og matches derfor med et regulært udtryk.
+// Serverens beskeder er på engelsk og oversættes her. Længdebeskeden indeholder et tal og matches derfor med et regulært udtryk.
 const MESSAGES = {
     "This field is required": "Skal udfyldes",
     "Please enter a valid email address": "Skriv en gyldig e-mailadresse, fx navn@mail.dk",
@@ -27,8 +16,7 @@ export function fieldErrorText(message) {
     return FALLBACK;
 }
 
-// Feltet der skal markeres: et almindeligt input/textarea med name, eller tekst-editoren (fx "body" i svaret),
-// som ikke er et formularfelt og derfor markeres via data-field-error="body" på .rich-editor.
+// Tekst-editoren er ikke et formularfelt, så den findes via data-field-error i stedet for name
 function findField(form, name) {
     const element = form.elements.namedItem(name);
     if (element instanceof HTMLElement) {
@@ -60,8 +48,8 @@ function clearField(target) {
 
 let nextId = 0;
 
-// Markerer hvert felt fra serveren og skriver beskeden under det. Markeringen forsvinder, så snart
-// brugeren retter i feltet. Returnerer true, hvis mindst ét felt blev markeret (så fokus er flyttet dertil).
+// Markeringen forsvinder, så snart brugeren retter i feltet.
+// Returnerer true, hvis mindst ét felt blev markeret, og fokus derfor er flyttet til det.
 export function showFieldErrors(form, errors) {
     clearFieldErrors(form);
     if (!errors) return false;
@@ -69,7 +57,7 @@ export function showFieldErrors(form, errors) {
     let first = null;
     for (const [name, message] of Object.entries(errors)) {
         const field = findField(form, name);
-        if (!field) continue; // fx "request": fejlen handler ikke om ét bestemt felt
+        if (!field) continue; // fx "request", som ikke handler om ét bestemt felt
 
         const {target, after} = field;
         const hint = document.createElement("span");

@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ArchivedRequestTest {
 
-    // toString() bruges fx i logs og fejlbeskeder, så kundens personoplysninger må ikke stå i den
     @Test
     void toString_leavesOutPersonalDataReplyAndNote() {
         ArchivedRequest archived = new ArchivedRequest(

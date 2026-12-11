@@ -1,7 +1,5 @@
-// Små fælles DOM-hjælpere til pop-ups, tabeller og statusbeskeder.
-
-// Lukker en <dialog> ved klik på knapperne i closeSelector og ved klik på den mørke baggrund.
-// canClose kan blokere lukning (fx mens der gemmes) - så blokeres Esc også.
+// Lukker en <dialog> via knapperne i closeSelector, klik på baggrunden og Esc.
+// canClose kan blokere al lukning, fx mens der gemmes.
 export function setupDialogClose(dialog, { closeSelector = null, canClose = () => true } = {}) {
     const close = () => {
         if (canClose()) dialog.close();
@@ -11,8 +9,7 @@ export function setupDialogClose(dialog, { closeSelector = null, canClose = () =
         dialog.querySelectorAll(closeSelector).forEach((button) => button.addEventListener("click", close));
     }
 
-    // Klik på den mørke baggrund uden for pop-uppen. Både tryk og slip skal ske på baggrunden:
-    // trykker man inde i pop-uppen (fx for at markere tekst) og slipper udenfor, lukker den ikke.
+    // Både tryk og slip skal ske på baggrunden, så pop-uppen ikke lukker, når man markerer tekst og slipper udenfor
     let pressedOnBackdrop = false;
     dialog.addEventListener("pointerdown", (event) => {
         pressedOnBackdrop = event.target === dialog;
@@ -23,18 +20,17 @@ export function setupDialogClose(dialog, { closeSelector = null, canClose = () =
         pressedOnBackdrop = false;
     });
 
-    // Esc
+    // "cancel" er Esc-tasten
     dialog.addEventListener("cancel", (event) => {
         if (!canClose()) event.preventDefault();
     });
 }
 
-// Gør en tabelrække klikbar og mulig at åbne med Enter/mellemrum fra tastaturet.
 export function makeRowActivatable(row, onActivate) {
     row.tabIndex = 0;
     row.addEventListener("click", () => onActivate());
     row.addEventListener("keydown", (event) => {
-        // Kun når selve rækken har fokus - ikke når man trykker Enter på en knap i rækken
+        // Kun når selve rækken har fokus, ikke når man trykker Enter på en knap i rækken
         if (event.target !== row) return;
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -43,7 +39,6 @@ export function makeRowActivatable(row, onActivate) {
     });
 }
 
-// Tabelcelle med tekst. Manglende værdi vises som "N/A".
 export function textCell(value, className) {
     const cell = document.createElement("td");
     cell.textContent = value ?? "N/A";
@@ -51,13 +46,7 @@ export function textCell(value, className) {
     return cell;
 }
 
-// Sidens statusbesked ("Indlæser...", tom liste, fejl), der skifter plads med sidens indhold.
-// content er de elementer, der skjules, mens beskeden vises, og vises igen med showContent().
-//
-// Brug:
-//   const status = statusMessage(app.querySelector("#status"), [table]);
-//   status.show("Kan ikke hente data. Prøv venligst igen.");
-//   status.showContent();
+// Statusbesked der skifter plads med sidens indhold: content skjules, mens beskeden vises
 export function statusMessage(el, content = []) {
     return {
         show(text) {
@@ -72,13 +61,11 @@ export function statusMessage(el, content = []) {
     };
 }
 
-// Markup til statusbeskeden, som den ser ud mens siden henter data
 export function statusMarkup() {
     return `<p id="status">Indlæser...</p>`;
 }
 
-// Sætter teksten i et status-felt. state ("success"/"error") styrer farven via data-state i CSS'en.
-// Uden argumenter ryddes feltet.
+// state ("success" eller "error") styrer farven via data-state i CSS'en. Uden tekst ryddes feltet.
 export function setStatus(el, text = "", state = null) {
     el.textContent = text;
     if (state) {

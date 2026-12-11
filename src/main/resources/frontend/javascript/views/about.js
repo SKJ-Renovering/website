@@ -1,6 +1,3 @@
-// "Om os"-siden: intro, billede med historie, værdier og kontakt-opfordring.
-// Kræver css/layout.css og css/pages/about.css.
-
 import { ABOUT_INTRO, ABOUT_STORY, ABOUT_VALUES, ABOUT_CTA } from "../content/about-content.js";
 import { siteHeader, siteFooter } from "../components/layout.js";
 import { requestFormMarkup, initRequestForm } from "../components/request-form.js";

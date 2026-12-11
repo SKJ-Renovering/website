@@ -1,6 +1,4 @@
-// "FAQ"-siden: spørgsmål og svar i grupper, der kan foldes ud.
-// Kræver css/layout.css og css/pages/faq.css.
-// Bruger <details>/<summary>, så fold-ud virker uden ekstra JavaScript.
+// <details>/<summary> folder svarene ud uden ekstra JavaScript
 
 import { FAQ_INTRO, FAQ_GROUPS, FAQ_CTA } from "../content/faq-content.js";
 import { siteHeader, siteFooter } from "../components/layout.js";

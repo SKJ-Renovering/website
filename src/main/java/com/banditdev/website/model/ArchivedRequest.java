@@ -38,13 +38,12 @@ public class ArchivedRequest {
 
     private Long employeeId;
 
-    // Svaret der blev sendt til kunden fra indbakken. Tomt for forespørgsler arkiveret før svar-funktionen fandtes.
+    // Tomt for forespørgsler, der blev arkiveret før svar-funktionen fandtes
     private String replySubject;
 
     @Column(columnDefinition = "TEXT")
     private String replyBody;
 
-    // Den interne note fra forespørgslen, som den så ud da den blev arkiveret. Kan kun læses i arkivet.
     @Column(columnDefinition = "TEXT")
     private String note;
 
@@ -71,7 +70,6 @@ public class ArchivedRequest {
     }
 
 
-    // Getters and setters
     public Long getRequestId() {
         return requestId;
     }
@@ -161,7 +159,6 @@ public class ArchivedRequest {
         return replyBody;
     }
 
-    // Emne og tekst sættes sammen, da de hører til samme sendte mail
     public void setReply(String replySubject, String replyBody) {
         this.replySubject = replySubject;
         this.replyBody = replyBody;
@@ -175,8 +172,7 @@ public class ArchivedRequest {
         this.note = note;
     }
 
-    // Udelader kundens personoplysninger (navn, e-mail, telefon, besked), svaret og noten,
-    // så de aldrig havner i logs. Samme regel som Request.toString().
+    // Udelader kundens personoplysninger, svaret og noten, så de aldrig havner i logs
     @Override
     public String toString() {
         return "ArchivedRequest{" +

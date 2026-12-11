@@ -43,7 +43,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-// Tester kun web-laget, og RequestService bliver mocket.
 @WebMvcTest(EmployeeController.class)
 @Import(SecurityConfig.class)
 @WithMockUser
@@ -59,7 +58,6 @@ class EmployeeControllerTest {
         }
         """;
 
-    // En ulæst forespørgsel i indbakken, som servicen returnerer den
     private static InboxRequestDTO inboxRequest(String phone, LocalDateTime received) {
         return new InboxRequestDTO(1L, "Anna", "Hansen", "anna@mail.dk", phone, "Body",
                 false, received, null, null);
@@ -68,7 +66,7 @@ class EmployeeControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    // SecurityConfig skal bruge EmployeeService (login)
+    // Kræves af SecurityConfig
     @MockitoBean
     private EmployeeService employeeService;
 
@@ -137,8 +135,7 @@ class EmployeeControllerTest {
                 .andExpect(content().json("[]"));
     }
 
-    // Indbakken sorterer et manglende telefonnummer sidst. Det kræver, at feltet kommer med i JSON som null,
-    // ikke udelades og ikke er "" eller "N/A".
+    // Indbakken sorterer et manglende telefonnummer sidst, så feltet skal komme med som null og ikke udelades
     @Test
     void getRequests_missingPhoneNumber_isNullInJson() throws Exception {
         when(requestService.getInboxRequests())
@@ -150,8 +147,7 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$[0].customerPhoneNumber").value(nullValue()));
     }
 
-    // Indbakken læser datoen med new Date() / Date.parse(). Den skal komme som ISO-8601 uden tidszone,
-    // også med brøkdele af sekunder, som LocalDateTime.now() og MySQL giver i drift.
+    // Frontend'en læser datoen med new Date(), så den skal være ISO-8601 uden tidszone, også med brøkdele af sekunder
     @Test
     void getRequests_dateTimeReceivedWithFractionalSeconds_isIsoString() throws Exception {
         when(requestService.getInboxRequests())
@@ -241,8 +237,6 @@ class EmployeeControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
-    // ---- Svar til kunden ----
-
     private static final String REPLY_JSON = """
         {"subject":"Vedr. din forespørgsel","body":"Hej Anna"}
         """;
@@ -305,8 +299,6 @@ class EmployeeControllerTest {
                 .andExpect(jsonPath("$.to").value("anna@mail.dk"))
                 .andExpect(jsonPath("$.html").value("<html>mail</html>"));
     }
-
-    // ---- Intern note ----
 
     @Test
     void updateNote_returns204() throws Exception {
